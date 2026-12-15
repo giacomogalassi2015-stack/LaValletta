@@ -1089,18 +1089,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .bw-calendar .flatpickr-day.startRange.startRange:not(.endRange) { box-shadow: 3px 0 0 var(--gold-soft); }
 .bw-calendar .flatpickr-day.endRange.endRange:not(.startRange)   { box-shadow: -3px 0 0 var(--gold-soft); }
 
-/* Non disponibile: colore, tratteggio e barratura insieme,
-   così si riconosce anche senza distinguere i colori. */
-.bw-calendar .flatpickr-day.bw-busy,
-.bw-calendar .flatpickr-day.bw-busy:hover {
-  color: #a03c34 !important;
-  background: repeating-linear-gradient(135deg, #fbecea, #fbecea 3px, #f2d4d0 3px, #f2d4d0 6px) !important;
-  border-radius: 21px;
-  text-decoration: line-through;
-  text-decoration-thickness: 1.5px;
-  cursor: not-allowed;
-  opacity: 1;
-}
 .bw-calendar .flatpickr-day.bw-offseason,
 .bw-calendar .flatpickr-day.bw-offseason:hover {
   color: #c9ced6 !important;
@@ -1116,24 +1104,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   50%      { box-shadow: 0 0 0 6px rgba(197, 160, 89, .38); }
 }
 .bw-calendar.is-pulsing { animation: bwPulse 1.4s ease; }
-
-/* ---- Legenda ---- */
-.bw-legend {
-  list-style: none; margin: 0; padding: 0;
-  display: flex; flex-wrap: wrap; gap: 8px 16px;
-  font-size: .74rem; color: var(--ink-soft);
-}
-.bw-legend li { display: flex; align-items: center; gap: 6px; }
-.bw-swatch {
-  width: 14px; height: 14px; border-radius: 4px;
-  border: 1px solid var(--line); display: inline-block; flex-shrink: 0;
-}
-.bw-legend-free .bw-swatch { background: #fff; }
-.bw-legend-stay .bw-swatch { background: var(--gold); border-color: var(--gold); }
-.bw-legend-busy .bw-swatch {
-  background: repeating-linear-gradient(135deg, #fbecea, #fbecea 3px, #f2d4d0 3px, #f2d4d0 6px);
-  border-color: #e6c3c0;
-}
 
 /* ---- Scrittura diretta delle date ----
    Per chi conosce già le sue date e non vuole sfogliare mesi.
@@ -1179,16 +1149,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 
 .bw-manual-hint { margin: 0; font-size: .76rem; line-height: 1.45; color: var(--ink-soft); }
 .bw-manual-hint.is-bad { color: var(--clay-deep); font-weight: 600; }
-
-/* ---- Avviso disponibilità ---- */
-.bw-notice { margin: 0; font-size: .8rem; line-height: 1.55; }
-.bw-notice:empty { display: none; }
-.bw-notice.is-loading { color: var(--ink-soft); }
-.bw-notice.is-warn {
-  color: #8a4b2d; background: #fdf3ec;
-  border: 1px solid #edd3bf; border-radius: var(--radius-sm);
-  padding: 11px 13px;
-}
 
 /* ---- Ospiti ---- */
 .bw-guests {

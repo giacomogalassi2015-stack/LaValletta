@@ -3,10 +3,15 @@
    Widget "richiesta disponibilità".
 
    Obiettivo unico: massimizzare le richieste inviate.
-   - calendario sempre aperto, aperto sul primo mese prenotabile
+   - calendario sempre aperto, sul primo mese della stagione
+   - prezzo subito visibile, date scrivibili anche a mano
    - nessuna domanda sul metodo di pagamento
    - ogni canale di contatto parte già compilato, zero copia-incolla
-   - eventi di funnel per capire dove si perdono gli utenti
+
+   Il widget non dichiara quali date siano libere e non consulta
+   nessun calendario: sarebbe una promessa che il sito non può
+   mantenere. Dice il prezzo e fa partire la richiesta; è Giacomo
+   a confermare la disponibilità quando risponde.
 
    Tutte le stringhe visibili stanno in I18N: unica fonte per
    le cinque lingue del sito (it, en, fr, de, es).
@@ -17,10 +22,13 @@
 /* ============================================================
    1. CONFIGURAZIONE
    ------------------------------------------------------------
-   I tre endpoint sono opzionali e il widget funziona anche senza.
-   Di questi serve davvero solo il primo, per sapere quali date
-   sono occupate; gli altri due restano spenti per scelta, così
-   chi visita la pagina non lascia traccia da nessuna parte.
+   Il widget non dice quali date siano libere: mostra il
+   calendario, calcola il prezzo e manda la richiesta. È Giacomo a
+   confermare la disponibilità rispondendo.
+
+   L'unica cosa che arriva da fuori è il listino, dal foglio
+   Google qui sotto. Se non si raggiunge si usa la copia scritta
+   più in basso, in FALLBACK_PRICING.
    ============================================================ */
 var CONFIG = {
     phone:      '393489617894',
@@ -28,14 +36,6 @@ var CONFIG = {
     email:      'info@cadellavalletta.it',
 
     sheetCsv:   'https://docs.google.com/spreadsheets/d/e/2PACX-1vROmTNDLNHlbBVbuIa2H2QZMO5sLDCvX1gBe1WP_5dNXp7OOmblUiwVFZXprxgUgECRWVZSCL9AYzvo/pub?output=csv',
-
-    /* Lettore del calendario Teamup, da pubblicare una volta sola:
-       vedi apps-script/ISTRUZIONI.md. Teamup non lascia che sia il
-       browser a leggere il feed, quindi lo legge lui e restituisce
-       GET -> { busy:[{from:'YYYY-MM-DD', to:'YYYY-MM-DD'}] }.
-       Vuoto: il widget funziona lo stesso, ma senza sapere quali
-       date sono occupate. */
-    availabilityEndpoint: '',
 
     /* Volutamente vuoti: niente viene registrato sul server.
        Chi apre la pagina, tocca il calendario o sceglie le date non
@@ -45,15 +45,6 @@ var CONFIG = {
     requestEndpoint:      '',
     trackEndpoint:        '',
 
-    /* Usati solo se availabilityEndpoint è vuoto. {URL} = feed iCal.
-       I proxy pubblici gratuiti sono inaffidabili: servono da
-       ripiego, non da fondamenta. */
-    icalProxies: [
-        'https://api.codetabs.com/v1/proxy?quest={URL}',
-        'https://api.allorigins.win/raw?url={URL}'
-    ],
-
-    depositPct:       40,
     cityTaxPerNight:  3,
     cityTaxMaxNights: 3,
 
@@ -70,15 +61,11 @@ var I18N = {
         fmtLine:     'Formato GG/MM/AAAA',
         errInvalid:  'Data non valida',
         errPast:     'Data già passata',
-        errBusy:     'Quelle notti non sono libere',
         errSeason:   'Siamo aperti da {from} a {to}',
         errOrder:    'La partenza deve venire dopo l\'arrivo',
         pickDates:   'Scegli le date',
         checkIn:     'Arrivo',
         checkOut:    'Partenza',
-        legendFree:  'Disponibile',
-        legendBusy:  'Non disponibile',
-        legendStay:  'Il tuo soggiorno',
         guests:      'Ospiti',
         guest1:      '1 ospite',
         guest2:      '2 ospiti',
@@ -95,8 +82,6 @@ var I18N = {
         ctaNote:     'Gratis e senza impegno. Rispondiamo entro poche ore.',
         changeDates: 'Cambia date',
         emptyHint:   'Scegli le date per vedere il prezzo',
-        availLoading:'Controllo le disponibilità…',
-        availError:  'Il calendario aggiornato non è raggiungibile in questo momento. Puoi comunque inviare la richiesta: ti confermiamo noi la disponibilità.',
         priceNote:   'Prezzo indicativo, te lo confermiamo nella risposta.',
         stickyPick:  'Scegli le date',
         stickySend:  'Invia richiesta',
@@ -112,15 +97,11 @@ var I18N = {
         fmtLine:     'Format DD/MM/YYYY',
         errInvalid:  'Not a valid date',
         errPast:     'That date has already passed',
-        errBusy:     'Those nights are not free',
         errSeason:   'We are open from {from} to {to}',
         errOrder:    'Check-out must be after check-in',
         pickDates:   'Choose your dates',
         checkIn:     'Check-in',
         checkOut:    'Check-out',
-        legendFree:  'Available',
-        legendBusy:  'Not available',
-        legendStay:  'Your stay',
         guests:      'Guests',
         guest1:      '1 guest',
         guest2:      '2 guests',
@@ -137,8 +118,6 @@ var I18N = {
         ctaNote:     'Free, no commitment. We reply within a few hours.',
         changeDates: 'Change dates',
         emptyHint:   'Choose your dates to see the price',
-        availLoading:'Checking availability…',
-        availError:  'We cannot reach the live calendar right now. You can still send your request: we will confirm availability for you.',
         priceNote:   'Indicative price, confirmed in our reply.',
         stickyPick:  'Choose dates',
         stickySend:  'Send request',
@@ -154,15 +133,11 @@ var I18N = {
         fmtLine:     'Format JJ/MM/AAAA',
         errInvalid:  'Date non valide',
         errPast:     'Cette date est déjà passée',
-        errBusy:     'Ces nuits ne sont pas libres',
         errSeason:   'Nous sommes ouverts de {from} à {to}',
         errOrder:    'Le départ doit suivre l\'arrivée',
         pickDates:   'Choisissez vos dates',
         checkIn:     'Arrivée',
         checkOut:    'Départ',
-        legendFree:  'Disponible',
-        legendBusy:  'Non disponible',
-        legendStay:  'Votre séjour',
         guests:      'Personnes',
         guest1:      '1 personne',
         guest2:      '2 personnes',
@@ -179,8 +154,6 @@ var I18N = {
         ctaNote:     'Gratuit et sans engagement. Nous répondons en quelques heures.',
         changeDates: 'Changer les dates',
         emptyHint:   'Choisissez vos dates pour voir le prix',
-        availLoading:'Vérification des disponibilités…',
-        availError:  "Le calendrier à jour n'est pas joignable pour le moment. Vous pouvez quand même envoyer votre demande : nous confirmerons la disponibilité.",
         priceNote:   'Prix indicatif, confirmé dans notre réponse.',
         stickyPick:  'Choisir les dates',
         stickySend:  'Envoyer la demande',
@@ -196,15 +169,11 @@ var I18N = {
         fmtLine:     'Format TT/MM/JJJJ',
         errInvalid:  'Kein gültiges Datum',
         errPast:     'Dieses Datum ist bereits vergangen',
-        errBusy:     'Diese Nächte sind nicht frei',
         errSeason:   'Wir haben von {from} bis {to} geöffnet',
         errOrder:    'Die Abreise muss nach der Anreise liegen',
         pickDates:   'Wählen Sie Ihre Daten',
         checkIn:     'Anreise',
         checkOut:    'Abreise',
-        legendFree:  'Verfügbar',
-        legendBusy:  'Nicht verfügbar',
-        legendStay:  'Ihr Aufenthalt',
         guests:      'Gäste',
         guest1:      '1 Gast',
         guest2:      '2 Gäste',
@@ -221,8 +190,6 @@ var I18N = {
         ctaNote:     'Kostenlos und unverbindlich. Wir antworten innerhalb weniger Stunden.',
         changeDates: 'Daten ändern',
         emptyHint:   'Wählen Sie Ihre Daten, um den Preis zu sehen',
-        availLoading:'Verfügbarkeit wird geprüft…',
-        availError:  'Der aktuelle Kalender ist gerade nicht erreichbar. Sie können die Anfrage trotzdem senden: wir bestätigen Ihnen die Verfügbarkeit.',
         priceNote:   'Richtpreis, in unserer Antwort bestätigt.',
         stickyPick:  'Daten wählen',
         stickySend:  'Anfrage senden',
@@ -238,15 +205,11 @@ var I18N = {
         fmtLine:     'Formato DD/MM/AAAA',
         errInvalid:  'Fecha no válida',
         errPast:     'Esa fecha ya ha pasado',
-        errBusy:     'Esas noches no están libres',
         errSeason:   'Abrimos de {from} a {to}',
         errOrder:    'La salida debe ser posterior a la entrada',
         pickDates:   'Elige tus fechas',
         checkIn:     'Entrada',
         checkOut:    'Salida',
-        legendFree:  'Disponible',
-        legendBusy:  'No disponible',
-        legendStay:  'Tu estancia',
         guests:      'Huéspedes',
         guest1:      '1 huésped',
         guest2:      '2 huéspedes',
@@ -263,8 +226,6 @@ var I18N = {
         ctaNote:     'Gratis y sin compromiso. Respondemos en pocas horas.',
         changeDates: 'Cambiar fechas',
         emptyHint:   'Elige tus fechas para ver el precio',
-        availLoading:'Comprobando disponibilidad…',
-        availError:  'No podemos acceder al calendario actualizado ahora. Puedes enviar la solicitud igualmente: te confirmamos la disponibilidad.',
         priceNote:   'Precio indicativo, confirmado en nuestra respuesta.',
         stickyPick:  'Elegir fechas',
         stickySend:  'Enviar solicitud',
@@ -296,11 +257,9 @@ var FALLBACK_PRICING = [
    ============================================================ */
 var S = {
     lang: 'it', locale: 'it-IT', t: I18N.it,
-    room: 'king', roomName: 'Camera', calendarUrls: [],
-    busy: [],                 /* [{from:Date, to:Date}] notti occupate */
+    room: 'king', roomName: 'Camera',
     pricing: [],
     pricingFallback: false,
-    availOk: null,            /* null = in corso, true/false = esito */
     guests: 2,
     fp: null,
     quote: null,
@@ -332,13 +291,6 @@ function nightsBetween(a, b) {
 function seasonMonths() {
     var m = S.pricing.map(function (r) { return r.mese; });
     return m.length ? m : [4, 5, 6, 7, 8, 9, 10];
-}
-function isBusyDay(d) {
-    var k = key(d);
-    for (var i = 0; i < S.busy.length; i++) {
-        if (k >= key(S.busy[i].from) && k <= key(S.busy[i].to)) return true;
-    }
-    return false;
 }
 function isOffSeason(d) { return seasonMonths().indexOf(d.getMonth() + 1) === -1; }
 
@@ -438,61 +390,6 @@ function loadPricing() {
         });
 }
 
-function icalToRanges(text) {
-    var jcal = ICAL.parse(text);
-    var comp = new ICAL.Component(jcal);
-    return comp.getAllSubcomponents('vevent').map(function (ve) {
-        var ev   = new ICAL.Event(ve);
-        var from = midnight(ev.startDate.toJSDate());
-        /* DTEND in iCal è esclusivo: il giorno di partenza resta
-           libero per un nuovo arrivo. */
-        var to   = midnight(addDays(ev.endDate.toJSDate(), -1));
-        return { from: from, to: to };
-    }).filter(function (r) { return key(r.to) >= key(r.from); });
-}
-
-function fetchIcal(url) {
-    var chain = Promise.reject();
-    CONFIG.icalProxies.forEach(function (tpl) {
-        chain = chain.catch(function () {
-            var p = tpl.replace('{URL}', encodeURIComponent(url)) + '&_=' + Date.now();
-            return fetch(p).then(function (r) {
-                if (!r.ok) throw new Error('HTTP ' + r.status);
-                return r.text();
-            }).then(function (txt) {
-                if (txt.indexOf('BEGIN:VCALENDAR') === -1) throw new Error('non è iCal');
-                return icalToRanges(txt);
-            });
-        });
-    });
-    return chain;
-}
-
-function loadAvailability() {
-    if (CONFIG.availabilityEndpoint) {
-        var u = CONFIG.availabilityEndpoint;
-        u += (u.indexOf('?') > -1 ? '&' : '?') + 'room=' + encodeURIComponent(S.room);
-        return fetch(u)
-            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-            .then(function (j) {
-                S.busy = (j.busy || []).map(function (b) {
-                    return { from: midnight(new Date(b.from)), to: midnight(new Date(b.to)) };
-                });
-                if (j.prices && j.prices.length) { S.pricing = j.prices; S.pricingFallback = false; }
-                S.availOk = true;
-            });
-    }
-    if (!S.calendarUrls.length) { S.availOk = false; return Promise.resolve(); }
-
-    return Promise.all(S.calendarUrls.map(function (u) {
-        return fetchIcal(u).catch(function () { return null; });
-    })).then(function (res) {
-        var ok = res.filter(function (r) { return r !== null; });
-        if (!ok.length) { S.availOk = false; return; }
-        S.busy = ok.reduce(function (a, b) { return a.concat(b); }, []);
-        S.availOk = true;
-    });
-}
 
 /* ============================================================
    7. PREZZI
@@ -595,16 +492,17 @@ function recordRequest(channel, q) {
 function firstBookableDate() {
     var d = midnight(new Date());
     for (var i = 0; i < 800; i++) {
-        if (!isOffSeason(d) && !isBusyDay(d)) return d;
+        if (!isOffSeason(d)) return d;
         d = addDays(d, 1);
     }
     return midnight(new Date());
 }
 
-/* Un giorno è un arrivo valido se la sua notte è libera e in stagione. */
+/* Il calendario non sa quali notti siano già prese: conferma
+   Giacomo rispondendo. Qui si chiudono solo i mesi in cui la
+   struttura non apre, dove un prezzo non esisterebbe. */
 function disableRule(date) {
-    var d = midnight(date);
-    return isOffSeason(d) || isBusyDay(d);
+    return isOffSeason(midnight(date));
 }
 
 function buildCalendar(host) {
@@ -629,13 +527,7 @@ function buildCalendar(host) {
         onDayCreate: function (sel, str, inst, dayElem) {
             var d = dayElem.dateObj;
             if (!d) return;
-            if (isBusyDay(d)) {
-                dayElem.classList.add('bw-busy');
-                dayElem.setAttribute('aria-label',
-                    dayElem.getAttribute('aria-label') + ' — ' + S.t.legendBusy);
-            } else if (isOffSeason(d)) {
-                dayElem.classList.add('bw-offseason');
-            }
+            if (isOffSeason(d)) dayElem.classList.add('bw-offseason');
         },
         onChange: onDatesChange
     });
@@ -649,23 +541,31 @@ function buildCalendar(host) {
     }, { once: true });
 }
 
-/* Dopo l'arrivo, chiude il calendario prima della prenotazione
-   successiva: una selezione sbagliata diventa impossibile. */
+/* Apre un solo giorno che la regola normale terrebbe chiuso.
+   Serve per la partenza: l'ultima notte di stagione è il 31
+   ottobre, quindi si esce la mattina del primo di chiusura, e
+   quel giorno dev'essere scegliibile pur non essendo prenotabile. */
+function allowExit(limit) {
+    var limitKey = key(limit);
+    S.fp.set('maxDate', limit);
+    S.fp.set('disable', [function (date) {
+        var d = midnight(date);
+        if (key(d) === limitKey) return false;
+        return disableRule(d);
+    }]);
+}
+
+/* Dopo l'arrivo, chiude il calendario alla fine della stagione:
+   un soggiorno non può scavalcare i mesi di chiusura. */
 function capRangeAfter(start) {
     var limit = null;
-    for (var i = 0; i < S.busy.length; i++) {
-        var f = S.busy[i].from;
-        if (key(f) > key(start) && (!limit || key(f) < key(limit))) limit = f;
+    var d = addDays(start, 1);
+    for (var i = 0; i < 400; i++) {
+        if (isOffSeason(d)) { limit = d; break; }
+        d = addDays(d, 1);
     }
     if (limit) {
-        /* Il primo giorno occupato resta cliccabile: è una partenza valida. */
-        var limitKey = key(limit);
-        S.fp.set('maxDate', limit);
-        S.fp.set('disable', [function (date) {
-            var d = midnight(date);
-            if (key(d) === limitKey) return false;
-            return disableRule(d);
-        }]);
+        allowExit(limit);
     } else {
         S.fp.set('maxDate', null);
         S.fp.set('disable', [disableRule]);
@@ -816,18 +716,16 @@ function seasonText() {
 function dayProblem(d) {
     if (key(d) < key(midnight(new Date()))) return S.t.errPast;
     if (isOffSeason(d)) return seasonText();
-    if (isBusyDay(d))   return S.t.errBusy;
     return null;
 }
 
-/* Perché un soggiorno intero non va bene: ogni notte dev'essere
-   libera, dall'arrivo alla sera prima della partenza. */
+/* Perché un soggiorno intero non va bene: ogni notte, dall'arrivo
+   alla sera prima della partenza, dev'essere in stagione. */
 function rangeProblem(a, b) {
     if (nightsBetween(a, b) < 1) return S.t.errOrder;
     var cur = new Date(a);
     while (key(cur) < key(b)) {
         if (isOffSeason(cur)) return seasonText();
-        if (isBusyDay(cur))   return S.t.errBusy;
         cur = addDays(cur, 1);
     }
     return null;
@@ -899,8 +797,11 @@ function applyTyped(force) {
         uncapRange();
     } else {
         /* Il vincolo di massimo va tolto prima di proporre un
-           periodo nuovo, o flatpickr lo rifiuta in silenzio. */
-        uncapRange();
+           periodo nuovo, o flatpickr lo rifiuta in silenzio. Se la
+           partenza cade sul primo giorno di chiusura va aperta a
+           mano, altrimenti sparirebbe senza dire niente. */
+        if (b && isOffSeason(b)) allowExit(b);
+        else uncapRange();
         S.fp.setDate(b ? [a, b] : [a], true);
     }
     S.fp.jumpToDate(a, true);
@@ -1054,24 +955,8 @@ function buildShell() {
     root.appendChild(calWrap);
     buildCalendar(calWrap);
 
-    /* Legenda */
-    var legend = el('ul', 'bw-legend');
-    [['free', t.legendFree], ['stay', t.legendStay], ['busy', t.legendBusy]].forEach(function (p) {
-        var li = el('li', 'bw-legend-' + p[0]);
-        li.appendChild(el('span', 'bw-swatch'));
-        li.appendChild(document.createTextNode(p[1]));
-        legend.appendChild(li);
-    });
-    root.appendChild(legend);
-
     /* Scrittura diretta delle date, per chi le sa già */
     buildManualEntry(root);
-
-    /* Avviso disponibilità */
-    var notice = el('p', 'bw-notice');
-    notice.id = 'bw-notice';
-    notice.setAttribute('role', 'status');
-    root.appendChild(notice);
 
     /* Ospiti */
     var guestsRow = el('div', 'bw-guests');
@@ -1105,16 +990,7 @@ function buildShell() {
     actions.id = 'bw-actions';
     root.appendChild(actions);
 
-    renderNotice();
     renderQuote();
-}
-
-function renderNotice() {
-    var n = document.getElementById('bw-notice');
-    if (!n) return;
-    if (S.availOk === null) { n.className = 'bw-notice is-loading'; n.textContent = S.t.availLoading; }
-    else if (S.availOk === false) { n.className = 'bw-notice is-warn'; n.textContent = S.t.availError; }
-    else { n.className = 'bw-notice'; n.textContent = ''; }
 }
 
 function setGuests(n) {
@@ -1373,13 +1249,10 @@ function boot() {
 
     S.room     = box.getAttribute('data-room') || 'king';
     S.roomName = box.getAttribute('data-room-name') || 'Camera';
-    try { S.calendarUrls = JSON.parse(box.getAttribute('data-calendar-urls') || '[]'); }
-    catch (e) { S.calendarUrls = []; }
 
     /* Gli endpoint si possono impostare anche da HTML, senza
        toccare questo file. */
-    [['data-availability-endpoint', 'availabilityEndpoint'],
-     ['data-request-endpoint',      'requestEndpoint'],
+    [['data-request-endpoint',      'requestEndpoint'],
      ['data-track-endpoint',        'trackEndpoint']].forEach(function (p) {
         var v = box.getAttribute(p[0]);
         if (v) CONFIG[p[1]] = v;
@@ -1393,29 +1266,21 @@ function boot() {
     if (!root) { root = el('div', 'bw-root'); box.appendChild(root); }
     S.root = root;
 
+    /* Senza il calendario restano i contatti, che è quello che
+       conta davvero: la richiesta deve poter partire comunque. */
     if (typeof window.flatpickr !== 'function') {
         root.innerHTML = '';
-        root.appendChild(el('p', 'bw-notice is-warn', S.t.availError));
+        root.appendChild(el('p', 'bw-noscript', S.t.noscript));
         return;
     }
 
-    /* Listino prima: serve a sapere quali mesi sono in stagione.
-       Il calendario compare subito, la disponibilità lo aggiorna. */
+    /* Il listino viene prima perché dice quali mesi sono in
+       stagione, e quindi su quale mese aprire il calendario. */
     loadPricing().then(function () {
         buildShell();
         buildSticky();
-        return loadAvailability();
-    }).then(function () {
-        renderNotice();
-        if (S.fp) {
-            S.fp.set('disable', [disableRule]);
-            if (!S.fp.selectedDates.length) S.fp.jumpToDate(firstBookableDate(), true);
-        }
-        if (S.availOk === false) track('avail_error');
     }).catch(function (e) {
         if (CONFIG.debug) console.error(e);
-        S.availOk = false;
-        renderNotice();
     });
 }
 
