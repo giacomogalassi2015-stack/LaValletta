@@ -26,9 +26,10 @@
    calendario, calcola il prezzo e manda la richiesta. È Giacomo a
    confermare la disponibilità rispondendo.
 
-   L'unica cosa che arriva da fuori è il listino, dal foglio
-   Google qui sotto. Se non si raggiunge si usa la copia scritta
-   più in basso, in FALLBACK_PRICING.
+   I prezzi stanno solo nel foglio Google qui sotto: una copia nel
+   codice resterebbe indietro senza che nessuno se ne accorga. Se
+   il foglio non risponde il widget non inventa cifre, mostra le
+   date scelte e lascia comunque partire la richiesta.
    ============================================================ */
 var CONFIG = {
     phone:      '393489617894',
@@ -82,7 +83,7 @@ var I18N = {
         ctaNote:     'Gratis e senza impegno. Rispondiamo entro poche ore.',
         changeDates: 'Cambia date',
         emptyHint:   'Scegli le date per vedere il prezzo',
-        priceNote:   'Prezzo indicativo, te lo confermiamo nella risposta.',
+        priceAsk:    'Te lo confermiamo nella risposta',
         stickyPick:  'Scegli le date',
         stickySend:  'Invia richiesta',
         sending:     'Apro…',
@@ -118,7 +119,7 @@ var I18N = {
         ctaNote:     'Free, no commitment. We reply within a few hours.',
         changeDates: 'Change dates',
         emptyHint:   'Choose your dates to see the price',
-        priceNote:   'Indicative price, confirmed in our reply.',
+        priceAsk:    'We confirm it in our reply',
         stickyPick:  'Choose dates',
         stickySend:  'Send request',
         sending:     'Opening…',
@@ -154,7 +155,7 @@ var I18N = {
         ctaNote:     'Gratuit et sans engagement. Nous répondons en quelques heures.',
         changeDates: 'Changer les dates',
         emptyHint:   'Choisissez vos dates pour voir le prix',
-        priceNote:   'Prix indicatif, confirmé dans notre réponse.',
+        priceAsk:    'Nous le confirmons dans notre réponse',
         stickyPick:  'Choisir les dates',
         stickySend:  'Envoyer la demande',
         sending:     'Ouverture…',
@@ -190,7 +191,7 @@ var I18N = {
         ctaNote:     'Kostenlos und unverbindlich. Wir antworten innerhalb weniger Stunden.',
         changeDates: 'Daten ändern',
         emptyHint:   'Wählen Sie Ihre Daten, um den Preis zu sehen',
-        priceNote:   'Richtpreis, in unserer Antwort bestätigt.',
+        priceAsk:    'Wir bestätigen ihn in unserer Antwort',
         stickyPick:  'Daten wählen',
         stickySend:  'Anfrage senden',
         sending:     'Wird geöffnet…',
@@ -226,7 +227,7 @@ var I18N = {
         ctaNote:     'Gratis y sin compromiso. Respondemos en pocas horas.',
         changeDates: 'Cambiar fechas',
         emptyHint:   'Elige tus fechas para ver el precio',
-        priceNote:   'Precio indicativo, confirmado en nuestra respuesta.',
+        priceAsk:    'Te lo confirmamos en nuestra respuesta',
         stickyPick:  'Elegir fechas',
         stickySend:  'Enviar solicitud',
         sending:     'Abriendo…',
@@ -242,16 +243,6 @@ var LOCALES = { it: 'it-IT', en: 'en-GB', fr: 'fr-FR', de: 'de-DE', es: 'es-ES' 
 /* Copia del listino pubblicato: se Google Sheets non risponde il
    preventivo esce lo stesso, marcato come indicativo.
    Tenere allineato al foglio. */
-var FALLBACK_PRICING = [
-    { mese: 4,  prezzo_king: 125, prezzo_deluxe: 140, maggiorazione_singola: 20, extra_weekend: 5, sconto_singolo: 5 },
-    { mese: 5,  prezzo_king: 130, prezzo_deluxe: 145, maggiorazione_singola: 20, extra_weekend: 5, sconto_singolo: 5 },
-    { mese: 6,  prezzo_king: 135, prezzo_deluxe: 150, maggiorazione_singola: 20, extra_weekend: 5, sconto_singolo: 5 },
-    { mese: 7,  prezzo_king: 145, prezzo_deluxe: 160, maggiorazione_singola: 20, extra_weekend: 5, sconto_singolo: 5 },
-    { mese: 8,  prezzo_king: 145, prezzo_deluxe: 160, maggiorazione_singola: 20, extra_weekend: 5, sconto_singolo: 5 },
-    { mese: 9,  prezzo_king: 145, prezzo_deluxe: 160, maggiorazione_singola: 20, extra_weekend: 5, sconto_singolo: 5 },
-    { mese: 10, prezzo_king: 130, prezzo_deluxe: 145, maggiorazione_singola: 20, extra_weekend: 5, sconto_singolo: 5 }
-];
-
 /* ============================================================
    3. STATO
    ============================================================ */
@@ -259,7 +250,6 @@ var S = {
     lang: 'it', locale: 'it-IT', t: I18N.it,
     room: 'king', roomName: 'Camera',
     pricing: [],
-    pricingFallback: false,
     guests: 2,
     fp: null,
     quote: null,
@@ -288,11 +278,18 @@ function nightsBetween(a, b) {
     var ub = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
     return Math.round((ub - ua) / 86400000);
 }
+/* La stagione sono i mesi che compaiono nel foglio: aggiungendo
+   là una riga si apre un mese, togliendola si chiude. */
 function seasonMonths() {
-    var m = S.pricing.map(function (r) { return r.mese; });
-    return m.length ? m : [4, 5, 6, 7, 8, 9, 10];
+    return S.pricing.map(function (r) { return r.mese; });
 }
-function isOffSeason(d) { return seasonMonths().indexOf(d.getMonth() + 1) === -1; }
+function isOffSeason(d) {
+    var ms = seasonMonths();
+    /* Foglio irraggiungibile: non si sa quando la struttura apre.
+       Meglio lasciar scegliere che chiudere mesi a caso. */
+    if (!ms.length) return false;
+    return ms.indexOf(d.getMonth() + 1) === -1;
+}
 
 function money(n) {
     try {
@@ -381,12 +378,13 @@ function loadPricing() {
             if (!rows.length) throw new Error('listino vuoto');
             rows.sort(function (a, b) { return a.mese - b.mese; });
             S.pricing = rows;
-            S.pricingFallback = false;
         })
         .catch(function (e) {
-            S.pricing = FALLBACK_PRICING.slice();
-            S.pricingFallback = true;
-            if (CONFIG.debug) console.warn('listino di ripiego:', e.message);
+            /* Nessuna cifra di ripiego: un prezzo vecchio scritto nel
+               codice sarebbe peggio di nessun prezzo. Il widget resta
+               in piedi e la richiesta parte lo stesso. */
+            S.pricing = [];
+            if (CONFIG.debug) console.warn('listino non raggiungibile:', e.message);
         });
 }
 
@@ -414,7 +412,16 @@ function quoteFor(checkIn, checkOut, guests) {
             if ((dow === 5 || dow === 6) && rule.extra_weekend) p += rule.extra_weekend;
             if (guests === 1 && rule.sconto_singolo) p -= p * (rule.sconto_singolo / 100);
         }
-        if (p === null) return null;           /* mese senza listino */
+        /* Mese senza listino, o foglio non raggiungibile: si tiene
+           il soggiorno e si lascia perdere la cifra. Le date
+           restano scelte e la richiesta parte lo stesso, che è
+           l'unica cosa che conta davvero. */
+        if (p === null) {
+            return {
+                checkIn: checkIn, checkOut: checkOut, nights: nights, guests: guests,
+                room: null, cityTax: null, total: null, perNight: []
+            };
+        }
         room += p;
         perNight.push({ date: new Date(cur), price: p });
         cur = addDays(cur, 1);
@@ -455,11 +462,14 @@ function buildMessage(q) {
         t.checkOut + ': ' + dateLong(q.checkOut),
         q.nights + ' ' + nightWord(q.nights) + ' · ' + (q.guests === 1 ? t.guest1 : t.guest2),
         '',
-        t.total + ': ' + money(q.total),
-        '',
+        /* Senza listino la riga del totale sparisce: meglio una riga
+           in meno che una cifra campata in aria. */
+        q.total === null ? null : (t.total + ': ' + money(q.total)),
+        q.total === null ? null : '',
         t.msgAsk
-    ].join('\n');
+    ].filter(function (r) { return r !== null; }).join('\n');
 }
+
 function buildSubject(q) {
     return S.t.msgSubject + ' · ' + S.roomName + ' · ' +
            dateShort(q.checkIn) + ' – ' + dateShort(q.checkOut) + ' · ' +
@@ -1056,8 +1066,18 @@ function renderQuote() {
     left.appendChild(el('span', 'bw-total-meta',
         q.nights + ' ' + nightWord(q.nights) + ' · ' + (q.guests === 1 ? t.guest1 : t.guest2)));
     totalRow.appendChild(left);
-    totalRow.appendChild(el('span', 'bw-total-value', money(q.total)));
+    totalRow.appendChild(q.total === null
+        ? el('span', 'bw-total-ask', t.priceAsk)
+        : el('span', 'bw-total-value', money(q.total)));
     box.appendChild(totalRow);
+
+    /* Senza listino non c'è niente da dettagliare: restano le date
+       e i pulsanti, che bastano a far partire la richiesta. */
+    if (q.total === null) {
+        renderActions();
+        renderSticky();
+        return;
+    }
 
     /* Dettaglio apribile */
     var toggle = el('button', 'bw-detail-toggle', S.detailOpen ? t.hideDetail : t.showDetail);
@@ -1079,7 +1099,6 @@ function renderQuote() {
     taxRow.appendChild(el('span', null, t.cityTax));
     taxRow.appendChild(el('span', null, money(q.cityTax)));
     detail.appendChild(taxRow);
-    if (S.pricingFallback) detail.appendChild(el('p', 'bw-price-note', t.priceNote));
     box.appendChild(detail);
 
     toggle.addEventListener('click', function () {
@@ -1217,9 +1236,17 @@ function renderSticky() {
         return;
     }
 
+    /* Senza prezzo restano solo le notti. La frase per esteso sta
+       nel riquadro sopra: qui verrebbe tagliata a metà, e un
+       messaggio troncato sembra un guasto. */
     var info = el('span', 'bw-sticky-info');
-    info.appendChild(el('strong', null, money(q.total)));
-    info.appendChild(el('span', null, q.nights + ' ' + nightWord(q.nights)));
+    var nights = q.nights + ' ' + nightWord(q.nights);
+    if (q.total === null) {
+        info.appendChild(el('strong', null, nights));
+    } else {
+        info.appendChild(el('strong', null, money(q.total)));
+        info.appendChild(el('span', null, nights));
+    }
     bar.appendChild(info);
 
     var wa = el('a', 'bw-sticky-cta');

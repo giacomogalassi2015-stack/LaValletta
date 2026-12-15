@@ -1211,6 +1211,12 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   font-family: var(--font-heading); font-size: 1.9rem; font-weight: 700;
   color: var(--ink); line-height: 1;
 }
+/* Al posto della cifra, quando il listino non si raggiunge.
+   Testo, non numero: non deve somigliare a un prezzo. */
+.bw-total-ask {
+  max-width: 11em; text-align: right;
+  font-size: .82rem; line-height: 1.35; color: var(--ink-soft);
+}
 
 .bw-detail-toggle {
   align-self: flex-start; background: none; border: none; cursor: pointer;
@@ -1225,7 +1231,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   padding: 7px 0; border-bottom: 1px dashed #eee;
 }
 .bw-night-tax { border-bottom: none; font-weight: 600; color: var(--ink); }
-.bw-price-note { margin: 8px 0 0; font-size: .74rem; font-style: italic; color: var(--ink-soft); }
 
 /* ---- Azioni ---- */
 .bw-actions { display: flex; flex-direction: column; gap: 10px; }
@@ -1276,7 +1281,10 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .bw-sticky[hidden] { display: none; }
 .bw-sticky-info { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
 .bw-sticky-info strong { font-family: var(--font-heading); font-size: 1.25rem; color: var(--ink); }
-.bw-sticky-info span { font-size: .72rem; color: var(--ink-soft); }
+.bw-sticky-info span {
+  font-size: .72rem; color: var(--ink-soft);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .bw-sticky-cta {
   margin-left: auto; flex-shrink: 0;
   display: inline-flex; align-items: center; gap: 8px;
