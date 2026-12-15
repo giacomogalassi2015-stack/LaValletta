@@ -229,26 +229,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    /* --- 8. CONFIGURAZIONE BOOKING WIDGET --- */
-    const widget = document.getElementById('preventivo-box');
-    if (widget) {
-        const room = widget.getAttribute('data-room');
-        const roomName = widget.getAttribute('data-room-name');
-        const calRaw = widget.getAttribute('data-calendar-urls');
+    /* --- 8. BOOKING WIDGET ---
+       La configurazione della camera la legge booking.js
+       direttamente dagli attributi data-* di #preventivo-box. */
 
-        if (room) window.CURRENT_ROOM = room;
-        if (roomName) window.ROOM_NAME = roomName;
-        if (calRaw) {
-            try { window.CALENDAR_URLS = JSON.parse(calRaw); } catch (e) {}
-        }
-    }
 }); // Fine DOMContentLoaded
 
-/* --- 9. CONFIGURAZIONE SUPABASE --- */
-window.SUPABASE_URL = 'https://qtvmrpzkvqsgzxlddsif.supabase.co';
-window.SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF0dm1ycHprdnFzZ3p4bGRkc2lmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzExODY2NzQsImV4cCI6MjA4Njc2MjY3NH0.IjzW0dhRaRp5R2uFw5JLj9ZeqYlK9dYHyU9EAcfB1v4';
-
-/* --- 10. FIX SCROLL ANCORE DOPO CAMBIO LINGUA O REFRESH --- */
+/* --- 9. FIX SCROLL ANCORE DOPO CAMBIO LINGUA O REFRESH --- */
 window.addEventListener('load', function() {
     if (window.location.hash) {
         // Trova l'elemento che corrisponde al cancelletto (es. #camere)

@@ -16,9 +16,9 @@
     <link rel="alternate" hreflang="es" href="https://www.cadellavalletta.it/ES/camera-deluxe-es">
     <link rel="alternate" hreflang="x-default" href="https://www.cadellavalletta.it/camera-deluxe-en">
 
-    <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+        <link rel="stylesheet" href="/style.css">
 
     <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
@@ -140,75 +140,14 @@
 
                         <h3>Prenota Ora</h3>
 
-                        <div class="input-group">
-                            <label for="guests"><i class="fas fa-users"></i> Numero Ospiti</label>
-                            <select id="guests" name="guests" aria-label="Seleziona numero ospiti">
-                                <option value="2">2 Ospiti</option>
-                                <option value="1">1 Ospite</option>
-                            </select>
-                        </div>
-                        <div class="input-group">
-                            <label for="date-picker"><i class="fas fa-calendar-alt"></i> Date Soggiorno</label>
-                            <input type="text" id="date-picker" name="dates" placeholder="Seleziona date" aria-label="Seleziona date soggiorno">
-                        </div>
-                        <div class="input-group">
-                            <label for="contact-method"><i class="fas fa-comments"></i> Contatto preferito</label>
-                            <select id="contact-method" name="contact" aria-label="Seleziona metodo contatto">
-                                <option value="whatsapp">WhatsApp</option>
-                                <option value="email">Email</option>
-                            </select>
-                        </div>
+                        <div class="bw-root"></div>
 
-                        <div id="min-night-msg" class="alert-msg" style="display: none;"></div>
-
-                        <div id="loading-prices" style="display:none; text-align:center; padding:10px;">
-                            <i class="fas fa-spinner fa-spin"></i> Calcolo...
-                        </div>
-
-                        <div id="price-summary" style="display:none;" class="price-summary-card">
-                            <div class="summary-header">
-                                <h4>Dettaglio Costi</h4>
-                                <span class="stay-duration"><i class="far fa-calendar-alt"></i> <span id="total-nights">0</span> Notti</span>
-                            </div>
-                            <div class="scroll-container">
-                                <div id="nightly-details-list" class="nightly-list"></div>
-                            </div>
-                            <div class="summary-row tax-row">
-                                <span class="row-label"><i class="fas fa-landmark"></i> Tassa Soggiorno</span>
-                                <span id="city-tax-display">€ 0</span>
-                            </div>
-                            <div class="divider-solid"></div>
-                            <div class="summary-row total-row main-total">
-                                <span>TOTALE COMPLESSIVO</span>
-                                <span id="grand-total-display">€ 0</span>
-                            </div>
-                            <div class="payment-cards-container">
-                                <div class="pay-card deposit">
-                                    <div class="pay-icon"><i class="fas fa-lock"></i></div>
-                                    <div class="pay-info">
-                                        <span class="pay-title">DA VERSARE ORA</span>
-                                        <span class="pay-amount" id="deposit-amount">€ 0</span>
-                                        <span class="pay-sub">Caparra confirmatoria (40%)</span>
-                                    </div>
-                                </div>
-                                <div class="pay-card balance">
-                                    <div class="pay-icon"><i class="fas fa-wallet"></i></div>
-                                    <div class="pay-info">
-                                        <span class="pay-title">SALDO IN HOTEL</span>
-                                        <span class="pay-amount" id="balance-due">€ 0</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <button id="btn-request" class="btn-luxury">
-                                <span class="btn-text">Richiedi disponibilità</span>
-                                <div class="btn-icon-box"><i class="fas fa-arrow-right"></i></div>
-                            </button>
-                        </div>
+                        <noscript>
+                            <p class="bw-noscript">Per prenotare scrivici su <a href="https://wa.me/393489617894">WhatsApp</a>, manda una email a <a href="mailto:info@cadellavalletta.it">info@cadellavalletta.it</a> oppure chiama il <a href="tel:+393489617894">+39 348 96 17 894</a>.</p>
+                        </noscript>
                     </div>
 
                     <h2 class="h2-internal">Dettagli e Regole</h2>
-                    <p class="lead-text" style="font-size: 1rem; margin-bottom: 20px;">La prenotazione si intende confermata al versamento della <strong>caparra del 40%</strong> tramite link sicuro.</p>
-
                     <div class="policy-box">
                         <div class="policy-item">
                             <i class="far fa-clock"></i>
@@ -326,14 +265,9 @@
 
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script src="/script.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="https://npmcdn.com/flatpickr/dist/l10n/it.js"></script>
-    <script src="https://npmcdn.com/flatpickr/dist/l10n/fr.js"></script>
-    <script src="https://npmcdn.com/flatpickr/dist/l10n/de.js"></script>
-    <script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
-    <script src="https://npmcdn.com/flatpickr/dist/l10n/zh.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/it.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ical.js/1.5.0/ical.min.js"></script>
-    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
     <script src="/booking.js"></script>
 
 </body>

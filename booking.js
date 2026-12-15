@@ -1,942 +1,1425 @@
 /* ============================================================
    booking.js — Ca' della Valletta
+   Widget "richiesta disponibilità".
+
+   Obiettivo unico: massimizzare le richieste inviate.
+   - calendario sempre aperto, aperto sul primo mese prenotabile
+   - nessuna domanda sul metodo di pagamento
+   - ogni canale di contatto parte già compilato, zero copia-incolla
+   - eventi di funnel per capire dove si perdono gli utenti
+
+   Tutte le stringhe visibili stanno in I18N: unica fonte per
+   le cinque lingue del sito (it, en, fr, de, es).
    ============================================================ */
+(function () {
+'use strict';
 
 /* ============================================================
-   LETTURA CONFIG DAL DOM
+   1. CONFIGURAZIONE
+   ------------------------------------------------------------
+   I tre endpoint sono opzionali e il widget funziona anche senza.
+   Di questi serve davvero solo il primo, per sapere quali date
+   sono occupate; gli altri due restano spenti per scelta, così
+   chi visita la pagina non lascia traccia da nessuna parte.
    ============================================================ */
-(function readRoomConfig() {
-    var widget = document.getElementById('preventivo-box');
-    if (!widget) return;
+var CONFIG = {
+    phone:      '393489617894',
+    phonePretty:'+39 348 96 17 894',
+    email:      'info@cadellavalletta.it',
 
-    var room   = widget.getAttribute('data-room');
-    var name   = widget.getAttribute('data-room-name');
-    var calRaw = widget.getAttribute('data-calendar-urls');
+    sheetCsv:   'https://docs.google.com/spreadsheets/d/e/2PACX-1vROmTNDLNHlbBVbuIa2H2QZMO5sLDCvX1gBe1WP_5dNXp7OOmblUiwVFZXprxgUgECRWVZSCL9AYzvo/pub?output=csv',
 
-    if (room)   window.CURRENT_ROOM = room;
-    if (name)   window.ROOM_NAME    = name;
-    if (calRaw) {
-        try   { window.CALENDAR_URLS = JSON.parse(calRaw); }
-        catch { window.CALENDAR_URLS = []; }
-    }
-})();
+    /* Lettore del calendario Teamup, da pubblicare una volta sola:
+       vedi apps-script/ISTRUZIONI.md. Teamup non lascia che sia il
+       browser a leggere il feed, quindi lo legge lui e restituisce
+       GET -> { busy:[{from:'YYYY-MM-DD', to:'YYYY-MM-DD'}] }.
+       Vuoto: il widget funziona lo stesso, ma senza sapere quali
+       date sono occupate. */
+    availabilityEndpoint: '',
 
-/* ============================================================
-   COSTANTI
-   ============================================================ */
-const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vROmTNDLNHlbBVbuIa2H2QZMO5sLDCvX1gBe1WP_5dNXp7OOmblUiwVFZXprxgUgECRWVZSCL9AYzvo/pub?output=csv';
-const proxy         = 'https://api.codetabs.com/v1/proxy?quest=';
+    /* Volutamente vuoti: niente viene registrato sul server.
+       Chi apre la pagina, tocca il calendario o sceglie le date non
+       lascia traccia da nessuna parte; le richieste arrivano solo
+       dove arrivavano prima, su WhatsApp, in posta o al telefono.
+       Il percorso resta leggibile nel browser, in window.CDV_FUNNEL. */
+    requestEndpoint:      '',
+    trackEndpoint:        '',
 
-const MIN_NIGHT_MSG = {
-    it: 'Minimo 1 notte. Seleziona date diverse.',
-    en: 'Minimum 1 night. Please select different dates.',
-    fr: 'Minimum 1 nuit. Veuillez sélectionner des dates différentes.',
-    de: 'Mindestens 1 Nacht. Bitte andere Daten wählen.',
-    es: 'Mínimo 1 noche. Por favor selecciona fechas diferentes.'
+    /* Usati solo se availabilityEndpoint è vuoto. {URL} = feed iCal.
+       I proxy pubblici gratuiti sono inaffidabili: servono da
+       ripiego, non da fondamenta. */
+    icalProxies: [
+        'https://api.codetabs.com/v1/proxy?quest={URL}',
+        'https://api.allorigins.win/raw?url={URL}'
+    ],
+
+    depositPct:       40,
+    cityTaxPerNight:  3,
+    cityTaxMaxNights: 3,
+
+    debug: false
 };
 
-/* Etichette metodo di pagamento per lingua */
-const PAYMENT_LABELS = {
+/* ============================================================
+   2. STRINGHE — cinque lingue, una sola fonte
+   ============================================================ */
+var I18N = {
     it: {
-        label:   'Metodo di pagamento preferito',
-        card:    'Carta di credito / debito',
-        bank:    'Bonifico bancario',
-        digital: 'Apple Pay / Google Pay'
+        tagline:     'Richiesta gratuita, nessun pagamento ora',
+        manualTitle: 'Oppure scrivi le date',
+        fmtLine:     'Formato GG/MM/AAAA',
+        errInvalid:  'Data non valida',
+        errPast:     'Data già passata',
+        errBusy:     'Quelle notti non sono libere',
+        errSeason:   'Siamo aperti da {from} a {to}',
+        errOrder:    'La partenza deve venire dopo l\'arrivo',
+        pickDates:   'Scegli le date',
+        checkIn:     'Arrivo',
+        checkOut:    'Partenza',
+        legendFree:  'Disponibile',
+        legendBusy:  'Non disponibile',
+        legendStay:  'Il tuo soggiorno',
+        guests:      'Ospiti',
+        guest1:      '1 ospite',
+        guest2:      '2 ospiti',
+        night:       'notte',
+        nights:      'notti',
+        total:       'Totale',
+        cityTax:     'Tassa di soggiorno',
+        showDetail:  'Dettaglio per notte',
+        hideDetail:  'Nascondi dettaglio',
+        ctaWhatsapp: 'Invia richiesta su WhatsApp',
+        ctaEmail:    'Invia per email',
+        ctaEmailShort: 'Email',
+        ctaCall:     'Chiama',
+        ctaNote:     'Gratis e senza impegno. Rispondiamo entro poche ore.',
+        changeDates: 'Cambia date',
+        emptyHint:   'Scegli le date per vedere il prezzo',
+        availLoading:'Controllo le disponibilità…',
+        availError:  'Il calendario aggiornato non è raggiungibile in questo momento. Puoi comunque inviare la richiesta: ti confermiamo noi la disponibilità.',
+        priceNote:   'Prezzo indicativo, te lo confermiamo nella risposta.',
+        stickyPick:  'Scegli le date',
+        stickySend:  'Invia richiesta',
+        sending:     'Apro…',
+        msgGreet:    'Ciao, vorrei prenotare la',
+        msgAsk:      'Potete confermarmi se è disponibile? Grazie!',
+        msgSubject:  'Richiesta prenotazione',
+        noscript:    'Per prenotare scrivici su WhatsApp, via email o chiamaci.'
     },
     en: {
-        label:   'Preferred payment method',
-        card:    'Credit / debit card',
-        bank:    'Bank transfer',
-        digital: 'Apple Pay / Google Pay'
+        tagline:     'Free request, no payment now',
+        manualTitle: 'Or type your dates',
+        fmtLine:     'Format DD/MM/YYYY',
+        errInvalid:  'Not a valid date',
+        errPast:     'That date has already passed',
+        errBusy:     'Those nights are not free',
+        errSeason:   'We are open from {from} to {to}',
+        errOrder:    'Check-out must be after check-in',
+        pickDates:   'Choose your dates',
+        checkIn:     'Check-in',
+        checkOut:    'Check-out',
+        legendFree:  'Available',
+        legendBusy:  'Not available',
+        legendStay:  'Your stay',
+        guests:      'Guests',
+        guest1:      '1 guest',
+        guest2:      '2 guests',
+        night:       'night',
+        nights:      'nights',
+        total:       'Total',
+        cityTax:     'City tax',
+        showDetail:  'Price per night',
+        hideDetail:  'Hide details',
+        ctaWhatsapp: 'Send request on WhatsApp',
+        ctaEmail:    'Send by email',
+        ctaEmailShort: 'Email',
+        ctaCall:     'Call us',
+        ctaNote:     'Free, no commitment. We reply within a few hours.',
+        changeDates: 'Change dates',
+        emptyHint:   'Choose your dates to see the price',
+        availLoading:'Checking availability…',
+        availError:  'We cannot reach the live calendar right now. You can still send your request: we will confirm availability for you.',
+        priceNote:   'Indicative price, confirmed in our reply.',
+        stickyPick:  'Choose dates',
+        stickySend:  'Send request',
+        sending:     'Opening…',
+        msgGreet:    'Hello, I would like to book the',
+        msgAsk:      'Could you confirm whether it is available? Thank you!',
+        msgSubject:  'Booking request',
+        noscript:    'To book, message us on WhatsApp, send an email or call us.'
     },
     fr: {
-        label:   'Méthode de paiement préférée',
-        card:    'Carte de crédit / débit',
-        bank:    'Virement bancaire',
-        digital: 'Apple Pay / Google Pay'
+        tagline:     'Demande gratuite, aucun paiement maintenant',
+        manualTitle: 'Ou saisissez vos dates',
+        fmtLine:     'Format JJ/MM/AAAA',
+        errInvalid:  'Date non valide',
+        errPast:     'Cette date est déjà passée',
+        errBusy:     'Ces nuits ne sont pas libres',
+        errSeason:   'Nous sommes ouverts de {from} à {to}',
+        errOrder:    'Le départ doit suivre l\'arrivée',
+        pickDates:   'Choisissez vos dates',
+        checkIn:     'Arrivée',
+        checkOut:    'Départ',
+        legendFree:  'Disponible',
+        legendBusy:  'Non disponible',
+        legendStay:  'Votre séjour',
+        guests:      'Personnes',
+        guest1:      '1 personne',
+        guest2:      '2 personnes',
+        night:       'nuit',
+        nights:      'nuits',
+        total:       'Total',
+        cityTax:     'Taxe de séjour',
+        showDetail:  'Détail par nuit',
+        hideDetail:  'Masquer le détail',
+        ctaWhatsapp: 'Envoyer la demande sur WhatsApp',
+        ctaEmail:    'Envoyer par email',
+        ctaEmailShort: 'Email',
+        ctaCall:     'Appeler',
+        ctaNote:     'Gratuit et sans engagement. Nous répondons en quelques heures.',
+        changeDates: 'Changer les dates',
+        emptyHint:   'Choisissez vos dates pour voir le prix',
+        availLoading:'Vérification des disponibilités…',
+        availError:  "Le calendrier à jour n'est pas joignable pour le moment. Vous pouvez quand même envoyer votre demande : nous confirmerons la disponibilité.",
+        priceNote:   'Prix indicatif, confirmé dans notre réponse.',
+        stickyPick:  'Choisir les dates',
+        stickySend:  'Envoyer la demande',
+        sending:     'Ouverture…',
+        msgGreet:    'Bonjour, je voudrais réserver la',
+        msgAsk:      'Pouvez-vous me confirmer si elle est disponible ? Merci !',
+        msgSubject:  'Demande de réservation',
+        noscript:    'Pour réserver, écrivez-nous sur WhatsApp, par email ou appelez-nous.'
     },
     de: {
-        label:   'Bevorzugte Zahlungsmethode',
-        card:    'Kredit- / Debitkarte',
-        bank:    'Banküberweisung',
-        digital: 'Apple Pay / Google Pay'
+        tagline:     'Kostenlose Anfrage, jetzt keine Zahlung',
+        manualTitle: 'Oder Daten eingeben',
+        fmtLine:     'Format TT/MM/JJJJ',
+        errInvalid:  'Kein gültiges Datum',
+        errPast:     'Dieses Datum ist bereits vergangen',
+        errBusy:     'Diese Nächte sind nicht frei',
+        errSeason:   'Wir haben von {from} bis {to} geöffnet',
+        errOrder:    'Die Abreise muss nach der Anreise liegen',
+        pickDates:   'Wählen Sie Ihre Daten',
+        checkIn:     'Anreise',
+        checkOut:    'Abreise',
+        legendFree:  'Verfügbar',
+        legendBusy:  'Nicht verfügbar',
+        legendStay:  'Ihr Aufenthalt',
+        guests:      'Gäste',
+        guest1:      '1 Gast',
+        guest2:      '2 Gäste',
+        night:       'Nacht',
+        nights:      'Nächte',
+        total:       'Gesamt',
+        cityTax:     'Kurtaxe',
+        showDetail:  'Preis pro Nacht',
+        hideDetail:  'Details ausblenden',
+        ctaWhatsapp: 'Anfrage über WhatsApp senden',
+        ctaEmail:    'Per E-Mail senden',
+        ctaEmailShort: 'E-Mail',
+        ctaCall:     'Anrufen',
+        ctaNote:     'Kostenlos und unverbindlich. Wir antworten innerhalb weniger Stunden.',
+        changeDates: 'Daten ändern',
+        emptyHint:   'Wählen Sie Ihre Daten, um den Preis zu sehen',
+        availLoading:'Verfügbarkeit wird geprüft…',
+        availError:  'Der aktuelle Kalender ist gerade nicht erreichbar. Sie können die Anfrage trotzdem senden: wir bestätigen Ihnen die Verfügbarkeit.',
+        priceNote:   'Richtpreis, in unserer Antwort bestätigt.',
+        stickyPick:  'Daten wählen',
+        stickySend:  'Anfrage senden',
+        sending:     'Wird geöffnet…',
+        msgGreet:    'Hallo, ich möchte gerne buchen:',
+        msgAsk:      'Können Sie mir bestätigen, ob es frei ist? Vielen Dank!',
+        msgSubject:  'Buchungsanfrage',
+        noscript:    'Schreiben Sie uns für eine Buchung auf WhatsApp, per E-Mail oder rufen Sie an.'
     },
     es: {
-        label:   'Método de pago preferido',
-        card:    'Tarjeta de crédito / débito',
-        bank:    'Transferencia bancaria',
-        digital: 'Apple Pay / Google Pay'
+        tagline:     'Solicitud gratuita, sin pago ahora',
+        manualTitle: 'O escribe las fechas',
+        fmtLine:     'Formato DD/MM/AAAA',
+        errInvalid:  'Fecha no válida',
+        errPast:     'Esa fecha ya ha pasado',
+        errBusy:     'Esas noches no están libres',
+        errSeason:   'Abrimos de {from} a {to}',
+        errOrder:    'La salida debe ser posterior a la entrada',
+        pickDates:   'Elige tus fechas',
+        checkIn:     'Entrada',
+        checkOut:    'Salida',
+        legendFree:  'Disponible',
+        legendBusy:  'No disponible',
+        legendStay:  'Tu estancia',
+        guests:      'Huéspedes',
+        guest1:      '1 huésped',
+        guest2:      '2 huéspedes',
+        night:       'noche',
+        nights:      'noches',
+        total:       'Total',
+        cityTax:     'Tasa turística',
+        showDetail:  'Detalle por noche',
+        hideDetail:  'Ocultar detalle',
+        ctaWhatsapp: 'Enviar solicitud por WhatsApp',
+        ctaEmail:    'Enviar por email',
+        ctaEmailShort: 'Email',
+        ctaCall:     'Llamar',
+        ctaNote:     'Gratis y sin compromiso. Respondemos en pocas horas.',
+        changeDates: 'Cambiar fechas',
+        emptyHint:   'Elige tus fechas para ver el precio',
+        availLoading:'Comprobando disponibilidad…',
+        availError:  'No podemos acceder al calendario actualizado ahora. Puedes enviar la solicitud igualmente: te confirmamos la disponibilidad.',
+        priceNote:   'Precio indicativo, confirmado en nuestra respuesta.',
+        stickyPick:  'Elegir fechas',
+        stickySend:  'Enviar solicitud',
+        sending:     'Abriendo…',
+        msgGreet:    'Hola, me gustaría reservar la',
+        msgAsk:      '¿Podéis confirmarme si está disponible? ¡Gracias!',
+        msgSubject:  'Solicitud de reserva',
+        noscript:    'Para reservar escríbenos por WhatsApp, por email o llámanos.'
     }
 };
 
-/* Testo nel messaggio per lingua */
-const PAYMENT_MSG = {
-    it: {
-        key:     'Metodo di pagamento caparra',
-        card:    'Carta di credito / debito',
-        bank:    'Bonifico bancario',
-        digital: 'Apple Pay / Google Pay',
-        paypal:  'PayPal'
-    },
-    en: {
-        key:     'Deposit payment method',
-        card:    'Credit / debit card',
-        bank:    'Bank transfer',
-        digital: 'Apple Pay / Google Pay',
-        paypal:  'PayPal'
-    },
-    fr: {
-        key:     'Méthode de paiement de l\'acompte',
-        card:    'Carte de crédit / débit',
-        bank:    'Virement bancaire',
-        digital: 'Apple Pay / Google Pay',
-        paypal:  'PayPal'
-    },
-    de: {
-        key:     'Zahlungsmethode Anzahlung',
-        card:    'Kredit- / Debitkarte',
-        bank:    'Banküberweisung',
-        digital: 'Apple Pay / Google Pay',
-        paypal:  'PayPal'
-    },
-    es: {
-        key:     'Método de pago del depósito',
-        card:    'Tarjeta de crédito / débito',
-        bank:    'Transferencia bancaria',
-        digital: 'Apple Pay / Google Pay',
-        paypal:  'PayPal'
-    }
-};
+var LOCALES = { it: 'it-IT', en: 'en-GB', fr: 'fr-FR', de: 'de-DE', es: 'es-ES' };
 
-let pricingRules = [];
+/* Copia del listino pubblicato: se Google Sheets non risponde il
+   preventivo esce lo stesso, marcato come indicativo.
+   Tenere allineato al foglio. */
+var FALLBACK_PRICING = [
+    { mese: 4,  prezzo_king: 125, prezzo_deluxe: 140, maggiorazione_singola: 20, extra_weekend: 5, sconto_singolo: 5 },
+    { mese: 5,  prezzo_king: 130, prezzo_deluxe: 145, maggiorazione_singola: 20, extra_weekend: 5, sconto_singolo: 5 },
+    { mese: 6,  prezzo_king: 135, prezzo_deluxe: 150, maggiorazione_singola: 20, extra_weekend: 5, sconto_singolo: 5 },
+    { mese: 7,  prezzo_king: 145, prezzo_deluxe: 160, maggiorazione_singola: 20, extra_weekend: 5, sconto_singolo: 5 },
+    { mese: 8,  prezzo_king: 145, prezzo_deluxe: 160, maggiorazione_singola: 20, extra_weekend: 5, sconto_singolo: 5 },
+    { mese: 9,  prezzo_king: 145, prezzo_deluxe: 160, maggiorazione_singola: 20, extra_weekend: 5, sconto_singolo: 5 },
+    { mese: 10, prezzo_king: 130, prezzo_deluxe: 145, maggiorazione_singola: 20, extra_weekend: 5, sconto_singolo: 5 }
+];
 
 /* ============================================================
-   INIT
+   3. STATO
    ============================================================ */
-document.addEventListener('DOMContentLoaded', async function () {
+var S = {
+    lang: 'it', locale: 'it-IT', t: I18N.it,
+    room: 'king', roomName: 'Camera', calendarUrls: [],
+    busy: [],                 /* [{from:Date, to:Date}] notti occupate */
+    pricing: [],
+    pricingFallback: false,
+    availOk: null,            /* null = in corso, true/false = esito */
+    guests: 2,
+    fp: null,
+    quote: null,
+    detailOpen: false,
+    box: null, root: null, sticky: null,
+    inIn: null, inOut: null, manualTouched: false, applying: false
+};
 
+/* ============================================================
+   4. UTILITÀ
+   ============================================================ */
+function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls)  n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+}
+function midnight(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function key(d) { return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+
+/* Conta i giorni per calendario, non dividendo millisecondi.
+   Evita l'errore di una notte nel weekend del cambio ora. */
+function nightsBetween(a, b) {
+    var ua = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+    var ub = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+    return Math.round((ub - ua) / 86400000);
+}
+function seasonMonths() {
+    var m = S.pricing.map(function (r) { return r.mese; });
+    return m.length ? m : [4, 5, 6, 7, 8, 9, 10];
+}
+function isBusyDay(d) {
+    var k = key(d);
+    for (var i = 0; i < S.busy.length; i++) {
+        if (k >= key(S.busy[i].from) && k <= key(S.busy[i].to)) return true;
+    }
+    return false;
+}
+function isOffSeason(d) { return seasonMonths().indexOf(d.getMonth() + 1) === -1; }
+
+function money(n) {
     try {
-        const sep     = SHEET_CSV_URL.includes('?') ? '&' : '?';
-        const res     = await fetch(SHEET_CSV_URL + sep + 't=' + Date.now());
-        if (!res.ok) throw new Error('Errore download Google Sheets');
-        pricingRules  = parseCSVToJSON(await res.text());
-        pricingRules.sort((a, b) => a.mese - b.mese);
-        console.log('✅ Listino prezzi:', pricingRules.length, 'mesi');
-    } catch (err) {
-        console.error('❌ Google Sheets:', err.message);
-    }
-
-    let blockedDates   = [];
-    const calendarUrls = window.CALENDAR_URLS;
-
-    if (calendarUrls && calendarUrls.length > 0) {
-        console.log('⏳ Scarico', calendarUrls.length, 'calendari per:', window.ROOM_NAME);
-        const results = await Promise.all(calendarUrls.map(fetchICalDates));
-        blockedDates  = results.flat();
-        console.log('🔒 Date occupate:', blockedDates.length);
-    } else {
-        console.warn('⚠️ Nessun calendario trovato.');
-    }
-
-    initCalendar(blockedDates);
-    injectPaymentSelector();
-
-    const guestsEl = document.getElementById('guests');
-    if (guestsEl) {
-        guestsEl.addEventListener('change', function () {
-            const dp = document.getElementById('date-picker')._flatpickr;
-            if (dp && dp.selectedDates.length === 2) {
-                const s   = dp.selectedDates[0];
-                const e   = dp.selectedDates[1];
-                const str = dp.formatDate(s, 'd/m/Y') + ' — ' + dp.formatDate(e, 'd/m/Y');
-                calculateTotal(s, e, str);
-            }
-        });
-    }
-
-    injectClearButton();
-});
+        return new Intl.NumberFormat(S.locale, {
+            style: 'currency', currency: 'EUR',
+            minimumFractionDigits: 0, maximumFractionDigits: 0
+        }).format(n);
+    } catch (e) { return '€ ' + Math.round(n); }
+}
+function dateLong(d) {
+    try {
+        return new Intl.DateTimeFormat(S.locale, {
+            weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+        }).format(d);
+    } catch (e) { return d.toLocaleDateString(); }
+}
+function dateShort(d) {
+    try {
+        return new Intl.DateTimeFormat(S.locale, { day: 'numeric', month: 'short' }).format(d);
+    } catch (e) { return d.getDate() + '/' + (d.getMonth() + 1); }
+}
+function nightWord(n) { return n === 1 ? S.t.night : S.t.nights; }
 
 /* ============================================================
-   SELETTORE METODO DI PAGAMENTO
+   5. FUNNEL
+   ------------------------------------------------------------
+   Ogni evento va su dataLayer e gtag se presenti, sull'endpoint
+   se configurato, e resta leggibile in window.CDV_FUNNEL.
    ============================================================ */
-function injectPaymentSelector() {
-    const btn = document.getElementById('btn-request');
-    if (!btn) return;
+var FUNNEL = [];
+window.CDV_FUNNEL = FUNNEL;
 
-    /* Evita duplicati */
-    if (document.getElementById('payment-method-wrap')) return;
+function track(name, params) {
+    var p = params || {};
+    var payload = {
+        event: 'bw_' + name,
+        room: S.room, lang: S.lang,
+        page: location.pathname,
+        ts: new Date().toISOString()
+    };
+    for (var k in p) if (Object.prototype.hasOwnProperty.call(p, k)) payload[k] = p[k];
 
-    const lang = document.documentElement.lang || 'it';
-    const lbl  = PAYMENT_LABELS[lang] || PAYMENT_LABELS.it;
-
-    const wrap         = document.createElement('div');
-    wrap.id            = 'payment-method-wrap';
-    wrap.style.cssText = 'margin-bottom:1rem;';
-
-    /* Label */
-    const labelEl         = document.createElement('label');
-    labelEl.htmlFor       = 'payment-method';
-    labelEl.textContent   = lbl.label;
-    labelEl.style.cssText = [
-        'display:block',
-        'font-size:.75rem',
-        'letter-spacing:.08em',
-        'text-transform:uppercase',
-        'color:#8fa8c8',
-        'margin-bottom:.4rem',
-        'font-family:sans-serif'
-    ].join(';');
-
-    /* Select */
-    const select         = document.createElement('select');
-    select.id            = 'payment-method';
-    select.style.cssText = [
-        'width:100%',
-        'padding:.6rem .8rem',
-        'background:#0c1a2e',
-        'border:1px solid #C5A059',
-        'border-radius:4px',
-        'color:#e8ddd0',
-        'font-size:.85rem',
-        'font-family:Georgia,serif',
-        'cursor:pointer',
-        'box-sizing:border-box',
-        'appearance:none',
-        '-webkit-appearance:none',
-        'background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'8\' viewBox=\'0 0 12 8\'%3E%3Cpath fill=\'%23C5A059\' d=\'M6 8L0 0h12z\'/%3E%3C/svg%3E")',
-        'background-repeat:no-repeat',
-        'background-position:right .8rem center'
-    ].join(';');
-
-    const options = [
-        { value: 'card',    text: lbl.card    },
-        { value: 'bank',    text: lbl.bank    },
-        { value: 'digital', text: lbl.digital }
-    ];
-
-    options.forEach(function (opt) {
-        const o       = document.createElement('option');
-        o.value       = opt.value;
-        o.textContent = opt.text;
-        select.appendChild(o);
-    });
-
-    wrap.appendChild(labelEl);
-    wrap.appendChild(select);
-
-    /* Inserisce il selettore immediatamente prima del bottone */
-    btn.parentNode.insertBefore(wrap, btn);
+    FUNNEL.push(payload);
+    try { (window.dataLayer = window.dataLayer || []).push(payload); } catch (e) {}
+    try { if (typeof window.gtag === 'function') window.gtag('event', payload.event, payload); } catch (e) {}
+    if (CONFIG.trackEndpoint) {
+        try {
+            /* kind dice al foglio su quale scheda scrivere, così i tre
+               indirizzi possono essere lo stesso identico URL. */
+            var body = JSON.stringify({ kind: 'track', data: payload });
+            if (navigator.sendBeacon) navigator.sendBeacon(CONFIG.trackEndpoint, body);
+            else fetch(CONFIG.trackEndpoint, { method: 'POST', mode: 'no-cors', body: body });
+        } catch (e) {}
+    }
+    try { sessionStorage.setItem('cdv_last_step', payload.event); } catch (e) {}
+    if (CONFIG.debug) console.log('[funnel]', payload.event, payload);
 }
 
 /* ============================================================
-   BOTTONE X — Reset fluido
+   6. DATI — listino e disponibilità
    ============================================================ */
-function injectClearButton() {
-    const input = document.getElementById('date-picker');
-    if (!input) return;
-
-    const wrapper          = input.parentElement;
-    wrapper.style.position = 'relative';
-
-    const btn         = document.createElement('button');
-    btn.type          = 'button';
-    btn.id            = 'clear-dates-btn';
-    btn.setAttribute('aria-label', 'Cancella date');
-    btn.innerHTML     = '✕';
-    btn.style.cssText = [
-        'position:absolute', 'right:10px', 'top:50%',
-        'transform:translateY(-50%)', 'background:none',
-        'border:none', 'cursor:pointer', 'font-size:1rem',
-        'color:#aaa', 'display:none', 'z-index:5',
-        'line-height:1', 'padding:4px'
-    ].join(';');
-
-    btn.addEventListener('click', resetCalendar);
-    wrapper.appendChild(btn);
-}
-
-function toggleClearBtn(show) {
-    const btn = document.getElementById('clear-dates-btn');
-    if (btn) btn.style.display = show ? 'block' : 'none';
-}
-
-function resetCalendar() {
-    const dp = window.myCalendarInstance;
-    if (!dp) return;
-    dp.clear();
-    dp.set('maxDate', false);
-    dp.set('disable', window._defaultDisable || []);
-    hidePriceSummary();
-    toggleClearBtn(false);
-}
-
-function hidePriceSummary() {
-    const loading = document.getElementById('loading-prices');
-    const summary = document.getElementById('price-summary');
-    if (loading) loading.style.display = 'none';
-    if (summary) summary.style.display = 'none';
-}
-
-/* ============================================================
-   COSTRUISCE L'ARRAY disable (date occupate + mesi chiusi)
-   ============================================================ */
-function buildDefaultDisable(blockedDates) {
-    const dbMonths = pricingRules.map(r => r.mese);
-    const hasData  = dbMonths.length > 0;
-
-    return [
-        ...blockedDates,
-        function monthRule(date) {
-            const m = date.getMonth() + 1;
-            return hasData ? !dbMonths.includes(m) : (m < 4 || m > 10);
+function parseCSV(text) {
+    var lines = text.replace(/\r/g, '').trim().split('\n');
+    if (lines.length < 2) return [];
+    var head = lines[0].split(',').map(function (h) { return h.trim(); });
+    var out = [];
+    for (var i = 1; i < lines.length; i++) {
+        var cols = lines[i].split(',');
+        if (cols.length !== head.length) continue;
+        var o = {};
+        for (var j = 0; j < head.length; j++) {
+            var v = (cols[j] || '').trim();
+            o[head[j]] = (v !== '' && !isNaN(v)) ? Number(v) : v;
         }
-    ];
+        out.push(o);
+    }
+    return out;
+}
+
+function loadPricing() {
+    var sep = CONFIG.sheetCsv.indexOf('?') > -1 ? '&' : '?';
+    return fetch(CONFIG.sheetCsv + sep + 't=' + Date.now())
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+        .then(function (txt) {
+            var rows = parseCSV(txt).filter(function (r) { return r.mese; });
+            if (!rows.length) throw new Error('listino vuoto');
+            rows.sort(function (a, b) { return a.mese - b.mese; });
+            S.pricing = rows;
+            S.pricingFallback = false;
+        })
+        .catch(function (e) {
+            S.pricing = FALLBACK_PRICING.slice();
+            S.pricingFallback = true;
+            if (CONFIG.debug) console.warn('listino di ripiego:', e.message);
+        });
+}
+
+function icalToRanges(text) {
+    var jcal = ICAL.parse(text);
+    var comp = new ICAL.Component(jcal);
+    return comp.getAllSubcomponents('vevent').map(function (ve) {
+        var ev   = new ICAL.Event(ve);
+        var from = midnight(ev.startDate.toJSDate());
+        /* DTEND in iCal è esclusivo: il giorno di partenza resta
+           libero per un nuovo arrivo. */
+        var to   = midnight(addDays(ev.endDate.toJSDate(), -1));
+        return { from: from, to: to };
+    }).filter(function (r) { return key(r.to) >= key(r.from); });
+}
+
+function fetchIcal(url) {
+    var chain = Promise.reject();
+    CONFIG.icalProxies.forEach(function (tpl) {
+        chain = chain.catch(function () {
+            var p = tpl.replace('{URL}', encodeURIComponent(url)) + '&_=' + Date.now();
+            return fetch(p).then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.text();
+            }).then(function (txt) {
+                if (txt.indexOf('BEGIN:VCALENDAR') === -1) throw new Error('non è iCal');
+                return icalToRanges(txt);
+            });
+        });
+    });
+    return chain;
+}
+
+function loadAvailability() {
+    if (CONFIG.availabilityEndpoint) {
+        var u = CONFIG.availabilityEndpoint;
+        u += (u.indexOf('?') > -1 ? '&' : '?') + 'room=' + encodeURIComponent(S.room);
+        return fetch(u)
+            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(function (j) {
+                S.busy = (j.busy || []).map(function (b) {
+                    return { from: midnight(new Date(b.from)), to: midnight(new Date(b.to)) };
+                });
+                if (j.prices && j.prices.length) { S.pricing = j.prices; S.pricingFallback = false; }
+                S.availOk = true;
+            });
+    }
+    if (!S.calendarUrls.length) { S.availOk = false; return Promise.resolve(); }
+
+    return Promise.all(S.calendarUrls.map(function (u) {
+        return fetchIcal(u).catch(function () { return null; });
+    })).then(function (res) {
+        var ok = res.filter(function (r) { return r !== null; });
+        if (!ok.length) { S.availOk = false; return; }
+        S.busy = ok.reduce(function (a, b) { return a.concat(b); }, []);
+        S.availOk = true;
+    });
 }
 
 /* ============================================================
-   INIZIALIZZA FLATPICKR
+   7. PREZZI
    ============================================================ */
-function initCalendar(blockedDates) {
-    const lang           = document.documentElement.lang || 'it';
-    const fpLocale       = (lang === 'en') ? 'default' : lang;
-    const defaultDisable = buildDefaultDisable(blockedDates);
+function quoteFor(checkIn, checkOut, guests) {
+    var nights = nightsBetween(checkIn, checkOut);
+    if (nights < 1) return null;
 
-    window._defaultDisable = defaultDisable;
+    var perNight = [];
+    var room = 0;
+    var cur = new Date(checkIn);
 
-    window.myCalendarInstance = flatpickr('#date-picker', {
-        mode:       'range',
-        minDate:    'today',
-        dateFormat: 'd/m/Y',
-        locale:     fpLocale,
-        disable:    defaultDisable,
+    for (var i = 0; i < nights; i++) {
+        var rule = null;
+        for (var j = 0; j < S.pricing.length; j++) {
+            if (S.pricing[j].mese === cur.getMonth() + 1) { rule = S.pricing[j]; break; }
+        }
+        var p = null;
+        if (rule) {
+            p = (S.room === 'king') ? rule.prezzo_king : rule.prezzo_deluxe;
+            var dow = cur.getDay();
+            if ((dow === 5 || dow === 6) && rule.extra_weekend) p += rule.extra_weekend;
+            if (guests === 1 && rule.sconto_singolo) p -= p * (rule.sconto_singolo / 100);
+        }
+        if (p === null) return null;           /* mese senza listino */
+        room += p;
+        perNight.push({ date: new Date(cur), price: p });
+        cur = addDays(cur, 1);
+    }
 
-        onOpen: function (selectedDates) {
-            if (selectedDates.length === 2) {
-                resetCalendar();
+    /* Maggiorazione per soggiorno di una sola notte */
+    if (nights === 1) {
+        var r0 = null;
+        for (var k = 0; k < S.pricing.length; k++) {
+            if (S.pricing[k].mese === checkIn.getMonth() + 1) { r0 = S.pricing[k]; break; }
+        }
+        if (r0 && r0.maggiorazione_singola) {
+            var extra = room * (r0.maggiorazione_singola / 100);
+            room += extra;
+            perNight[0].price += extra;
+        }
+    }
+
+    room = Math.round(room);
+    var taxNights = Math.min(nights, CONFIG.cityTaxMaxNights);
+    var cityTax   = CONFIG.cityTaxPerNight * guests * taxNights;
+
+    return {
+        checkIn: checkIn, checkOut: checkOut, nights: nights, guests: guests,
+        room: room, cityTax: cityTax, total: room + cityTax, perNight: perNight
+    };
+}
+
+/* ============================================================
+   8. MESSAGGI — brevi, umani, nella lingua del cliente
+   ============================================================ */
+function buildMessage(q) {
+    var t = S.t;
+    return [
+        t.msgGreet + ' ' + S.roomName + '.',
+        '',
+        t.checkIn  + ': ' + dateLong(q.checkIn),
+        t.checkOut + ': ' + dateLong(q.checkOut),
+        q.nights + ' ' + nightWord(q.nights) + ' · ' + (q.guests === 1 ? t.guest1 : t.guest2),
+        '',
+        t.total + ': ' + money(q.total),
+        '',
+        t.msgAsk
+    ].join('\n');
+}
+function buildSubject(q) {
+    return S.t.msgSubject + ' · ' + S.roomName + ' · ' +
+           dateShort(q.checkIn) + ' – ' + dateShort(q.checkOut) + ' · ' +
+           (q.guests === 1 ? S.t.guest1 : S.t.guest2);
+}
+
+/* Registra la richiesta lato server, se configurato. Non blocca
+   mai l'apertura di WhatsApp o della posta. */
+function recordRequest(channel, q) {
+    if (!CONFIG.requestEndpoint) return;
+    var body = JSON.stringify({
+        kind: 'request',
+        data: {
+            channel: channel, room: S.room, roomName: S.roomName, lang: S.lang,
+            checkIn: q.checkIn.toISOString().slice(0, 10),
+            checkOut: q.checkOut.toISOString().slice(0, 10),
+            nights: q.nights, guests: q.guests, total: q.total,
+            message: buildMessage(q), subject: buildSubject(q), page: location.href
+        }
+    });
+    try {
+        if (navigator.sendBeacon) navigator.sendBeacon(CONFIG.requestEndpoint, body);
+        else fetch(CONFIG.requestEndpoint, { method: 'POST', mode: 'no-cors', body: body, keepalive: true });
+    } catch (e) {}
+}
+
+/* ============================================================
+   9. CALENDARIO
+   ============================================================ */
+function firstBookableDate() {
+    var d = midnight(new Date());
+    for (var i = 0; i < 800; i++) {
+        if (!isOffSeason(d) && !isBusyDay(d)) return d;
+        d = addDays(d, 1);
+    }
+    return midnight(new Date());
+}
+
+/* Un giorno è un arrivo valido se la sua notte è libera e in stagione. */
+function disableRule(date) {
+    var d = midnight(date);
+    return isOffSeason(d) || isBusyDay(d);
+}
+
+function buildCalendar(host) {
+    var input = el('input', 'bw-fp-input');
+    input.type = 'text';
+    input.setAttribute('aria-label', S.t.pickDates);
+    input.setAttribute('tabindex', '-1');
+    host.appendChild(input);
+
+    var wide = window.matchMedia('(min-width: 768px)').matches;
+    var fpLocale = (S.lang === 'en') ? 'default'
+                 : (window.flatpickr && flatpickr.l10ns && flatpickr.l10ns[S.lang]) ? S.lang : 'default';
+
+    S.fp = flatpickr(input, {
+        inline: true,
+        mode: 'range',
+        minDate: 'today',
+        showMonths: wide ? 2 : 1,
+        monthSelectorType: 'static',
+        locale: fpLocale,
+        disable: [disableRule],
+        onDayCreate: function (sel, str, inst, dayElem) {
+            var d = dayElem.dateObj;
+            if (!d) return;
+            if (isBusyDay(d)) {
+                dayElem.classList.add('bw-busy');
+                dayElem.setAttribute('aria-label',
+                    dayElem.getAttribute('aria-label') + ' — ' + S.t.legendBusy);
+            } else if (isOffSeason(d)) {
+                dayElem.classList.add('bw-offseason');
             }
         },
-
-        onChange: function (selectedDates, dateStr, instance) {
-
-            if (selectedDates.length === 0) {
-                instance.set('maxDate', false);
-                instance.set('disable', defaultDisable);
-                hidePriceSummary();
-                toggleClearBtn(false);
-                return;
-            }
-
-            if (selectedDates.length === 1) {
-                toggleClearBtn(true);
-
-                const start     = selectedDates[0].getTime();
-                let nextBlocked = null;
-                let closest     = Infinity;
-
-                blockedDates.forEach(b => {
-                    const bFrom = new Date(b.from).setHours(0, 0, 0, 0);
-                    if (bFrom > start && bFrom < closest) {
-                        closest     = bFrom;
-                        nextBlocked = new Date(bFrom);
-                    }
-                });
-
-                if (nextBlocked) {
-                    const dbMonths = pricingRules.map(r => r.mese);
-                    const hasData  = dbMonths.length > 0;
-
-                    const tempDisable = blockedDates.map(b => {
-                        const bFrom   = new Date(b.from).setHours(0, 0, 0, 0);
-                        const newFrom = (bFrom === nextBlocked.getTime())
-                            ? new Date(new Date(b.from).setDate(new Date(b.from).getDate() + 1))
-                            : new Date(b.from);
-                        return { from: newFrom, to: new Date(b.to) };
-                    });
-
-                    instance.set('maxDate', nextBlocked);
-                    instance.set('disable', [
-                        ...tempDisable,
-                        function (date) {
-                            const m = date.getMonth() + 1;
-                            return hasData ? !dbMonths.includes(m) : (m < 4 || m > 10);
-                        }
-                    ]);
-                } else {
-                    instance.set('maxDate', false);
-                    instance.set('disable', defaultDisable);
-                }
-                return;
-            }
-
-            if (selectedDates.length === 2) {
-                let start = selectedDates[0];
-                let end   = selectedDates[1];
-
-                const sTime = new Date(start).setHours(0, 0, 0, 0);
-                const eTime = new Date(end).setHours(0, 0, 0, 0);
-
-                if (sTime === eTime) {
-                    const nextDay = new Date(start);
-                    nextDay.setDate(nextDay.getDate() + 1);
-
-                    const nextDayTime    = nextDay.setHours(0, 0, 0, 0);
-                    const nextDayBlocked = blockedDates.some(b => {
-                        const bFrom = new Date(b.from).setHours(0, 0, 0, 0);
-                        const bTo   = new Date(b.to).setHours(0, 0, 0, 0);
-                        return nextDayTime >= bFrom && nextDayTime <= bTo;
-                    });
-
-                    if (nextDayBlocked) {
-                        hidePriceSummary();
-                        toggleClearBtn(false);
-
-                        const msgEl = document.getElementById('min-night-msg');
-                        if (msgEl) {
-                            const curLang     = document.documentElement.lang || 'it';
-                            msgEl.textContent = MIN_NIGHT_MSG[curLang] || MIN_NIGHT_MSG.it;
-                            msgEl.style.display = 'block';
-                            setTimeout(() => { msgEl.style.display = 'none'; }, 4000);
-                        }
-
-                        setTimeout(resetCalendar, 50);
-                        return;
-                    }
-
-                    end = new Date(start);
-                    end.setDate(end.getDate() + 1);
-                    instance.setDate([start, end], false);
-                }
-
-                toggleClearBtn(true);
-
-                const rangeDateStr = instance.formatDate(start, 'd/m/Y') +
-                                     ' — ' +
-                                     instance.formatDate(end, 'd/m/Y');
-
-                calculateTotal(start, end, rangeDateStr);
-            }
-        }
+        onChange: onDatesChange
     });
+
+    /* Si apre sul primo mese con date prenotabili */
+    S.fp.jumpToDate(firstBookableDate(), true);
+
+    host.addEventListener('click', function onFirst() {
+        track('calendar_touch');
+        host.removeEventListener('click', onFirst);
+    }, { once: true });
 }
 
-/* ============================================================
-   CSV → JSON
-   ============================================================ */
-function parseCSVToJSON(csvText) {
-    const lines   = csvText.trim().split('\n');
-    const headers = lines[0].split(',').map(h => h.trim());
-    const result  = [];
-
-    for (let i = 1; i < lines.length; i++) {
-        const cols = lines[i].split(',');
-        if (cols.length !== headers.length) continue;
-        const obj  = {};
-        headers.forEach((h, j) => {
-            const v = cols[j].trim();
-            obj[h]  = (!isNaN(v) && v !== '') ? Number(v) : v;
-        });
-        result.push(obj);
+/* Dopo l'arrivo, chiude il calendario prima della prenotazione
+   successiva: una selezione sbagliata diventa impossibile. */
+function capRangeAfter(start) {
+    var limit = null;
+    for (var i = 0; i < S.busy.length; i++) {
+        var f = S.busy[i].from;
+        if (key(f) > key(start) && (!limit || key(f) < key(limit))) limit = f;
     }
-    return result;
-}
-
-/* ============================================================
-   SCARICA UN SINGOLO ICAL
-   ============================================================ */
-async function fetchICalDates(url) {
-    if (!url) return [];
-    try {
-        const res      = await fetch(proxy + encodeURIComponent(url) + '&t=' + Date.now());
-        if (!res.ok) throw new Error('Network error');
-        const jcalData = ICAL.parse(await res.text());
-        const comp     = new ICAL.Component(jcalData);
-
-        return comp.getAllSubcomponents('vevent').map(vevent => {
-            const ev  = new ICAL.Event(vevent);
-            const end = ev.endDate.toJSDate();
-            end.setDate(end.getDate() - 1);
-            return { from: ev.startDate.toJSDate(), to: end };
-        });
-    } catch (e) {
-        console.error('❌ iCal error:', url, e);
-        return [];
+    if (limit) {
+        /* Il primo giorno occupato resta cliccabile: è una partenza valida. */
+        var limitKey = key(limit);
+        S.fp.set('maxDate', limit);
+        S.fp.set('disable', [function (date) {
+            var d = midnight(date);
+            if (key(d) === limitKey) return false;
+            return disableRule(d);
+        }]);
+    } else {
+        S.fp.set('maxDate', null);
+        S.fp.set('disable', [disableRule]);
     }
 }
+function uncapRange() {
+    S.fp.set('maxDate', null);
+    S.fp.set('disable', [disableRule]);
+}
 
-/* ============================================================
-   CALCOLO PREZZI
-   ============================================================ */
-function calculateTotal(startDate, endDate, dateString) {
-    const loading = document.getElementById('loading-prices');
-    const summary = document.getElementById('price-summary');
-    if (loading) loading.style.display = 'block';
-    if (summary) summary.style.display = 'none';
-
-    const s = new Date(startDate); s.setHours(0, 0, 0, 0);
-    const e = new Date(endDate);   e.setHours(0, 0, 0, 0);
-
-    const totalNights = Math.ceil(Math.abs(e - s) / 86400000);
-
-    if (totalNights === 0) {
-        if (loading) loading.style.display = 'none';
+function onDatesChange(selected) {
+    if (selected.length === 0) {
+        uncapRange();
+        S.quote = null;
+        renderQuote();
+        syncManualFields(true);
+        return;
+    }
+    if (selected.length === 1) {
+        capRangeAfter(midnight(selected[0]));
+        S.quote = null;
+        renderQuote();
+        syncManualFields(true);
+        track('checkin', { date: midnight(selected[0]).toISOString().slice(0, 10) });
         return;
     }
 
-    const guests        = parseInt(document.getElementById('guests').value);
-    const isSingleGuest = (guests === 1);
-    let totalRoomCost   = 0;
-    let nightlyDetails  = [];
-    let cur             = new Date(s);
+    var a = midnight(selected[0]);
+    var b = midnight(selected[1]);
 
-    while (cur < e) {
-        const month     = cur.getMonth() + 1;
-        const dayOfWeek = cur.getDay();
-        const rule      = pricingRules.find(r => r.mese === month);
-        let price       = 165;
-
-        if (rule) {
-            price = (window.CURRENT_ROOM === 'king') ? rule.prezzo_king : rule.prezzo_deluxe;
-            if ((dayOfWeek === 5 || dayOfWeek === 6) && rule.extra_weekend) price += rule.extra_weekend;
-            if (isSingleGuest && rule.sconto_singolo) price -= price * (rule.sconto_singolo / 100);
-        }
-
-        totalRoomCost += price;
-        nightlyDetails.push({ date: new Date(cur), price });
-        cur.setDate(cur.getDate() + 1);
+    /* Stesso giorno: estendo a una notte, sempre valida perché
+       la notte di arrivo è libera per costruzione. */
+    if (key(a) === key(b)) {
+        b = addDays(a, 1);
+        S.fp.setDate([a, b], false);
     }
 
-    if (totalNights === 1) {
-        const rule = pricingRules.find(r => r.mese === (startDate.getMonth() + 1));
-        if (rule && rule.maggiorazione_singola) {
-            const surcharge          = totalRoomCost * (rule.maggiorazione_singola / 100);
-            totalRoomCost           += surcharge;
-            nightlyDetails[0].price += surcharge;
-        }
-    }
+    uncapRange();
+    S.quote = quoteFor(a, b, S.guests);
+    renderQuote();
+    syncManualFields(true);
 
-    totalRoomCost = Math.round(totalRoomCost);
-
-    const nightsForTax = Math.min(totalNights, 3);
-    const cityTax      = 3 * guests * nightsForTax;
-    const grandTotal   = totalRoomCost + cityTax;
-    const deposit      = Math.round(totalRoomCost * 0.40);
-    const balanceDue   = grandTotal - deposit;
-
-    updateUI(grandTotal, totalRoomCost, cityTax, deposit, balanceDue,
-             totalNights, dateString, guests, nightlyDetails);
+    track('dates', {
+        checkIn: a.toISOString().slice(0, 10),
+        checkOut: b.toISOString().slice(0, 10),
+        nights: nightsBetween(a, b)
+    });
+    if (S.quote) track('quote', { value: S.quote.total, nights: S.quote.nights, guests: S.guests });
 }
 
 /* ============================================================
-   HELPER — Crea blocco label + testo + bottone copia
+   9bis. SCRITTURA DIRETTA DELLE DATE
+   ------------------------------------------------------------
+   Chi conosce già le sue date non deve sfogliare mesi: scrive e
+   il calendario lo segue. La scrittura propone, il calendario
+   resta l'unica fonte di verità: niente viene applicato se non
+   supera gli stessi controlli di una selezione col dito.
    ============================================================ */
-function buildCopyField(labelText, content, btnLabel, copiedLabel, isTextarea) {
-    const wrap         = document.createElement('div');
-    wrap.style.cssText = 'margin-bottom:1rem;';
 
-    const lbl         = document.createElement('div');
-    lbl.textContent   = labelText;
-    lbl.style.cssText = 'font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#8fa8c8;margin-bottom:.4rem;font-family:sans-serif;';
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function fmtField(d) { return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear(); }
 
-    const textEl = isTextarea ? document.createElement('textarea') : document.createElement('div');
-    textEl.textContent = content;
-    const baseTextStyle = [
-        'background:#0c1a2e', 'border:1px solid #C5A059',
-        'border-radius:4px', 'padding:.7rem .8rem',
-        'font-size:.82rem', 'color:#e8ddd0', 'line-height:1.6',
-        'width:100%', 'box-sizing:border-box', 'font-family:Georgia,serif'
-    ];
-    if (isTextarea) {
-        textEl.readOnly      = true;
-        textEl.rows          = 10;
-        textEl.style.cssText = [...baseTextStyle, 'resize:vertical', 'display:block'].join(';');
+/* Inserisce le barre mentre si digita.
+   Chi scrive solo cifre: 1007 diventa 10/07.
+   Chi scrive i separatori: 20-7- diventa 20/07/, perché un
+   separatore chiude il numero che lo precede. */
+function maskDate(v) {
+    var raw = String(v);
+    var endsWithSep = /\D$/.test(raw);
+
+    /* Un separatore digitato chiude il numero che lo precede:
+       "2-" vale 02. Dopo questa normalizzazione resta una sola
+       sequenza di cifre, che si taglia sempre in 2 / 2 / 4. */
+    var segs = raw.split(/\D+/);
+    while (segs.length && segs[segs.length - 1] === '') segs.pop();
+
+    var digits = '';
+    for (var i = 0; i < segs.length; i++) {
+        var seg = segs[i];
+        var closed = (i < segs.length - 1) || endsWithSep;
+        if (i < 2 && closed && seg.length === 1) seg = '0' + seg;
+        digits += seg;
+    }
+    digits = digits.slice(0, 8);
+
+    var out;
+    if (digits.length > 4)      out = digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/' + digits.slice(4);
+    else if (digits.length > 2) out = digits.slice(0, 2) + '/' + digits.slice(2);
+    else                        out = digits;
+
+    /* Barra già pronta appena un segmento è completo */
+    if (endsWithSep && (digits.length === 2 || digits.length === 4)) out += '/';
+    return out;
+}
+
+function digitCount(v) { return String(v).replace(/\D/g, '').length; }
+
+/* Accetta 10/7/27, 10-07-2027, 10.7.2027, 2027-07-10, 10072027.
+   Senza anno (solo 10/07) sceglie la prossima volta che quella
+   data arriva, così scrivere quattro cifre basta. */
+function parseTypedDate(str) {
+    var s = String(str || '').trim();
+    if (!s) return null;
+
+    var day = null, mon = null, year = null;
+    var m = s.match(/^(\d{1,4})\s*[\/\-.\s]\s*(\d{1,2})(?:\s*[\/\-.\s]\s*(\d{1,4}))?$/);
+
+    if (m) {
+        if (m[1].length === 4 && m[3]) { year = +m[1]; mon = +m[2]; day = +m[3]; }
+        else { day = +m[1]; mon = +m[2]; year = m[3] ? +m[3] : null; }
     } else {
-        textEl.style.cssText = [...baseTextStyle, 'display:block', 'white-space:pre-wrap', 'word-break:break-word'].join(';');
+        var g = s.replace(/\D/g, '');
+        if (g.length === 8 || g.length === 6) {
+            day = +g.slice(0, 2); mon = +g.slice(2, 4); year = +g.slice(4);
+        } else if (g.length === 4) {
+            day = +g.slice(0, 2); mon = +g.slice(2, 4); year = null;
+        } else return null;
     }
 
-    const copyBtn         = document.createElement('button');
-    copyBtn.type          = 'button';
-    copyBtn.textContent   = btnLabel;
-    copyBtn.style.cssText = [
-        'margin-top:.5rem', 'padding:.45rem .9rem',
-        'background:#0c1a2e', 'border:1px solid #C5A059',
-        'border-radius:4px', 'color:#C5A059',
-        'cursor:pointer', 'font-family:sans-serif',
-        'font-size:.8rem', 'transition:background .2s'
-    ].join(';');
-    copyBtn.addEventListener('mouseover', () => { copyBtn.style.background = '#162440'; });
-    copyBtn.addEventListener('mouseout',  () => { copyBtn.style.background = '#0c1a2e'; });
-    copyBtn.addEventListener('click', () => {
-        navigator.clipboard.writeText(content).then(() => {
-            copyBtn.textContent = copiedLabel;
-            setTimeout(() => { copyBtn.textContent = btnLabel; }, 2000);
-        }).catch(() => {
-            const ta          = document.createElement('textarea');
-            ta.value          = content;
-            ta.style.position = 'fixed';
-            ta.style.opacity  = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            copyBtn.textContent = copiedLabel;
-            setTimeout(() => { copyBtn.textContent = btnLabel; }, 2000);
-        });
-    });
+    if (!day || !mon || mon < 1 || mon > 12 || day < 1 || day > 31) return null;
+    if (year !== null && year < 100) year += 2000;
 
-    wrap.appendChild(lbl);
-    wrap.appendChild(textEl);
-    wrap.appendChild(copyBtn);
-    return wrap;
+    if (year === null) {
+        var today = midnight(new Date());
+        year = today.getFullYear();
+        if (key(new Date(year, mon - 1, day)) < key(today)) year++;
+    }
+    if (year < 1970 || year > 2100) return null;
+
+    var d = new Date(year, mon - 1, day);
+    d.setHours(0, 0, 0, 0);
+    /* Scarta il 31 febbraio e simili */
+    if (d.getDate() !== day || d.getMonth() !== mon - 1) return null;
+    return d;
 }
 
-/* ============================================================
-   HELPER — Modal di supporto post-mailto
-   ============================================================ */
-function showEmailFallbackModal(subject, body, waMsg, lang) {
+function seasonText() {
+    var ms = seasonMonths().slice().sort(function (a, b) { return a - b; });
+    if (!ms.length) return S.t.errSeason;
+    function nameOf(m) {
+        try { return new Intl.DateTimeFormat(S.locale, { month: 'long' }).format(new Date(2001, m - 1, 1)); }
+        catch (e) { return String(m); }
+    }
+    return S.t.errSeason.replace('{from}', nameOf(ms[0])).replace('{to}', nameOf(ms[ms.length - 1]));
+}
 
-    const modalLabels = {
-        it: {
-            title:     'Il tuo programma email non si è aperto?',
-            hint:      'Sembra che non ci sia un\'app email collegata a questo browser. Copia il messaggio qui sotto e invialo a:',
-            bodyLabel: 'Testo del messaggio:',
-            copyBody:  'Copia messaggio',
-            copied:    'Copiato!',
-            call:      'Chiama',
-            whatsapp:  'WhatsApp',
-            orContact: 'oppure contattaci direttamente:',
-            close:     'Chiudi — il mio client si è aperto'
-        },
-        en: {
-            title:     'Did your email app not open?',
-            hint:      'It looks like no email app is linked to this browser. Copy the message below and send it to:',
-            bodyLabel: 'Message:',
-            copyBody:  'Copy message',
-            copied:    'Copied!',
-            call:      'Call',
-            whatsapp:  'WhatsApp',
-            orContact: 'or contact us directly:',
-            close:     'Close — my email app opened'
-        },
-        fr: {
-            title:     'Votre messagerie ne s\'est pas ouverte ?',
-            hint:      'Il semble qu\'aucune application email ne soit associée à ce navigateur. Copiez le message ci-dessous et envoyez-le à :',
-            bodyLabel: 'Message :',
-            copyBody:  'Copier le message',
-            copied:    'Copié !',
-            call:      'Appeler',
-            whatsapp:  'WhatsApp',
-            orContact: 'ou contactez-nous directement :',
-            close:     'Fermer — ma messagerie s\'est ouverte'
-        },
-        de: {
-            title:     'Hat sich Ihr E-Mail-Programm nicht geöffnet?',
-            hint:      'Es scheint, dass in diesem Browser kein E-Mail-Programm eingerichtet ist. Kopieren Sie die Nachricht und senden Sie sie an:',
-            bodyLabel: 'Nachricht:',
-            copyBody:  'Nachricht kopieren',
-            copied:    'Kopiert!',
-            call:      'Anrufen',
-            whatsapp:  'WhatsApp',
-            orContact: 'oder kontaktieren Sie uns direkt:',
-            close:     'Schliessen — mein Programm hat sich geöffnet'
-        },
-        es: {
-            title:     '¿No se abrió su aplicación de correo?',
-            hint:      'Parece que no hay ninguna app de correo vinculada a este navegador. Copie el mensaje y envíelo a:',
-            bodyLabel: 'Mensaje:',
-            copyBody:  'Copiar mensaje',
-            copied:    'Copiado!',
-            call:      'Llamar',
-            whatsapp:  'WhatsApp',
-            orContact: 'o contáctenos directamente:',
-            close:     'Cerrar — mi correo se abrió'
+/* Perché un singolo giorno non va bene come arrivo */
+function dayProblem(d) {
+    if (key(d) < key(midnight(new Date()))) return S.t.errPast;
+    if (isOffSeason(d)) return seasonText();
+    if (isBusyDay(d))   return S.t.errBusy;
+    return null;
+}
+
+/* Perché un soggiorno intero non va bene: ogni notte dev'essere
+   libera, dall'arrivo alla sera prima della partenza. */
+function rangeProblem(a, b) {
+    if (nightsBetween(a, b) < 1) return S.t.errOrder;
+    var cur = new Date(a);
+    while (key(cur) < key(b)) {
+        if (isOffSeason(cur)) return seasonText();
+        if (isBusyDay(cur))   return S.t.errBusy;
+        cur = addDays(cur, 1);
+    }
+    return null;
+}
+
+function manualHint() { return document.getElementById('bw-manual-hint'); }
+
+function clearManualMarks() {
+    var h = manualHint();
+    /* La riga torna al promemoria del formato: resta sempre qualcosa
+       da leggere sotto i campi, invece di un vuoto che si apre e chiude. */
+    if (h) { h.textContent = S.t.fmtLine; h.className = 'bw-manual-hint'; }
+    [S.inIn, S.inOut].forEach(function (i) {
+        if (!i) return;
+        i.classList.remove('is-bad');
+        i.removeAttribute('aria-invalid');
+    });
+}
+
+function manualFail(msg, field) {
+    var h = manualHint();
+    if (h) { h.textContent = msg; h.className = 'bw-manual-hint is-bad'; }
+    if (field) { field.classList.add('is-bad'); field.setAttribute('aria-invalid', 'true'); }
+    track('manual_error', { reason: msg });
+}
+
+/* Scrive in forma piena le date già leggibili. Vale anche quando il
+   periodo ha un problema: chi legge l'avviso vede comunque per intero
+   quello che ha scritto, anno compreso. */
+function normalizeTyped(a, b, ignoreFocus) {
+    var act = ignoreFocus ? null : document.activeElement;
+    if (a && S.inIn  !== act) S.inIn.value  = fmtField(a);
+    if (b && S.inOut !== act) S.inOut.value = fmtField(b);
+}
+
+/* force = l'utente ha finito di scrivere (uscita dal campo o Invio):
+   solo allora segnalo un testo incompleto come errore. */
+function applyTyped(force) {
+    if (!S.inIn || !S.inOut || !S.fp) return;
+
+    var rawA = S.inIn.value.trim(), rawB = S.inOut.value.trim();
+    var a = parseTypedDate(rawA), b = parseTypedDate(rawB);
+    clearManualMarks();
+
+    if (rawA && !a) { if (force) { normalizeTyped(a, b, true); manualFail(S.t.errInvalid, S.inIn);  } return; }
+    if (rawB && !b) { if (force) { normalizeTyped(a, b, true); manualFail(S.t.errInvalid, S.inOut); } return; }
+
+    if (!a) {
+        if (force) {
+            /* Campi svuotati del tutto: azzero anche il calendario.
+               Altrimenti rimetto quello che il calendario già sa,
+               così i due non restano mai in disaccordo. */
+            if (!rawA && !rawB) { S.applying = true; S.fp.clear(); uncapRange(); S.applying = false; }
+            else syncManualFields(true);
         }
-    };
-    const lbl = modalLabels[lang] || modalLabels.it;
-
-    const old = document.getElementById('cdv-email-modal');
-    if (old) old.remove();
-
-    if (!document.getElementById('cdv-modal-style')) {
-        const style       = document.createElement('style');
-        style.id          = 'cdv-modal-style';
-        style.textContent = '@keyframes cdvFadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}';
-        document.head.appendChild(style);
+        return;
     }
 
-    /* Overlay */
-    const overlay         = document.createElement('div');
-    overlay.id            = 'cdv-email-modal';
-    overlay.style.cssText = [
-        'position:fixed', 'top:0', 'left:0', 'width:100%', 'height:100%',
-        'background:rgba(8,18,33,0.91)', 'z-index:9999',
-        'display:flex', 'align-items:center', 'justify-content:center',
-        'padding:1rem', 'box-sizing:border-box',
-        'backdrop-filter:blur(4px)', '-webkit-backdrop-filter:blur(4px)'
-    ].join(';');
+    var badDay   = dayProblem(a);
+    var badRange = (!badDay && b) ? rangeProblem(a, b) : null;
+    var problem  = badDay || badRange;
 
-    /* Card */
-    const card         = document.createElement('div');
-    card.style.cssText = [
-        'background:#081221', 'border:1px solid #C5A059',
-        'border-radius:6px', 'padding:2rem',
-        'max-width:540px', 'width:100%',
-        'max-height:88vh', 'overflow-y:auto',
-        'font-family:Georgia,serif', 'color:#e8ddd0',
-        'position:relative', 'box-shadow:0 24px 64px rgba(8,18,33,0.85)',
-        'animation:cdvFadeIn .22s ease'
-    ].join(';');
+    /* S.applying tiene fermi i campi mentre muovo il calendario:
+       senza, il testo appena scritto e il messaggio d'errore
+       verrebbero sovrascritti dalla sincronizzazione. */
+    S.applying = true;
+    if (problem) {
+        S.fp.clear();
+        uncapRange();
+    } else {
+        /* Il vincolo di massimo va tolto prima di proporre un
+           periodo nuovo, o flatpickr lo rifiuta in silenzio. */
+        uncapRange();
+        S.fp.setDate(b ? [a, b] : [a], true);
+    }
+    S.fp.jumpToDate(a, true);
+    S.applying = false;
 
-    /* Bottone chiudi */
-    const closeBtn         = document.createElement('button');
-    closeBtn.type          = 'button';
-    closeBtn.setAttribute('aria-label', lbl.close);
-    closeBtn.innerHTML     = '&#10005;';
-    closeBtn.style.cssText = [
-        'position:absolute', 'top:1rem', 'right:1rem',
-        'background:none', 'border:none', 'color:#C5A059',
-        'font-size:1.1rem', 'cursor:pointer', 'line-height:1',
-        'padding:4px 6px', 'border-radius:3px'
-    ].join(';');
-    closeBtn.addEventListener('click', () => overlay.remove());
+    if (problem) {
+        normalizeTyped(a, b, force);
+        manualFail(problem, badDay ? S.inIn : S.inOut);
+        return;
+    }
 
-    /* Titolo */
-    const title         = document.createElement('h3');
-    title.textContent   = lbl.title;
-    title.style.cssText = 'margin:0 0 .8rem;font-size:1.1rem;font-weight:normal;letter-spacing:.04em;color:#C5A059;';
+    syncManualFields();
 
-    /* Hint */
-    const hint         = document.createElement('p');
-    hint.textContent   = lbl.hint;
-    hint.style.cssText = 'margin:0 0 .6rem;font-size:.83rem;color:#8fa8c8;line-height:1.6;font-family:sans-serif;';
+    /* Scrittura conclusa: il testo passa alla forma piena, anno
+       compreso, anche se il campo è ancora a fuoco. */
+    if (force) normalizeTyped(a, b, true);
 
-    /* Indirizzo email visibile */
-    const emailNote         = document.createElement('p');
-    emailNote.textContent   = 'info@cadellavalletta.it';
-    emailNote.style.cssText = 'margin:0 0 1.4rem;font-size:.88rem;color:#C5A059;font-family:Georgia,serif;letter-spacing:.02em;';
-
-    /* Campo messaggio copiabile */
-    const bodyWrap = buildCopyField(lbl.bodyLabel, body, lbl.copyBody, lbl.copied, true);
-
-    /* Etichetta "oppure contattaci" */
-    const orLabel         = document.createElement('p');
-    orLabel.textContent   = lbl.orContact;
-    orLabel.style.cssText = 'margin:1.4rem 0 .7rem;font-size:.78rem;color:#8fa8c8;font-family:sans-serif;letter-spacing:.03em;text-transform:uppercase;';
-
-    /* Riga bottoni: Chiama + WhatsApp */
-    const btnRow         = document.createElement('div');
-    btnRow.style.cssText = 'display:flex;gap:.6rem;';
-
-    const btnBase = [
-        'flex:1', 'padding:.65rem .4rem', 'border-radius:4px',
-        'border:1px solid #C5A059', 'cursor:pointer',
-        'font-family:sans-serif', 'font-size:.82rem',
-        'letter-spacing:.02em', 'text-align:center',
-        'transition:background .2s', 'color:#C5A059',
-        'background:#0c1a2e', 'text-decoration:none',
-        'display:flex', 'align-items:center', 'justify-content:center'
-    ].join(';');
-
-    /* Chiama */
-    const callBtn         = document.createElement('a');
-    callBtn.href          = 'tel:+393489617894';
-    callBtn.textContent   = lbl.call;
-    callBtn.style.cssText = btnBase;
-    callBtn.addEventListener('mouseover', () => { callBtn.style.background = '#162440'; });
-    callBtn.addEventListener('mouseout',  () => { callBtn.style.background = '#0c1a2e'; });
-
-    /* WhatsApp */
-    const waBtn         = document.createElement('button');
-    waBtn.type          = 'button';
-    waBtn.textContent   = lbl.whatsapp;
-    waBtn.style.cssText = btnBase;
-    waBtn.addEventListener('mouseover', () => { waBtn.style.background = '#162440'; });
-    waBtn.addEventListener('mouseout',  () => { waBtn.style.background = '#0c1a2e'; });
-    waBtn.addEventListener('click', () => {
-        window.open('https://wa.me/393489617894?text=' + encodeURIComponent(waMsg), '_blank');
-    });
-
-    btnRow.appendChild(callBtn);
-    btnRow.appendChild(waBtn);
-
-    /* Link chiusura in fondo */
-    const closeLink         = document.createElement('p');
-    closeLink.textContent   = lbl.close;
-    closeLink.style.cssText = [
-        'text-align:center', 'margin-top:1rem',
-        'font-size:.78rem', 'color:#4a6080',
-        'cursor:pointer', 'font-family:sans-serif',
-        'text-decoration:underline'
-    ].join(';');
-    closeLink.addEventListener('click', () => overlay.remove());
-
-    card.appendChild(closeBtn);
-    card.appendChild(title);
-    card.appendChild(hint);
-    card.appendChild(emailNote);
-    card.appendChild(bodyWrap);
-    card.appendChild(orLabel);
-    card.appendChild(btnRow);
-    card.appendChild(closeLink);
-    overlay.appendChild(card);
-
-    overlay.addEventListener('click', function (e) {
-        if (e.target === overlay) overlay.remove();
-    });
-
-    document.body.appendChild(overlay);
+    if (b) track('manual_applied', { nights: nightsBetween(a, b) });
 }
 
-/* ============================================================
-   AGGIORNAMENTO UI
-   ============================================================ */
-function updateUI(grandTotal, roomCost, cityTax, deposit, balanceDue,
-                  nights, dateString, guests, nightlyDetails) {
+/* Dal calendario ai campi. Non tocca il campo che si sta usando,
+   così la normalizzazione non dà fastidio mentre si scrive. */
+function syncManualFields(fromCalendar) {
+    if (S.applying) return;
+    if (!S.inIn || !S.inOut || !S.fp) return;
+    var sel = S.fp.selectedDates;
 
-    const loading = document.getElementById('loading-prices');
-    const summary = document.getElementById('price-summary');
-    if (loading) loading.style.display = 'none';
-    if (summary) summary.style.display = 'block';
+    /* Quando a comandare è il calendario, i campi lo seguono sempre.
+       Il campo a fuoco si risparmia solo durante la scrittura, per non
+       spostare il cursore sotto le dita di chi sta ancora digitando. */
+    var act = fromCalendar ? null : document.activeElement;
+    if (S.inIn  !== act) S.inIn.value  = sel[0] ? fmtField(midnight(sel[0])) : '';
+    if (S.inOut !== act) S.inOut.value = sel[1] ? fmtField(midnight(sel[1])) : '';
+    if (sel.length) clearManualMarks();
+}
 
-    /* Lista notti scorrevole */
-    const container = document.getElementById('nightly-details-list');
-    if (container) {
-        container.innerHTML = '';
-        nightlyDetails.forEach(n => {
-            const label       = n.date.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
-            const row         = document.createElement('div');
-            row.className     = 'nightly-row';
-            row.innerHTML     = '<span class="night-label">' + label + '</span>' +
-                                '<span class="night-price">€ ' + Math.round(n.price) + '</span>';
-            container.appendChild(row);
-        });
+function buildManualEntry(root) {
+    var t = S.t;
+
+    var wrap = el('div', 'bw-manual');
+    var title = el('span', 'bw-manual-title', t.manualTitle);
+    title.id = 'bw-manual-title';
+    wrap.appendChild(title);
+
+    var row = el('div', 'bw-manual-row');
+
+    function field(which, labelText, hintOrder) {
+        var box = el('div', 'bw-field');
+        var id  = 'bw-date-' + which;
+
+        var lab = el('label', 'bw-field-label', labelText);
+        lab.htmlFor = id;
+
+        var inp = document.createElement('input');
+        inp.type        = 'text';
+        inp.id          = id;
+        inp.className   = 'bw-field-input';
+        inp.maxLength   = 10;
+        inp.setAttribute('inputmode',    'numeric');
+        inp.setAttribute('autocomplete', 'off');
+        inp.setAttribute('autocorrect',  'off');
+        inp.setAttribute('autocapitalize', 'off');
+        inp.setAttribute('spellcheck',   'false');
+        inp.setAttribute('enterkeyhint', hintOrder);
+        inp.setAttribute('aria-describedby', 'bw-manual-hint');
+
+        box.appendChild(lab);
+        box.appendChild(inp);
+        row.appendChild(box);
+        return inp;
     }
 
-    const set = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
-    const fmt = n => '€ ' + n.toLocaleString('it-IT', { minimumFractionDigits: 2 });
+    S.inIn  = field('in',  t.checkIn,  'next');
+    S.inOut = field('out', t.checkOut, 'done');
+    wrap.appendChild(row);
 
-    set('total-nights',        nights);
-    set('city-tax-display',    fmt(cityTax));
-    set('grand-total-display', fmt(grandTotal));
-    set('deposit-amount',      fmt(deposit));
-    set('balance-due',         fmt(balanceDue));
+    var hint = el('p', 'bw-manual-hint');
+    hint.id = 'bw-manual-hint';
+    hint.setAttribute('role', 'status');
+    hint.textContent = t.fmtLine;
+    wrap.appendChild(hint);
 
-    /* ── Bottone richiesta ────────────────────────────────── */
-    const btn = document.getElementById('btn-request');
-    if (!btn) return;
+    [S.inIn, S.inOut].forEach(function (inp, idx) {
+        var isFirst = (idx === 0);
 
-    const newBtn = btn.cloneNode(true);
-    btn.parentNode.replaceChild(newBtn, btn);
-
-    newBtn.onclick = function (e) {
-        e.preventDefault();
-
-        const lang = document.documentElement.lang || 'it';
-
-        /* Blocca se mancano le date */
-        const dp = window.myCalendarInstance;
-        if (!dp || dp.selectedDates.length < 2) {
-            const errId = 'cdv-no-date-err';
-            let errEl   = document.getElementById(errId);
-            if (!errEl) {
-                errEl               = document.createElement('p');
-                errEl.id            = errId;
-                errEl.style.cssText = 'color:#c8623a;font-size:.82rem;margin:.4rem 0 0;font-family:sans-serif;';
-                newBtn.parentNode.insertBefore(errEl, newBtn.nextSibling);
+        inp.addEventListener('input', function () {
+            var atEnd = (inp.selectionStart === inp.value.length);
+            var masked = maskDate(inp.value);
+            if (masked !== inp.value && atEnd) {
+                inp.value = masked;
+                try { inp.setSelectionRange(masked.length, masked.length); } catch (e) {}
             }
-            const noDateMsg = {
-                it: 'Seleziona prima le date del soggiorno.',
-                en: 'Please select your stay dates first.',
-                fr: 'Veuillez d\'abord sélectionner vos dates.',
-                de: 'Bitte zuerst Reisedaten auswählen.',
-                es: 'Por favor selecciona primero las fechas.'
-            };
-            errEl.textContent   = noDateMsg[lang] || noDateMsg.it;
-            errEl.style.display = 'block';
-            setTimeout(() => { errEl.style.display = 'none'; }, 3000);
-            return;
-        }
+            inp.classList.remove('is-bad');
+            inp.removeAttribute('aria-invalid');
 
-        const contact = document.getElementById('contact-method').value;
-        const rName   = window.ROOM_NAME || 'Camera';
+            /* Otto cifre = giorno, mese e anno per intero: applico
+               subito e passo al campo dopo, senza far premere nulla. */
+            if (digitCount(inp.value) === 8) {
+                applyTyped(false);
+                if (isFirst && atEnd && !S.inOut.value) S.inOut.focus();
+            }
+        });
 
-        /* ── Legge il metodo di pagamento scelto ─────────── */
-        const paymentSelect = document.getElementById('payment-method');
-        const paymentValue  = paymentSelect ? paymentSelect.value : 'card';
-        const pmsg          = PAYMENT_MSG[lang] || PAYMENT_MSG.it;
-        const paymentText   = pmsg[paymentValue] || pmsg.card;
+        inp.addEventListener('blur',  function () { applyTyped(true); });
+        inp.addEventListener('focus', function () {
+            if (!S.manualTouched) { S.manualTouched = true; track('manual_focus'); }
+        });
 
-        const translations = {
-            it: { greet: 'Salve, vorrei prenotare la', dates: 'Date', nights: 'notti', guests: 'Ospiti', total: 'TOTALE SOGGIORNO', costRoom: 'Pernotti', costTax: 'Tassa', deposit: 'CAPARRA (40%)', balance: 'SALDO IN HOTEL', payment: 'Metodo di pagamento caparra', wait: 'Attendo il link per il versamento della caparra. Grazie!', subject: 'Richiesta Prenotazione' },
-            en: { greet: 'Hello, I would like to book the', dates: 'Dates', nights: 'nights', guests: 'Guests', total: 'TOTAL STAY', costRoom: 'Room', costTax: 'Tax', deposit: 'DEPOSIT (40%)', balance: 'BALANCE AT HOTEL', payment: 'Deposit payment method', wait: 'I await the link to pay the deposit. Thank you!', subject: 'Booking Request' },
-            fr: { greet: 'Bonjour, je voudrais réserver la', dates: 'Dates', nights: 'nuits', guests: 'Personnes', total: 'TOTAL SÉJOUR', costRoom: 'Chambre', costTax: 'Taxe', deposit: 'ACOMPTE (40%)', balance: 'SOLDE À L\'HÔTEL', payment: 'Méthode de paiement de l\'acompte', wait: 'J\'attends le lien pour payer l\'acompte. Merci !', subject: 'Demande de réservation' },
-            de: { greet: 'Hallo, ich möchte folgendes Zimmer buchen:', dates: 'Daten', nights: 'Nächte', guests: 'Gäste', total: 'GESAMTBETRAG', costRoom: 'Zimmer', costTax: 'Steuer', deposit: 'ANZAHLUNG (40%)', balance: 'RESTBETRAG IM HOTEL', payment: 'Zahlungsmethode Anzahlung', wait: 'Ich warte auf den Link zur Zahlung der Anzahlung. Danke!', subject: 'Buchungsanfrage' },
-            es: { greet: 'Hola, me gustaría reservar la', dates: 'Fechas', nights: 'noches', guests: 'Huéspedes', total: 'ESTANCIA TOTAL', costRoom: 'Habitación', costTax: 'Tasa', deposit: 'DEPÓSITO (40%)', balance: 'SALDO EN EL HOTEL', payment: 'Método de pago del depósito', wait: 'Espero el enlace para pagar el depósito. ¡Gracias!', subject: 'Solicitud de reserva' }
-        };
+        inp.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            applyTyped(true);
+            if (isFirst && !S.inOut.value) S.inOut.focus(); else inp.blur();
+        });
 
-        const t = translations[lang] || translations.it;
+        /* Incollare "10/07/2027 - 14/07/2027" riempie entrambi */
+        inp.addEventListener('paste', function (e) {
+            var cb = e.clipboardData || window.clipboardData;
+            if (!cb) return;
+            var txt = cb.getData('text') || '';
+            var found = txt.match(/\d{1,4}\s*[\/\-.]\s*\d{1,2}\s*[\/\-.]\s*\d{2,4}/g);
+            if (!found || found.length < 2) return;
+            e.preventDefault();
+            var d1 = parseTypedDate(found[0]), d2 = parseTypedDate(found[1]);
+            if (d1) S.inIn.value  = fmtField(d1);
+            if (d2) S.inOut.value = fmtField(d2);
+            applyTyped(true);
+        });
+    });
 
-        const subject = t.subject + ': ' + rName + ' | ' + dateString + ' | EUR ' + grandTotal;
-
-        const msg =
-            t.greet + ' ' + rName + '.\n\n' +
-            t.dates + ': ' + dateString + ' (' + nights + ' ' + t.nights + ')\n' +
-            t.guests + ': ' + guests + '\n\n' +
-            t.total + ': EUR ' + grandTotal + '\n' +
-            '(' + t.costRoom + ': EUR ' + roomCost + ' + ' + t.costTax + ': EUR ' + cityTax + ')\n' +
-            '--------------------------------\n' +
-            t.deposit + ': EUR ' + deposit + '\n' +
-            t.balance + ': EUR ' + balanceDue + '\n' +
-            '--------------------------------\n' +
-            t.payment + ': ' + paymentText + '\n' +
-            '--------------------------------\n' +
-            t.wait;
-
-        const waMsg =
-            t.greet + ' *' + rName + '*.\n\n' +
-            t.dates + ': ' + dateString + ' (' + nights + ' ' + t.nights + ')\n' +
-            t.guests + ': ' + guests + '\n\n' +
-            t.total + ': EUR ' + grandTotal + '\n' +
-            '(' + t.costRoom + ': EUR ' + roomCost + ' + ' + t.costTax + ': EUR ' + cityTax + ')\n' +
-            '--------------------------------\n' +
-            t.deposit + ': EUR ' + deposit + '\n' +
-            t.balance + ': EUR ' + balanceDue + '\n' +
-            '--------------------------------\n' +
-            t.payment + ': ' + paymentText + '\n' +
-            '--------------------------------\n' +
-            t.wait;
-
-        /* Feedback visivo sul bottone */
-        const btnFeedback = {
-            it: 'Invio in corso...',
-            en: 'Sending...',
-            fr: 'Envoi en cours...',
-            de: 'Wird gesendet...',
-            es: 'Enviando...'
-        };
-        const origLabel    = newBtn.textContent;
-        newBtn.textContent = btnFeedback[lang] || btnFeedback.it;
-        newBtn.disabled    = true;
-        setTimeout(() => {
-            newBtn.textContent = origLabel;
-            newBtn.disabled    = false;
-        }, 2000);
-
-        /* ── Routing ───────────────────────────────────────── */
-
-        if (contact === 'whatsapp') {
-            window.open('https://wa.me/393489617894?text=' + encodeURIComponent(waMsg), '_blank');
-            return;
-        }
-
-        /* EMAIL */
-        window.location.href =
-            'mailto:info@cadellavalletta.it' +
-            '?subject=' + encodeURIComponent(subject) +
-            '&body='    + encodeURIComponent(msg);
-
-        setTimeout(function () {
-            showEmailFallbackModal(subject, msg, waMsg, lang);
-        }, 500);
-    };
+    root.appendChild(wrap);
 }
+
+/* ============================================================
+   10. INTERFACCIA
+   ============================================================ */
+function buildShell() {
+    var t = S.t, root = S.root;
+    root.innerHTML = '';
+
+    /* Riga rassicurazione in alto */
+    var tagline = el('p', 'bw-tagline');
+    tagline.appendChild(el('i', 'fas fa-circle-check'));
+    tagline.appendChild(document.createTextNode(' ' + t.tagline));
+    root.appendChild(tagline);
+
+    /* Calendario */
+    var calWrap = el('div', 'bw-calendar');
+    calWrap.setAttribute('role', 'group');
+    calWrap.setAttribute('aria-label', t.pickDates);
+    root.appendChild(calWrap);
+    buildCalendar(calWrap);
+
+    /* Legenda */
+    var legend = el('ul', 'bw-legend');
+    [['free', t.legendFree], ['stay', t.legendStay], ['busy', t.legendBusy]].forEach(function (p) {
+        var li = el('li', 'bw-legend-' + p[0]);
+        li.appendChild(el('span', 'bw-swatch'));
+        li.appendChild(document.createTextNode(p[1]));
+        legend.appendChild(li);
+    });
+    root.appendChild(legend);
+
+    /* Scrittura diretta delle date, per chi le sa già */
+    buildManualEntry(root);
+
+    /* Avviso disponibilità */
+    var notice = el('p', 'bw-notice');
+    notice.id = 'bw-notice';
+    notice.setAttribute('role', 'status');
+    root.appendChild(notice);
+
+    /* Ospiti */
+    var guestsRow = el('div', 'bw-guests');
+    var gLabel = el('span', 'bw-guests-label', t.guests);
+    gLabel.id = 'bw-guests-label';
+    guestsRow.appendChild(gLabel);
+
+    var group = el('div', 'bw-seg');
+    group.setAttribute('role', 'radiogroup');
+    group.setAttribute('aria-labelledby', 'bw-guests-label');
+    [1, 2].forEach(function (n) {
+        var b = el('button', 'bw-seg-btn', n === 1 ? t.guest1 : t.guest2);
+        b.type = 'button';
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', String(n === S.guests));
+        if (n === S.guests) b.classList.add('is-on');
+        b.addEventListener('click', function () { setGuests(n); });
+        group.appendChild(b);
+    });
+    guestsRow.appendChild(group);
+    root.appendChild(guestsRow);
+
+    /* Preventivo */
+    var quote = el('div', 'bw-quote');
+    quote.id = 'bw-quote';
+    quote.setAttribute('aria-live', 'polite');
+    root.appendChild(quote);
+
+    /* Azioni */
+    var actions = el('div', 'bw-actions');
+    actions.id = 'bw-actions';
+    root.appendChild(actions);
+
+    renderNotice();
+    renderQuote();
+}
+
+function renderNotice() {
+    var n = document.getElementById('bw-notice');
+    if (!n) return;
+    if (S.availOk === null) { n.className = 'bw-notice is-loading'; n.textContent = S.t.availLoading; }
+    else if (S.availOk === false) { n.className = 'bw-notice is-warn'; n.textContent = S.t.availError; }
+    else { n.className = 'bw-notice'; n.textContent = ''; }
+}
+
+function setGuests(n) {
+    if (S.guests === n) return;
+    S.guests = n;
+    var btns = S.root.querySelectorAll('.bw-seg-btn');
+    for (var i = 0; i < btns.length; i++) {
+        var on = (i === n - 1);
+        btns[i].classList.toggle('is-on', on);
+        btns[i].setAttribute('aria-checked', String(on));
+    }
+    if (S.quote) {
+        S.quote = quoteFor(S.quote.checkIn, S.quote.checkOut, n);
+        renderQuote();
+    }
+    track('guests', { guests: n });
+}
+
+function renderQuote() {
+    var box = document.getElementById('bw-quote');
+    if (!box) return;
+    var t = S.t, q = S.quote;
+    box.innerHTML = '';
+
+    if (!q) {
+        /* Nessun doppione: il riquadro sparisce e resta solo
+           l'invito a scegliere le date, nell'area azioni. */
+        box.className = 'bw-quote is-empty';
+        renderActions();
+        renderSticky();
+        return;
+    }
+    box.className = 'bw-quote';
+
+    /* Date scelte */
+    var head = el('div', 'bw-stay');
+    var legs = el('div', 'bw-stay-legs');
+    [[t.checkIn, q.checkIn], [t.checkOut, q.checkOut]].forEach(function (p) {
+        var leg = el('div', 'bw-leg');
+        leg.appendChild(el('span', 'bw-leg-label', p[0]));
+        leg.appendChild(el('strong', 'bw-leg-date', dateLong(p[1])));
+        legs.appendChild(leg);
+    });
+    head.appendChild(legs);
+
+    var change = el('button', 'bw-change', t.changeDates);
+    change.type = 'button';
+    change.addEventListener('click', function () {
+        S.fp.clear();
+        uncapRange();
+        S.quote = null;
+        renderQuote();
+        S.fp.jumpToDate(firstBookableDate(), true);
+        track('change_dates');
+    });
+    head.appendChild(change);
+    box.appendChild(head);
+
+    /* Totale */
+    var totalRow = el('div', 'bw-total');
+    var left = el('div', 'bw-total-left');
+    left.appendChild(el('span', 'bw-total-label', t.total));
+    left.appendChild(el('span', 'bw-total-meta',
+        q.nights + ' ' + nightWord(q.nights) + ' · ' + (q.guests === 1 ? t.guest1 : t.guest2)));
+    totalRow.appendChild(left);
+    totalRow.appendChild(el('span', 'bw-total-value', money(q.total)));
+    box.appendChild(totalRow);
+
+    /* Dettaglio apribile */
+    var toggle = el('button', 'bw-detail-toggle', S.detailOpen ? t.hideDetail : t.showDetail);
+    toggle.type = 'button';
+    toggle.setAttribute('aria-expanded', String(S.detailOpen));
+    toggle.setAttribute('aria-controls', 'bw-detail');
+    box.appendChild(toggle);
+
+    var detail = el('div', 'bw-detail');
+    detail.id = 'bw-detail';
+    if (!S.detailOpen) detail.hidden = true;
+    q.perNight.forEach(function (n) {
+        var row = el('div', 'bw-night');
+        row.appendChild(el('span', null, dateShort(n.date)));
+        row.appendChild(el('span', null, money(n.price)));
+        detail.appendChild(row);
+    });
+    var taxRow = el('div', 'bw-night bw-night-tax');
+    taxRow.appendChild(el('span', null, t.cityTax));
+    taxRow.appendChild(el('span', null, money(q.cityTax)));
+    detail.appendChild(taxRow);
+    if (S.pricingFallback) detail.appendChild(el('p', 'bw-price-note', t.priceNote));
+    box.appendChild(detail);
+
+    toggle.addEventListener('click', function () {
+        S.detailOpen = !S.detailOpen;
+        detail.hidden = !S.detailOpen;
+        toggle.textContent = S.detailOpen ? t.hideDetail : t.showDetail;
+        toggle.setAttribute('aria-expanded', String(S.detailOpen));
+        if (S.detailOpen) track('detail_open');
+    });
+
+    renderActions();
+    renderSticky();
+}
+
+function waHref(q) {
+    return 'https://wa.me/' + CONFIG.phone + '?text=' + encodeURIComponent(buildMessage(q));
+}
+function mailHref(q) {
+    return 'mailto:' + CONFIG.email +
+           '?subject=' + encodeURIComponent(buildSubject(q)) +
+           '&body='    + encodeURIComponent(buildMessage(q));
+}
+
+function renderActions() {
+    var box = document.getElementById('bw-actions');
+    if (!box) return;
+    var t = S.t, q = S.quote;
+    box.innerHTML = '';
+
+    if (!q) {
+        var hint = el('button', 'bw-cta bw-cta-ghost', t.emptyHint);
+        hint.type = 'button';
+        hint.addEventListener('click', focusCalendar);
+        box.appendChild(hint);
+        return;
+    }
+
+    /* Canali reali: elementi <a>, non window.open. Funzionano
+       anche nei browser interni di Instagram e Facebook. */
+    var wa = el('a', 'bw-cta bw-cta-primary');
+    wa.href = waHref(q);
+    wa.rel = 'noopener';
+    wa.appendChild(el('i', 'fab fa-whatsapp'));
+    wa.appendChild(el('span', 'bw-cta-text', t.ctaWhatsapp));
+    wa.addEventListener('click', function () {
+        recordRequest('whatsapp', q);
+        track('submit', { channel: 'whatsapp', value: q.total, nights: q.nights });
+    });
+    box.appendChild(wa);
+
+    var note = el('p', 'bw-cta-note', t.ctaNote);
+    box.appendChild(note);
+
+    var row = el('div', 'bw-cta-row');
+
+    var mail = el('a', 'bw-cta bw-cta-second');
+    mail.href = mailHref(q);
+    mail.setAttribute('aria-label', t.ctaEmail);
+    mail.appendChild(el('i', 'fas fa-envelope'));
+    mail.appendChild(el('span', 'bw-cta-text', t.ctaEmailShort));
+    mail.addEventListener('click', function () {
+        recordRequest('email', q);
+        track('submit', { channel: 'email', value: q.total, nights: q.nights });
+    });
+    row.appendChild(mail);
+
+    var call = el('a', 'bw-cta bw-cta-second');
+    call.href = 'tel:+' + CONFIG.phone;
+    call.appendChild(el('i', 'fas fa-phone'));
+    call.appendChild(el('span', 'bw-cta-text', t.ctaCall));
+    call.addEventListener('click', function () {
+        recordRequest('phone', q);
+        track('submit', { channel: 'phone', value: q.total, nights: q.nights });
+    });
+    row.appendChild(call);
+
+    box.appendChild(row);
+}
+
+function focusCalendar() {
+    var cal = S.root.querySelector('.bw-calendar');
+    if (!cal) return;
+    cal.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    cal.classList.add('is-pulsing');
+    setTimeout(function () { cal.classList.remove('is-pulsing'); }, 1400);
+}
+
+/* ============================================================
+   11. BARRA FISSA MOBILE — il pulsante sempre sotto il pollice
+   ============================================================ */
+function buildSticky() {
+    var bar = el('div', 'bw-sticky');
+    bar.id = 'bw-sticky';
+    bar.hidden = true;
+    document.body.appendChild(bar);
+    S.sticky = bar;
+    renderSticky();
+
+    if (!('IntersectionObserver' in window)) return;
+
+    /* Visibile da quando il widget entra in pagina, nascosta
+       quando i pulsanti veri sono già sullo schermo. */
+    var inBox = false, inActions = false;
+    function update() {
+        bar.hidden = !(inBox && !inActions);
+        document.body.classList.toggle('bw-has-sticky', !bar.hidden);
+    }
+    new IntersectionObserver(function (e) {
+        inBox = e[0].isIntersecting || e[0].boundingClientRect.top < 0;
+        update();
+        if (e[0].isIntersecting) track('view');
+    }, { threshold: 0 }).observe(S.box);
+
+    var actions = document.getElementById('bw-actions');
+    if (actions) {
+        new IntersectionObserver(function (e) {
+            inActions = e[0].isIntersecting;
+            update();
+        }, { threshold: 0.6 }).observe(actions);
+    }
+}
+
+function renderSticky() {
+    var bar = S.sticky;
+    if (!bar) return;
+    var t = S.t, q = S.quote;
+    bar.innerHTML = '';
+
+    if (!q) {
+        var hint = el('button', 'bw-sticky-cta', t.stickyPick);
+        hint.type = 'button';
+        hint.addEventListener('click', focusCalendar);
+        bar.appendChild(el('span', 'bw-sticky-info', t.tagline));
+        bar.appendChild(hint);
+        return;
+    }
+
+    var info = el('span', 'bw-sticky-info');
+    info.appendChild(el('strong', null, money(q.total)));
+    info.appendChild(el('span', null, q.nights + ' ' + nightWord(q.nights)));
+    bar.appendChild(info);
+
+    var wa = el('a', 'bw-sticky-cta');
+    wa.href = waHref(q);
+    wa.rel = 'noopener';
+    wa.appendChild(el('i', 'fab fa-whatsapp'));
+    wa.appendChild(document.createTextNode(' ' + t.stickySend));
+    wa.addEventListener('click', function () {
+        recordRequest('whatsapp', q);
+        track('submit', { channel: 'whatsapp', from: 'sticky', value: q.total, nights: q.nights });
+    });
+    bar.appendChild(wa);
+}
+
+/* ============================================================
+   12. AVVIO
+   ============================================================ */
+function boot() {
+    var box = document.getElementById('preventivo-box');
+    if (!box) return;
+    S.box = box;
+
+    var lang = (document.documentElement.lang || 'it').slice(0, 2).toLowerCase();
+    S.lang   = I18N[lang] ? lang : 'it';
+    S.t      = I18N[S.lang];
+    S.locale = LOCALES[S.lang];
+
+    S.room     = box.getAttribute('data-room') || 'king';
+    S.roomName = box.getAttribute('data-room-name') || 'Camera';
+    try { S.calendarUrls = JSON.parse(box.getAttribute('data-calendar-urls') || '[]'); }
+    catch (e) { S.calendarUrls = []; }
+
+    /* Gli endpoint si possono impostare anche da HTML, senza
+       toccare questo file. */
+    [['data-availability-endpoint', 'availabilityEndpoint'],
+     ['data-request-endpoint',      'requestEndpoint'],
+     ['data-track-endpoint',        'trackEndpoint']].forEach(function (p) {
+        var v = box.getAttribute(p[0]);
+        if (v) CONFIG[p[1]] = v;
+    });
+    if (box.hasAttribute('data-debug')) CONFIG.debug = true;
+
+    window.CURRENT_ROOM = S.room;
+    window.ROOM_NAME    = S.roomName;
+
+    var root = box.querySelector('.bw-root');
+    if (!root) { root = el('div', 'bw-root'); box.appendChild(root); }
+    S.root = root;
+
+    if (typeof window.flatpickr !== 'function') {
+        root.innerHTML = '';
+        root.appendChild(el('p', 'bw-notice is-warn', S.t.availError));
+        return;
+    }
+
+    /* Listino prima: serve a sapere quali mesi sono in stagione.
+       Il calendario compare subito, la disponibilità lo aggiorna. */
+    loadPricing().then(function () {
+        buildShell();
+        buildSticky();
+        return loadAvailability();
+    }).then(function () {
+        renderNotice();
+        if (S.fp) {
+            S.fp.set('disable', [disableRule]);
+            if (!S.fp.selectedDates.length) S.fp.jumpToDate(firstBookableDate(), true);
+        }
+        if (S.availOk === false) track('avail_error');
+    }).catch(function (e) {
+        if (CONFIG.debug) console.error(e);
+        S.availOk = false;
+        renderNotice();
+    });
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+
+})();
