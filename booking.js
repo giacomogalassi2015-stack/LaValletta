@@ -38,8 +38,8 @@ var CONFIG = {
     phonePretty:'+39 348 96 17 894',
     email:      'info@cadellavalletta.it',
 
-    /* Le quattro schede del listino. I numeri sono l'identificativo
-       della scheda dentro il foglio: restano gli stessi anche se la
+    /* Le schede del listino. I numeri sono l'identificativo della
+       scheda dentro il foglio: restano gli stessi anche se la
        scheda viene rinominata o spostata.
        Si legge con export?format=csv perché è l'unico indirizzo di
        Google che i browser possono leggere da un altro sito; gviz,
@@ -50,7 +50,8 @@ var CONFIG = {
         promozioni:     376589316,
         festivita:     2086427023,
         impostazioni:    62946017,
-        disponibilita: 1383489322
+        disponibilita: 1383489322,
+        piani:          371461768
     },
 
     /* Volutamente vuoti: niente viene registrato sul server.
@@ -130,6 +131,8 @@ var I18N = {
         msgGreet:    'Ciao, vorrei prenotare la',
         msgAsk:      'Potete confermarmi se è disponibile? Grazie!',
         msgOffer:    'Offerta',
+        planGroup:   'Scegli la tariffa',
+        msgPlan:     'Tariffa scelta',
         msgSubject:  'Richiesta prenotazione',
         noscript:    'Per prenotare scrivici su WhatsApp, via email o chiamaci.'
     },
@@ -186,6 +189,8 @@ var I18N = {
         msgGreet:    'Hello, I would like to book the',
         msgAsk:      'Could you confirm whether it is available? Thank you!',
         msgOffer:    'Offer',
+        planGroup:   'Choose your rate',
+        msgPlan:     'Chosen rate',
         msgSubject:  'Booking request',
         noscript:    'To book, message us on WhatsApp, send an email or call us.'
     },
@@ -242,6 +247,8 @@ var I18N = {
         msgGreet:    'Bonjour, je voudrais réserver la',
         msgAsk:      'Pouvez-vous me confirmer si elle est disponible ? Merci !',
         msgOffer:    'Offre',
+        planGroup:   'Choisissez votre tarif',
+        msgPlan:     'Tarif choisi',
         msgSubject:  'Demande de réservation',
         noscript:    'Pour réserver, écrivez-nous sur WhatsApp, par email ou appelez-nous.'
     },
@@ -298,6 +305,8 @@ var I18N = {
         msgGreet:    'Hallo, ich möchte gerne buchen:',
         msgAsk:      'Können Sie mir bestätigen, ob es frei ist? Vielen Dank!',
         msgOffer:    'Angebot',
+        planGroup:   'Tarif wählen',
+        msgPlan:     'Gewählter Tarif',
         msgSubject:  'Buchungsanfrage',
         noscript:    'Schreiben Sie uns für eine Buchung auf WhatsApp, per E-Mail oder rufen Sie an.'
     },
@@ -354,6 +363,8 @@ var I18N = {
         msgGreet:    'Hola, me gustaría reservar la',
         msgAsk:      '¿Podéis confirmarme si está disponible? ¡Gracias!',
         msgOffer:    'Oferta',
+        planGroup:   'Elige la tarifa',
+        msgPlan:     'Tarifa elegida',
         msgSubject:  'Solicitud de reserva',
         noscript:    'Para reservar escríbenos por WhatsApp, por email o llámanos.'
     }
@@ -378,7 +389,8 @@ var S = {
     detailOpen: false,
     box: null, root: null, sticky: null,
     inIn: null, inOut: null, manualTouched: false, applying: false,
-    primaScelta: null         /* il giorno cliccato per primo sul calendario */
+    primaScelta: null,        /* il giorno cliccato per primo sul calendario */
+    piano: null              /* id della tariffa scelta; null = quella predefinita */
 };
 
 /* ============================================================
@@ -551,6 +563,19 @@ function intPos(v) {
 function perc(v) {
     var n = num(v);
     return (n === null || n < 0) ? null : n;
+}
+
+/* Una variazione con il segno: -10 abbassa il prezzo, +5 lo alza.
+   perc() qui non andrebbe bene, perché scarta i negativi — giusto
+   per uno sconto, dove un meno è quasi sempre un errore di
+   scrittura; sbagliato per una tariffa, dove il meno è il punto.
+
+   Il meno tipografico (−) di solito arriva da un copia-incolla e
+   Number() non lo riconosce: diventerebbe zero, cioè uno sconto
+   sparito in silenzio. */
+function percSegnata(v) {
+    if (v == null) return null;
+    return num(String(v).replace(/[−‒–—]/g, '-'));
 }
 
 function siNo(v, seVuoto) {
@@ -775,6 +800,86 @@ function leggiDisponibilita(righe) {
     return out;
 }
 
+/* Le tariffe fra cui si può scegliere: la flessibile di sempre e,
+   quando le condizioni lo permettono, la non rimborsabile.
+
+   Una tariffa che non si può davvero rispettare è peggio di una
+   tariffa in meno, quindi una riga scritta male non diventa
+   un'opzione: viene segnalata e scartata. Due righe predefinite
+   sarebbero un'ambiguità su quale prezzo è "il prezzo": vince la
+   prima e la seconda perde il segno.
+
+   Qui non si legge il nome tradotto: la lingua è nota solo quando
+   il widget parte, e lo stesso listino deve poter servire tutte e
+   cinque. Si tiene il blocco intero e si sceglie al momento di
+   scriverlo a schermo. */
+function leggiPiani(righe) {
+    var out = [], giaPredefinito = false;
+
+    righe.forEach(function (r, i) {
+        if (!siNo(r.attivo, false)) return;           /* spenta: normale */
+
+        var id = String(r.id || '').trim().toLowerCase();
+        if (!id) return avvisa('piani', i + 2, 'senza id');
+        if (!String(r.nome_it || '').trim()) {
+            return avvisa('piani', i + 2, id + ': senza nome_it');
+        }
+
+        /* Una variazione del -100% regalerebbe il soggiorno, una
+           oltre il +100% raddoppierebbe: quasi sempre è uno zero
+           di troppo, mai una scelta. */
+        var variazione = percSegnata(r.variazione_perc) || 0;
+        if (variazione <= -100 || variazione > 100) {
+            return avvisa('piani', i + 2, id + ': variazione del ' + variazione + '%');
+        }
+
+        var predefinito = siNo(r.predefinito, false);
+        if (predefinito && giaPredefinito) {
+            avvisa('piani', i + 2, id + ': c\'è già una tariffa predefinita, questa non lo è');
+            predefinito = false;
+        }
+        if (predefinito) giaPredefinito = true;
+
+        out.push({
+            id: id,
+            predefinito: predefinito,
+            variazione: variazione,
+            supplSoggiorno:   num(r.supplemento_soggiorno) || 0,
+            supplPersonaNotte: num(r.supplemento_persona_notte) || 0,
+            /* Quanti giorni prima dell'arrivo si smette di poterla
+               prenotare. È la regola che tiene la non rimborsabile
+               fuori dal last minute. */
+            anticipoGiorni: intPos(r.prenota_almeno_giorni_prima),
+            minNotti:       intPos(r.min_notti),
+            rimborsabile:   siNo(r.rimborsabile, true),
+            giorniGratis:   intPos(r.cancellazione_gratuita_giorni),
+            cumulabilePromo: siNo(r.cumulabile_promo, true),
+            icona: (r.icona || '').trim().toLowerCase(),
+            nome: {
+                it: String(r.nome_it || '').trim(),
+                en: String(r.nome_en || '').trim(),
+                fr: String(r.nome_fr || '').trim(),
+                de: String(r.nome_de || '').trim(),
+                es: String(r.nome_es || '').trim()
+            },
+            condizioni: {
+                it: String(r.condizioni_it || '').trim(),
+                en: String(r.condizioni_en || '').trim(),
+                fr: String(r.condizioni_fr || '').trim(),
+                de: String(r.condizioni_de || '').trim(),
+                es: String(r.condizioni_es || '').trim()
+            }
+        });
+    });
+
+    /* Nessuna riga marcata predefinita: vale la prima attiva, che
+       è il prezzo che il widget mostrava anche prima di conoscere
+       i piani. Senza questo il totale sparirebbe. */
+    if (out.length && !giaPredefinito) out[0].predefinito = true;
+
+    return out;
+}
+
 /* ---- caricamento ---- */
 
 function urlScheda(nome) {
@@ -807,6 +912,15 @@ function leggiCopia() {
 
 var SCHEDE = ['tariffe', 'promozioni', 'festivita', 'impostazioni', 'disponibilita'];
 
+/* Schede che possono mancare senza fermare niente. I piani sono
+   un'aggiunta: se la scheda non c'è, o non risponde, resta il
+   prezzo di sempre e nessuna scelta di tariffa — esattamente il
+   widget di prima. Chi era già passato di qui ha in memoria una
+   copia senza questa scheda, e deve continuare a vedere i prezzi:
+   per questo l'assenza non è un errore e la chiave della copia non
+   cambia. */
+var SCHEDE_IN_PIU = ['piani'];
+
 function componi(grezzo) {
     /* Se manca anche una sola scheda non si tira a indovinare. In
        particolare, una disponibilità assente non vuol dire "tutto
@@ -821,16 +935,22 @@ function componi(grezzo) {
         promo:        leggiPromozioni(parseCSV(grezzo.promozioni)),
         festivita:    leggiFestivita(parseCSV(grezzo.festivita)),
         impostazioni: leggiImpostazioni(parseCSV(grezzo.impostazioni)),
-        disponibilita: leggiDisponibilita(parseCSV(grezzo.disponibilita))
+        disponibilita: leggiDisponibilita(parseCSV(grezzo.disponibilita)),
+        piani:        (typeof grezzo.piani === 'string' && grezzo.piani)
+                        ? leggiPiani(parseCSV(grezzo.piani)) : []
     };
 }
 
 function loadPricing() {
-    var nomi = SCHEDE;
+    var nomi = SCHEDE.concat(SCHEDE_IN_PIU);
 
     return Promise.all(nomi.map(function (n) {
+        var inPiu = SCHEDE_IN_PIU.indexOf(n) !== -1;
         return fetch(urlScheda(n) + '&t=' + Date.now())
-            .then(function (r) { if (!r.ok) throw new Error(n + ': HTTP ' + r.status); return r.text(); });
+            .then(function (r) { if (!r.ok) throw new Error(n + ': HTTP ' + r.status); return r.text(); })
+            /* Una scheda in più che non risponde non può portarsi
+               dietro il listino: si va avanti senza. */
+            .catch(function (e) { if (!inPiu) throw e; console.warn('Listino: ' + e.message); return ''; });
     })).then(function (testi) {
         var grezzo = {};
         nomi.forEach(function (n, i) { grezzo[n] = testi[i]; });
@@ -873,7 +993,8 @@ function loadPricing() {
      3. promozione (una sola, quella che fa risparmiare di più)
      4. sconto uso singolo, se l'ospite è uno
      5. maggiorazione notte singola, se il soggiorno è di una notte
-     6. arrotondamento, poi la tassa di soggiorno
+     6. tariffa scelta (flessibile o non rimborsabile)
+     7. arrotondamento, poi la tassa di soggiorno
    ============================================================ */
 
 function haListino() { return !!(S.listino && S.listino.tariffe.length); }
@@ -1141,14 +1262,65 @@ function suggerimentoPiuNotti(q) {
 
 /* ---- il preventivo ---- */
 
-function quoteFor(checkIn, checkOut, guests) {
+/* ---- le tariffe fra cui si sceglie ----
+
+   Una sola regola conta davvero: la tariffa predefinita non si
+   nasconde mai. È il prezzo del soggiorno, e un widget senza
+   prezzo non riceve richieste. Tutte le altre devono guadagnarsi
+   il posto, e se non lo fanno spariscono in silenzio — un'opzione
+   che non si può onorare è peggio di un'opzione in meno. */
+
+function piani() { return (S.listino && S.listino.piani) || []; }
+
+function pianoPredefinito() {
+    var l = piani();
+    for (var i = 0; i < l.length; i++) if (l[i].predefinito) return l[i];
+    return null;
+}
+
+/* Quanti giorni mancano all'arrivo, contati da oggi a mezzanotte:
+   è così che si legge "prenotabile almeno 30 giorni prima". */
+function giorniAllArrivo(checkIn) {
+    return giorniTra(midnight(new Date()), midnight(checkIn));
+}
+
+function pianoAmmesso(p, checkIn, nights, haPromo) {
+    if (p.predefinito) return true;
+    if (p.anticipoGiorni && giorniAllArrivo(checkIn) < p.anticipoGiorni) return false;
+    if (p.minNotti && nights < p.minNotti) return false;
+    if (haPromo && !p.cumulabilePromo) return false;
+    return true;
+}
+
+function pianiPer(checkIn, nights, haPromo) {
+    return piani().filter(function (p) {
+        return pianoAmmesso(p, checkIn, nights, haPromo);
+    });
+}
+
+/* La tariffa da applicare: quella scelta se su queste date vale
+   ancora, altrimenti la predefinita. Chi sceglie la non
+   rimborsabile e poi sposta l'arrivo a fra una settimana non resta
+   con un prezzo che non gli spetta più. */
+function pianoPer(checkIn, nights, haPromo) {
+    var l = pianiPer(checkIn, nights, haPromo), i;
+    for (i = 0; i < l.length; i++) if (l[i].id === S.piano) return l[i];
+    for (i = 0; i < l.length; i++) if (l[i].predefinito) return l[i];
+    return l[0] || null;
+}
+
+function nomePiano(p) { return (p && (p.nome[S.lang] || p.nome.it)) || ''; }
+function condizioniPiano(p) { return (p && (p.condizioni[S.lang] || p.condizioni.it)) || ''; }
+
+function quoteFor(checkIn, checkOut, guests, pianoForzato) {
     var nights = nightsBetween(checkIn, checkOut);
     if (nights < 1) return null;
 
     var senzaPrezzo = {
         checkIn: checkIn, checkOut: checkOut, nights: nights, guests: guests,
         room: null, cityTax: null, total: null, perNight: [],
-        promo: null, risparmio: 0, pienoSenzaPromo: null
+        promo: null, risparmio: 0, pienoSenzaPromo: null,
+        piano: null, pianoExtra: 0
     };
 
     /* 1 e 2 — prezzo del periodo, poi festivo oppure weekend */
@@ -1162,6 +1334,12 @@ function quoteFor(checkIn, checkOut, guests) {
 
     /* 3 — una promozione sola, la più conveniente */
     var eff = migliorPromo(notti, checkIn, nights, S.room);
+
+    /* La tariffa viene dopo la promozione perché può dipenderne:
+       una tariffa non cumulabile sparisce quando lo sconto c'è. */
+    var piano = (pianoForzato !== undefined)
+        ? pianoForzato
+        : pianoPer(checkIn, nights, !!eff);
 
     var imp = impo();
     var orfana = imp.nottiOrfane && nights < minNottiPer(checkIn);
@@ -1182,13 +1360,35 @@ function quoteFor(checkIn, checkOut, guests) {
             p *= g; pienoNotte *= g;
         }
 
-        /* 6 — all'euro notte per notte, così le righe del dettaglio
+        /* 6 — la tariffa scelta, in percentuale sulla notte. Va
+           prima dell'arrotondamento, o le righe del dettaglio non
+           sommerebbero più il totale. Tocca anche il prezzo pieno
+           barrato: le due cifre devono parlare della stessa
+           tariffa, altrimenti il risparmio mostrato sarebbe un
+           misto fra lo sconto dell'offerta e quello del piano. */
+        if (piano && piano.variazione) {
+            var k = 1 + piano.variazione / 100;
+            p *= k; pienoNotte *= k;
+        }
+
+        /* 7 — all'euro notte per notte, così le righe del dettaglio
            sommate danno esattamente il totale mostrato. */
         p = Math.round(p);
         room += p;
         pieno += Math.round(pienoNotte);
         perNight.push({ date: n.date, price: p, scontata: !!(eff && eff.tagli[i]) });
     });
+
+    /* Supplementi fissi della tariffa: non si possono spalmare
+       sulle notti senza sporcare le righe, quindi restano una voce
+       a sé — mostrata nel dettaglio, così il conto torna a vista. */
+    var pianoExtra = 0;
+    if (piano) {
+        pianoExtra = Math.round(piano.supplSoggiorno) +
+                     Math.round(piano.supplPersonaNotte * guests * nights);
+        room  += pianoExtra;
+        pieno += pianoExtra;
+    }
 
     var taxNights = imp.tassaMaxNotti ? Math.min(nights, imp.tassaMaxNotti) : nights;
     var cityTax   = Math.round(imp.tassaPersona * guests * taxNights);
@@ -1198,6 +1398,7 @@ function quoteFor(checkIn, checkOut, guests) {
         room: room, cityTax: cityTax, total: room + cityTax, perNight: perNight,
         promo: eff ? eff.promo : null,
         risparmio: eff ? (pieno - room) : 0,
+        piano: piano, pianoExtra: pianoExtra,
         /* Senza promo, la stessa camera quanto sarebbe costata.
            Tassa esclusa come il totale mostrato, altrimenti il
            barrato e la cifra accanto parlerebbero di due cose
@@ -1229,6 +1430,12 @@ function buildMessage(q) {
         /* L'offerta va scritta: Giacomo deve sapere quale prezzo
            ha visto il cliente, o risponderebbe con un altro. */
         q.promo ? (t.msgOffer + ': ' + (q.promo.etichetta || q.promo.nome)) : null,
+        /* La tariffa si scrive solo quando non è quella di sempre.
+           Una richiesta senza questa riga è alla flessibile: così
+           la riga, quando c'è, vuol dire qualcosa, e Giacomo sa
+           subito di avere davanti una non rimborsabile invece di
+           leggere ogni volta la stessa frase. */
+        (q.piano && !q.piano.predefinito) ? (t.msgPlan + ': ' + nomePiano(q.piano)) : null,
         q.total === null ? null : '',
         t.msgAsk
     ].filter(function (r) { return r !== null; }).join('\n');
@@ -2318,6 +2525,9 @@ function renderQuote() {
         box.appendChild(pr);
     }
 
+    /* Le tariffe fra cui scegliere, con il prezzo di ciascuna. */
+    renderPiani(box, q);
+
     /* Una notte in più che fa scattare uno sconto si dice una
        volta sola, senza spingere. */
     var piu = suggerimentoPiuNotti(q);
@@ -2354,6 +2564,16 @@ function renderQuote() {
         row.appendChild(el('span', null, money(n.price)));
         detail.appendChild(row);
     });
+    /* Il supplemento fisso di una tariffa non sta dentro le notti:
+       se c'è, va scritto, o le righe sommate non farebbero il
+       totale. Oggi nessuna tariffa ne ha uno, ma la colonna nel
+       foglio c'è e il giorno che si riempie deve vedersi. */
+    if (q.pianoExtra > 0) {
+        var ex = el('div', 'bw-night');
+        ex.appendChild(el('span', null, nomePiano(q.piano)));
+        ex.appendChild(el('span', null, money(q.pianoExtra)));
+        detail.appendChild(ex);
+    }
     /* La tassa non sta più qui dentro: è scritta sopra, fuori dal
        totale. Lasciarla anche nel dettaglio vorrebbe dire che le
        righe sommate non fanno la cifra grande, e chi controlla i
@@ -2371,6 +2591,77 @@ function renderQuote() {
 
     renderActions();
     renderSticky();
+}
+
+/* ---- la scelta della tariffa ----
+
+   Compare solo quando c'è davvero qualcosa da scegliere. Con una
+   tariffa sola non si mostra niente: un gruppo di opzioni con
+   un'opzione dentro è finto, e la frase sulla cancellazione
+   gratuita, letta a cinque giorni dall'arrivo, prometterebbe una
+   cosa che non si può più avere.
+
+   Ogni riga porta il suo prezzo, calcolato dallo stesso motore
+   della cifra grande: nessun conto a parte, nessuna percentuale
+   applicata a mano. Il prezzo è quello della camera, tassa esclusa,
+   come il totale lì sopra — due basi diverse una sotto l'altra
+   sarebbero solo un modo per non farsi credere. */
+function renderPiani(box, q) {
+    if (q.total === null) return;
+
+    var ammessi = pianiPer(q.checkIn, q.nights, !!q.promo);
+    if (ammessi.length < 2) return;
+
+    var scelto = q.piano;
+    var gruppo = el('div', 'bw-piani');
+    gruppo.setAttribute('role', 'radiogroup');
+    gruppo.setAttribute('aria-label', S.t.planGroup);
+
+    ammessi.forEach(function (p) {
+        var suo = quoteFor(q.checkIn, q.checkOut, q.guests, p);
+        if (!suo || suo.total === null) return;
+
+        var on = !!(scelto && p.id === scelto.id);
+        var b = el('button', 'bw-piano' + (on ? ' is-on' : ''));
+        b.type = 'button';
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', String(on));
+        b.setAttribute('data-piano', p.id);
+
+        var testo = el('span', 'bw-piano-testo');
+        var riga = el('span', 'bw-piano-riga');
+        var ic = ICONE[p.icona];
+        if (ic) {
+            var i = el('i', 'fas ' + ic);
+            i.setAttribute('aria-hidden', 'true');
+            riga.appendChild(i);
+        }
+        riga.appendChild(el('span', 'bw-piano-nome', nomePiano(p)));
+        testo.appendChild(riga);
+
+        var cond = condizioniPiano(p);
+        if (cond) testo.appendChild(el('span', 'bw-piano-cond', cond));
+        b.appendChild(testo);
+
+        b.appendChild(el('span', 'bw-piano-prezzo', money(suo.room)));
+
+        b.addEventListener('click', function () {
+            if (on) return;
+            S.piano = p.id;
+            S.quote = quoteFor(q.checkIn, q.checkOut, q.guests);
+            renderQuote();
+            track('piano', { id: p.id });
+            /* Il riquadro viene ricostruito da capo: senza questo,
+               chi naviga da tastiera si ritroverebbe il fuoco
+               all'inizio della pagina dopo ogni scelta. */
+            var nuovo = document.querySelector('.bw-piano.is-on');
+            if (nuovo) { try { nuovo.focus({ preventScroll: true }); } catch (e) { nuovo.focus(); } }
+        });
+
+        gruppo.appendChild(b);
+    });
+
+    if (gruppo.children.length >= 2) box.appendChild(gruppo);
 }
 
 /* ---- l'altra camera, sulle stesse date ----
@@ -2403,8 +2694,13 @@ function preventivoAltraCamera(q) {
    arrivarci per vedersi dire di no sarebbe una porta in faccia. */
 function linkAltraCamera(q, libera) {
     if (!libera) return S.altra.url;
+    /* Anche la tariffa scelta viaggia con le date: chi ha scelto la
+       non rimborsabile e passa all'altra camera si ritroverebbe il
+       prezzo flessibile e penserebbe a un rincaro. Solo se non è
+       quella predefinita, per non allungare il link per niente. */
+    var piano = (q.piano && !q.piano.predefinito) ? ('&p=' + encodeURIComponent(q.piano.id)) : '';
     return S.altra.url + '?in=' + fmtISO(q.checkIn) +
-           '&out=' + fmtISO(q.checkOut) + '&g=' + q.guests;
+           '&out=' + fmtISO(q.checkOut) + '&g=' + q.guests + piano;
 }
 
 /* L'altra metà del passaggio: qui si raccolgono le date che il
@@ -2430,6 +2726,17 @@ function dateDaLink() {
 
     var g = parseInt(p.get('g'), 10);
     if (g === 1 || g === 2) setGuests(g);
+
+    /* La tariffa si accetta solo se esiste ed è davvero ammessa su
+       queste date: un link vecchio, o ritoccato a mano, non deve
+       poter comprare un prezzo che oggi non spetta. */
+    var idPiano = String(p.get('p') || '').trim().toLowerCase();
+    if (idPiano) {
+        var candidati = pianiPer(a, nightsBetween(a, b), false);
+        for (var i = 0; i < candidati.length; i++) {
+            if (candidati[i].id === idPiano) { S.piano = idPiano; break; }
+        }
+    }
 
     S.applying = true;
     allowRange(a, b);
@@ -2748,6 +3055,11 @@ function boot() {
             notteSingolaAmmessa: notteSingolaAmmessa, minMessage: minMessage,
             i18n: I18N, locales: LOCALES,
             promoVale: promoVale, migliorPromo: migliorPromo,
+            piani: piani, pianoPredefinito: pianoPredefinito,
+            pianoAmmesso: pianoAmmesso, pianiPer: pianiPer, pianoPer: pianoPer,
+            giorniAllArrivo: giorniAllArrivo,
+            nomePiano: nomePiano, condizioniPiano: condizioniPiano,
+            leggiPiani: leggiPiani, buildMessage: buildMessage,
             dayProblem: dayProblem, rangeProblem: rangeProblem,
             componi: componi, avvisi: function () { return AVVISI; },
             buildShell: buildShell, renderQuote: renderQuote,

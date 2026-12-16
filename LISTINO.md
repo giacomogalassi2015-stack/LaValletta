@@ -14,7 +14,7 @@ riesce più a leggere i prezzi.
 
 ---
 
-## Le cinque schede
+## Le sei schede
 
 ### `tariffe` — quanto costa una notte
 
@@ -153,6 +153,56 @@ La riga `sconto_notti_orfane` puoi cancellarla: il sito non la legge.
 **La caparra non esiste in nessuna scheda e in nessuna lingua.** Il sito
 non la nomina mai: la spieghi tu rispondendo.
 
+### `piani` — le tariffe fra cui l'ospite sceglie
+
+Una riga per tariffa. Oggi ce ne sono due: la flessibile e la non
+rimborsabile a −10%.
+
+| colonna | a cosa serve |
+|---|---|
+| `id` | nome corto senza spazi, serve solo al sito (`standard`, `non_rimborsabile`) |
+| `attivo` | SI/NO: NO la spegne subito, senza cancellare la riga |
+| `predefinito` | SI sulla tariffa che vale quando l'ospite non sceglie niente. **Una sola riga può averlo** |
+| `variazione_perc` | `-10` abbassa il prezzo del 10%, `+5` lo alzerebbe. Vuoto = prezzo pieno |
+| `supplemento_soggiorno` | una cifra fissa per tutto il soggiorno |
+| `supplemento_persona_notte` | una cifra per persona e per notte |
+| `prenota_almeno_giorni_prima` | **la regola del calendario**: sotto questo numero di giorni la tariffa non compare più |
+| `min_notti` | sotto queste notti non compare |
+| `cumulabile_promo` | NO la fa sparire quando sul soggiorno c'è già un'offerta |
+| `rimborsabile`, `cancellazione_gratuita_giorni` | per ora non cambiano niente nel sito: sono il promemoria di cosa hai scritto nei termini |
+| `icona` | una fra: percentuale, fulmine, clessidra, calendario, luna, foglia, regalo, cuore, stella |
+| `nome_it` … `nome_es` | come si chiama, nelle cinque lingue |
+| `condizioni_it` … `condizioni_es` | la riga piccola sotto il nome: cosa sta accettando l'ospite |
+
+**Come si comporta a schermo.** Sotto il totale compaiono le tariffe
+ammesse, ognuna col suo prezzo. Se ne è ammessa una sola, non compare
+niente: un elenco con un elemento solo è finto, e la frase sulla
+cancellazione gratuita, letta a cinque giorni dall'arrivo, prometterebbe
+una cosa che non si può più avere.
+
+Oggi la non rimborsabile chiede 30 giorni di anticipo: chi cerca per la
+settimana prossima vede solo il prezzo flessibile, esattamente come prima.
+Il giorno che vuoi offrirla anche sotto data, svuota
+`prenota_almeno_giorni_prima` e ricompare.
+
+**La tariffa scelta arriva nel messaggio.** Se l'ospite prende la non
+rimborsabile, su WhatsApp o in mail leggi una riga in più: *Tariffa
+scelta: Non rimborsabile −10%*. Se quella riga **non** c'è, la richiesta è
+alla flessibile.
+
+Lo sconto si applica notte per notte, poi si arrotonda: su quattro notti
+può uscire un euro o due sopra il −10% esatto del totale. È il prezzo da
+pagare perché le righe del dettaglio sommate facciano il totale scritto
+sopra, che è quello che un cliente controlla davvero.
+
+**I termini e condizioni dicono già tutto questo** (articolo 3: 3.1
+flessibile, 3.2 non rimborsabile, 3.3 tariffe promozionali future). Se
+cambi `prenota_almeno_giorni_prima` o la percentuale, quell'articolo va
+aggiornato a mano in cinque lingue.
+
+Se cancelli la scheda, o Google non la manda, il sito non si ferma: resta
+il prezzo di sempre e nessuna scelta di tariffa.
+
 ---
 
 ## Il soggiorno minimo: guarda tutte le notti, non solo l'arrivo
@@ -205,7 +255,8 @@ Per ogni notte, in quest'ordine:
 3. l'offerta migliore fra quelle che valgono, solo sulle notti che tocca
 4. sconto uso singolo, se l'ospite è uno
 5. maggiorazione, se la notte è una sola
-6. arrotondamento all'euro
+6. la tariffa scelta (flessibile o non rimborsabile)
+7. arrotondamento all'euro
 
 La tassa di soggiorno **resta fuori dal totale**: il numero grande è la
 camera, e sotto, in piccolo, si legge quanto fa la tassa. L'arrotondamento
