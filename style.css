@@ -1083,6 +1083,39 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   opacity: .62;
 }
 
+/* L'altra camera, sulle stesse date. Sta in fondo al preventivo,
+   dopo il dettaglio: non deve rubare la scena al prezzo che
+   l'ospite sta guardando, ma deve esserci — se la camera scelta
+   non convince, o costa troppo, l'alternativa è una riga sotto
+   invece che un'altra ricerca su Booking. */
+.bw-altra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-sm);
+  margin-top: 14px;
+  padding: 11px 13px;
+  border: 1px solid rgba(10, 25, 47, .10);
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .2s ease, background .2s ease;
+}
+.bw-altra:hover,
+.bw-altra:focus-visible {
+  border-color: var(--gold);
+  background: rgba(197, 160, 89, .06);
+}
+.bw-altra-testo { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bw-altra-nome  { font-weight: 600; font-size: .9rem; }
+.bw-altra-nota  { font-size: .76rem; color: var(--ink-soft); }
+.bw-altra-prezzo {
+  display: flex; align-items: baseline; gap: 7px;
+  flex: 0 0 auto; white-space: nowrap;
+}
+.bw-altra-prezzo strong { font-size: 1rem; }
+.bw-altra-diff { font-size: .76rem; color: var(--ink-soft); }
+
 /* La riga sotto il calendario mentre si sceglie la partenza. Dice
    cosa manca, e tiene la via d'uscita accanto: cambiare arrivo era
    un gesto che bisognava indovinare. */

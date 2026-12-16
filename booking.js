@@ -94,8 +94,9 @@ var I18N = {
         legBusy:      'Già prenotato',
         legClosed:    'Chiuso',
         nowPickOut:   'Ora scegli la partenza',
-        untilAtMost:  'al massimo fino al {date}',
         changeIn:     'Cambia arrivo',
+        otherSameDates: 'stesse date',
+        otherBusy:      'non disponibile in queste date',
         errOrder:    'La partenza deve venire dopo l\'arrivo',
         pickDates:   'Scegli le date',
         pickMonth:   'Scegli il mese',
@@ -149,8 +150,9 @@ var I18N = {
         legBusy:      'Already booked',
         legClosed:    'Closed',
         nowPickOut:   'Now pick your check-out',
-        untilAtMost:  'until {date} at the latest',
         changeIn:     'Change check-in',
+        otherSameDates: 'same dates',
+        otherBusy:      'not available on these dates',
         errOrder:    'Check-out must be after check-in',
         pickDates:   'Choose your dates',
         pickMonth:   'Choose month',
@@ -204,8 +206,9 @@ var I18N = {
         legBusy:      'Déjà réservé',
         legClosed:    'Fermé',
         nowPickOut:   'Choisissez maintenant le départ',
-        untilAtMost:  'au plus tard le {date}',
         changeIn:     'Changer l\'arrivée',
+        otherSameDates: 'mêmes dates',
+        otherBusy:      'non disponible à ces dates',
         errOrder:    'Le départ doit suivre l\'arrivée',
         pickDates:   'Choisissez vos dates',
         pickMonth:   'Choisir le mois',
@@ -259,8 +262,9 @@ var I18N = {
         legBusy:      'Bereits gebucht',
         legClosed:    'Geschlossen',
         nowPickOut:   'Wählen Sie jetzt die Abreise',
-        untilAtMost:  'längstens bis zum {date}',
         changeIn:     'Anreise ändern',
+        otherSameDates: 'gleiche Daten',
+        otherBusy:      'an diesen Daten nicht verfügbar',
         errOrder:    'Die Abreise muss nach der Anreise liegen',
         pickDates:   'Wählen Sie Ihre Daten',
         pickMonth:   'Monat wählen',
@@ -314,8 +318,9 @@ var I18N = {
         legBusy:      'Ya reservado',
         legClosed:    'Cerrado',
         nowPickOut:   'Ahora elige la salida',
-        untilAtMost:  'como máximo hasta el {date}',
         changeIn:     'Cambiar entrada',
+        otherSameDates: 'mismas fechas',
+        otherBusy:      'no disponible en estas fechas',
         errOrder:    'La salida debe ser posterior a la entrada',
         pickDates:   'Elige tus fechas',
         pickMonth:   'Elegir el mes',
@@ -1655,6 +1660,10 @@ function onDatesChange(selected) {
 
 function pad2(n) { return (n < 10 ? '0' : '') + n; }
 function fmtField(d) { return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear(); }
+/* Per i link fra le due camere. Costruita a mano e non con
+   toISOString, che passa per il fuso di Greenwich e in Italia
+   d'estate sposta la data al giorno prima. */
+function fmtISO(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 
 /* Inserisce le barre mentre si digita.
    Chi scrive solo cifre: 1007 diventa 10/07.
@@ -1978,9 +1987,7 @@ function renderPasso() {
     if (sel.length !== 1) { box.hidden = true; return; }
 
     var t = S.t;
-    var testo = t.nowPickOut;
-    if (S.limite) testo += ' · ' + t.untilAtMost.replace('{date}', dateShort(S.limite));
-    box.appendChild(el('span', 'bw-passo-testo', testo));
+    box.appendChild(el('span', 'bw-passo-testo', t.nowPickOut));
 
     var b = el('button', 'bw-passo-undo', t.changeIn);
     b.type = 'button';
@@ -2352,6 +2359,7 @@ function renderQuote() {
        righe sommate non fanno la cifra grande, e chi controlla i
        conti a mano — c'è sempre qualcuno — penserebbe a un errore. */
     box.appendChild(detail);
+    renderAltraCamera(box, q);
 
     toggle.addEventListener('click', function () {
         S.detailOpen = !S.detailOpen;
@@ -2363,6 +2371,105 @@ function renderQuote() {
 
     renderActions();
     renderSticky();
+}
+
+/* ---- l'altra camera, sulle stesse date ----
+
+   Il conto lo fa lo stesso motore, con lo stesso foglio: si
+   scambia la camera per il tempo del calcolo e la si rimette
+   subito. Nessuna strada separata per i prezzi — era proprio da
+   due strade diverse che nasceva la confusione fra King e Deluxe,
+   e non deve ricapitare. */
+function preventivoAltraCamera(q) {
+    if (!S.altra || !haListino()) return null;
+
+    var mia = S.room;
+    S.room = S.altra.room;
+    var libera = true, cur = new Date(q.checkIn);
+    while (key(cur) < key(q.checkOut)) {
+        if (nonPrenotabile(cur)) { libera = false; break; }
+        cur = addDays(cur, 1);
+    }
+    var altroQ = libera ? quoteFor(q.checkIn, q.checkOut, q.guests) : null;
+    S.room = mia;
+
+    if (libera && (!altroQ || altroQ.total === null)) return null;
+    return { libera: libera, quote: altroQ };
+}
+
+/* Il link si porta dietro le date: chi va a vedere l'altra camera
+   non deve riscriverle, e chi non le riscrive non si perde. Se
+   l'altra camera in quelle date è presa, le date non si passano:
+   arrivarci per vedersi dire di no sarebbe una porta in faccia. */
+function linkAltraCamera(q, libera) {
+    if (!libera) return S.altra.url;
+    return S.altra.url + '?in=' + fmtISO(q.checkIn) +
+           '&out=' + fmtISO(q.checkOut) + '&g=' + q.guests;
+}
+
+/* L'altra metà del passaggio: qui si raccolgono le date che il
+   link porta. Se non reggono — periodo chiuso, camera presa, link
+   vecchio — si ignorano in silenzio: meglio un calendario vuoto
+   che un errore rosso a chi ha appena aperto la pagina. */
+function dateDaLink() {
+    var p;
+    try { p = new URLSearchParams(location.search); } catch (e) { return; }
+    var ia = p.get('in'), ip = p.get('out');
+    if (!ia || !ip) return;
+
+    function leggi(s) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s));
+        if (!m) return null;
+        var d = new Date(+m[1], +m[2] - 1, +m[3]);
+        return (d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 &&
+                d.getDate() === +m[3]) ? d : null;
+    }
+    var a = leggi(ia), b = leggi(ip);
+    if (!a || !b) return;
+    if (dayProblem(a) || rangeProblem(a, b)) return;
+
+    var g = parseInt(p.get('g'), 10);
+    if (g === 1 || g === 2) setGuests(g);
+
+    S.applying = true;
+    allowRange(a, b);
+    S.primaScelta = a;
+    S.fp.setDate([a, b], true);
+    S.fp.jumpToDate(a, true);
+    S.applying = false;
+    syncManualFields(true);
+    track('date_dal_link', { nights: nightsBetween(a, b) });
+}
+
+function renderAltraCamera(box, q) {
+    var alt = preventivoAltraCamera(q);
+    if (!alt) return;
+
+    var t = S.t;
+    var riga = el('a', 'bw-altra');
+    riga.href = linkAltraCamera(q, alt.libera);
+    riga.addEventListener('click', function () {
+        track('altra_camera', { room: S.altra.room, nights: q.nights });
+    });
+
+    var sx = el('span', 'bw-altra-testo');
+    sx.appendChild(el('span', 'bw-altra-nome', S.altra.name));
+    sx.appendChild(el('span', 'bw-altra-nota',
+        alt.libera ? t.otherSameDates : t.otherBusy));
+    riga.appendChild(sx);
+
+    if (alt.libera) {
+        var dx = el('span', 'bw-altra-prezzo');
+        dx.appendChild(el('strong', null, money(alt.quote.room)));
+        var diff = alt.quote.room - q.room;
+        if (diff !== 0) {
+            dx.appendChild(el('span', 'bw-altra-diff',
+                (diff > 0 ? '+' : '−') + money(Math.abs(diff))));
+        }
+        riga.appendChild(dx);
+    }
+
+    box.appendChild(riga);
 }
 
 function waHref(q) {
@@ -2591,6 +2698,15 @@ function boot() {
     S.room     = box.getAttribute('data-room') || 'king';
     S.roomName = box.getAttribute('data-room-name') || 'Camera';
 
+    /* L'altra camera: nome e indirizzo stanno nell'HTML, uno per
+       lingua, così non finiscono scritti qui dentro. Senza questi
+       due attributi il confronto semplicemente non compare. */
+    var altroNome = box.getAttribute('data-other-name');
+    var altroUrl  = box.getAttribute('data-other-url');
+    S.altra = (altroNome && altroUrl)
+        ? { room: (S.room === 'king') ? 'deluxe' : 'king', name: altroNome, url: altroUrl }
+        : null;
+
     /* Gli endpoint si possono impostare anche da HTML, senza
        toccare questo file. */
     [['data-request-endpoint',      'requestEndpoint'],
@@ -2646,6 +2762,7 @@ function boot() {
     loadPricing().then(function () {
         buildShell();
         buildSticky();
+        dateDaLink();
     }).catch(function (e) {
         if (CONFIG.debug) console.error(e);
     });
