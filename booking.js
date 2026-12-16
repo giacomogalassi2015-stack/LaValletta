@@ -26,17 +26,31 @@
    calendario, calcola il prezzo e manda la richiesta. È Giacomo a
    confermare la disponibilità rispondendo.
 
-   I prezzi stanno solo nel foglio Google qui sotto: una copia nel
-   codice resterebbe indietro senza che nessuno se ne accorga. Se
-   il foglio non risponde il widget non inventa cifre, mostra le
-   date scelte e lascia comunque partire la richiesta.
+   Prezzi, promozioni, festività e regole di calcolo stanno tutti
+   nel foglio Google qui sotto, che è l'unica fonte: niente di
+   tutto questo è scritto nel codice, così si cambia da lì senza
+   ripubblicare il sito. Se il foglio non risponde si usa l'ultima
+   copia buona vista da quel browser; se non c'è nemmeno quella, il
+   widget non inventa cifre e lascia comunque partire la richiesta.
    ============================================================ */
 var CONFIG = {
     phone:      '393489617894',
     phonePretty:'+39 348 96 17 894',
     email:      'info@cadellavalletta.it',
 
-    sheetCsv:   'https://docs.google.com/spreadsheets/d/e/2PACX-1vROmTNDLNHlbBVbuIa2H2QZMO5sLDCvX1gBe1WP_5dNXp7OOmblUiwVFZXprxgUgECRWVZSCL9AYzvo/pub?output=csv',
+    /* Le quattro schede del listino. I numeri sono l'identificativo
+       della scheda dentro il foglio: restano gli stessi anche se la
+       scheda viene rinominata o spostata.
+       Si legge con export?format=csv perché è l'unico indirizzo di
+       Google che i browser possono leggere da un altro sito; gviz,
+       l'altra strada possibile, non manda l'intestazione che serve. */
+    sheetId:   '1dZAd-bxnJYnAlvtjdplqxEjPm9EW9OkQfBBR3-XFr-A',
+    sheetTabs: {
+        tariffe:      482134770,
+        promozioni:   545595549,
+        festivita:     21990073,
+        impostazioni: 1240165906
+    },
 
     /* Volutamente vuoti: niente viene registrato sul server.
        Chi apre la pagina, tocca il calendario o sceglie le date non
@@ -46,10 +60,16 @@ var CONFIG = {
     requestEndpoint:      '',
     trackEndpoint:        '',
 
-    cityTaxPerNight:  3,
-    cityTaxMaxNights: 3,
-
     debug: false
+};
+
+/* Usati solo quando la casella corrispondente nel foglio è vuota.
+   Non sono prezzi: sono il significato di "weekend" e il minimo di
+   notti, cioè le uniche cose che, mancando, cambierebbero i conti
+   in silenzio invece di dare errore. */
+var SE_VUOTO = {
+    nottiWeekend:     [5, 6],   /* venerdì e sabato */
+    minNottiDefault:  1
 };
 
 /* ============================================================
@@ -62,7 +82,8 @@ var I18N = {
         fmtLine:     'Formato GG/MM/AAAA',
         errInvalid:  'Data non valida',
         errPast:     'Data già passata',
-        errSeason:   'Siamo aperti da {from} a {to}',
+        errSeason:   'Siamo aperti dal {from} al {to}',
+        errMin:      'Soggiorno minimo {n} {nights}',
         errOrder:    'La partenza deve venire dopo l\'arrivo',
         pickDates:   'Scegli le date',
         checkIn:     'Arrivo',
@@ -82,6 +103,14 @@ var I18N = {
         ctaCall:     'Chiama',
         ctaNote:     'Gratis e senza impegno. Rispondiamo entro poche ore.',
         changeDates: 'Cambia date',
+        offers:      'Offerte disponibili',
+        youSave:     'Risparmi {amount}',
+        fullPrice:   'Prezzo pieno',
+        haveCode:    'Hai un codice?',
+        codeLabel:   'Codice promozione',
+        codeApply:   'Applica',
+        codeBad:     'Il codice non vale per queste date',
+        extend:      'Con {n} {nights} in più hai {amount} di sconto',
         emptyHint:   'Scegli le date per vedere il prezzo',
         priceAsk:    'Te lo confermiamo nella risposta',
         stickyPick:  'Scegli le date',
@@ -89,6 +118,7 @@ var I18N = {
         sending:     'Apro…',
         msgGreet:    'Ciao, vorrei prenotare la',
         msgAsk:      'Potete confermarmi se è disponibile? Grazie!',
+        msgOffer:    'Offerta',
         msgSubject:  'Richiesta prenotazione',
         noscript:    'Per prenotare scrivici su WhatsApp, via email o chiamaci.'
     },
@@ -99,6 +129,7 @@ var I18N = {
         errInvalid:  'Not a valid date',
         errPast:     'That date has already passed',
         errSeason:   'We are open from {from} to {to}',
+        errMin:      'Minimum stay {n} {nights}',
         errOrder:    'Check-out must be after check-in',
         pickDates:   'Choose your dates',
         checkIn:     'Check-in',
@@ -118,6 +149,14 @@ var I18N = {
         ctaCall:     'Call us',
         ctaNote:     'Free, no commitment. We reply within a few hours.',
         changeDates: 'Change dates',
+        offers:      'Available offers',
+        youSave:     'You save {amount}',
+        fullPrice:   'Full price',
+        haveCode:    'Have a code?',
+        codeLabel:   'Promo code',
+        codeApply:   'Apply',
+        codeBad:     'This code does not apply to these dates',
+        extend:      '{n} {nights} more gets you {amount} off',
         emptyHint:   'Choose your dates to see the price',
         priceAsk:    'We confirm it in our reply',
         stickyPick:  'Choose dates',
@@ -125,6 +164,7 @@ var I18N = {
         sending:     'Opening…',
         msgGreet:    'Hello, I would like to book the',
         msgAsk:      'Could you confirm whether it is available? Thank you!',
+        msgOffer:    'Offer',
         msgSubject:  'Booking request',
         noscript:    'To book, message us on WhatsApp, send an email or call us.'
     },
@@ -134,7 +174,8 @@ var I18N = {
         fmtLine:     'Format JJ/MM/AAAA',
         errInvalid:  'Date non valide',
         errPast:     'Cette date est déjà passée',
-        errSeason:   'Nous sommes ouverts de {from} à {to}',
+        errSeason:   'Nous sommes ouverts du {from} au {to}',
+        errMin:      'Séjour minimum {n} {nights}',
         errOrder:    'Le départ doit suivre l\'arrivée',
         pickDates:   'Choisissez vos dates',
         checkIn:     'Arrivée',
@@ -154,6 +195,14 @@ var I18N = {
         ctaCall:     'Appeler',
         ctaNote:     'Gratuit et sans engagement. Nous répondons en quelques heures.',
         changeDates: 'Changer les dates',
+        offers:      'Offres disponibles',
+        youSave:     'Vous économisez {amount}',
+        fullPrice:   'Prix plein',
+        haveCode:    'Vous avez un code ?',
+        codeLabel:   'Code promo',
+        codeApply:   'Appliquer',
+        codeBad:     'Ce code ne s\'applique pas à ces dates',
+        extend:      '{n} {nights} de plus et vous avez {amount} de remise',
         emptyHint:   'Choisissez vos dates pour voir le prix',
         priceAsk:    'Nous le confirmons dans notre réponse',
         stickyPick:  'Choisir les dates',
@@ -161,6 +210,7 @@ var I18N = {
         sending:     'Ouverture…',
         msgGreet:    'Bonjour, je voudrais réserver la',
         msgAsk:      'Pouvez-vous me confirmer si elle est disponible ? Merci !',
+        msgOffer:    'Offre',
         msgSubject:  'Demande de réservation',
         noscript:    'Pour réserver, écrivez-nous sur WhatsApp, par email ou appelez-nous.'
     },
@@ -170,7 +220,8 @@ var I18N = {
         fmtLine:     'Format TT/MM/JJJJ',
         errInvalid:  'Kein gültiges Datum',
         errPast:     'Dieses Datum ist bereits vergangen',
-        errSeason:   'Wir haben von {from} bis {to} geöffnet',
+        errSeason:   'Wir haben vom {from} bis {to} geöffnet',
+        errMin:      'Mindestaufenthalt {n} {nights}',
         errOrder:    'Die Abreise muss nach der Anreise liegen',
         pickDates:   'Wählen Sie Ihre Daten',
         checkIn:     'Anreise',
@@ -190,6 +241,14 @@ var I18N = {
         ctaCall:     'Anrufen',
         ctaNote:     'Kostenlos und unverbindlich. Wir antworten innerhalb weniger Stunden.',
         changeDates: 'Daten ändern',
+        offers:      'Verfügbare Angebote',
+        youSave:     'Sie sparen {amount}',
+        fullPrice:   'Normalpreis',
+        haveCode:    'Haben Sie einen Code?',
+        codeLabel:   'Aktionscode',
+        codeApply:   'Anwenden',
+        codeBad:     'Dieser Code gilt für diese Daten nicht',
+        extend:      '{n} {nights} mehr und Sie erhalten {amount} Rabatt',
         emptyHint:   'Wählen Sie Ihre Daten, um den Preis zu sehen',
         priceAsk:    'Wir bestätigen ihn in unserer Antwort',
         stickyPick:  'Daten wählen',
@@ -197,6 +256,7 @@ var I18N = {
         sending:     'Wird geöffnet…',
         msgGreet:    'Hallo, ich möchte gerne buchen:',
         msgAsk:      'Können Sie mir bestätigen, ob es frei ist? Vielen Dank!',
+        msgOffer:    'Angebot',
         msgSubject:  'Buchungsanfrage',
         noscript:    'Schreiben Sie uns für eine Buchung auf WhatsApp, per E-Mail oder rufen Sie an.'
     },
@@ -206,7 +266,8 @@ var I18N = {
         fmtLine:     'Formato DD/MM/AAAA',
         errInvalid:  'Fecha no válida',
         errPast:     'Esa fecha ya ha pasado',
-        errSeason:   'Abrimos de {from} a {to}',
+        errSeason:   'Abrimos del {from} al {to}',
+        errMin:      'Estancia mínima {n} {nights}',
         errOrder:    'La salida debe ser posterior a la entrada',
         pickDates:   'Elige tus fechas',
         checkIn:     'Entrada',
@@ -226,6 +287,14 @@ var I18N = {
         ctaCall:     'Llamar',
         ctaNote:     'Gratis y sin compromiso. Respondemos en pocas horas.',
         changeDates: 'Cambiar fechas',
+        offers:      'Ofertas disponibles',
+        youSave:     'Ahorras {amount}',
+        fullPrice:   'Precio completo',
+        haveCode:    '¿Tienes un código?',
+        codeLabel:   'Código promocional',
+        codeApply:   'Aplicar',
+        codeBad:     'El código no es válido para estas fechas',
+        extend:      '{n} {nights} más y tienes {amount} de descuento',
         emptyHint:   'Elige tus fechas para ver el precio',
         priceAsk:    'Te lo confirmamos en nuestra respuesta',
         stickyPick:  'Elegir fechas',
@@ -233,6 +302,7 @@ var I18N = {
         sending:     'Abriendo…',
         msgGreet:    'Hola, me gustaría reservar la',
         msgAsk:      '¿Podéis confirmarme si está disponible? ¡Gracias!',
+        msgOffer:    'Oferta',
         msgSubject:  'Solicitud de reserva',
         noscript:    'Para reservar escríbenos por WhatsApp, por email o llámanos.'
     }
@@ -249,7 +319,9 @@ var LOCALES = { it: 'it-IT', en: 'en-GB', fr: 'fr-FR', de: 'de-DE', es: 'es-ES' 
 var S = {
     lang: 'it', locale: 'it-IT', t: I18N.it,
     room: 'king', roomName: 'Camera',
-    pricing: [],
+    listino: null,            /* tariffe, promo, festività, impostazioni */
+    listinoVecchio: false,    /* true = copia salvata, foglio non raggiunto */
+    codicePromo: '',          /* digitato dal cliente o arrivato da ?promo= */
     guests: 2,
     fp: null,
     quote: null,
@@ -280,16 +352,6 @@ function nightsBetween(a, b) {
 }
 /* La stagione sono i mesi che compaiono nel foglio: aggiungendo
    là una riga si apre un mese, togliendola si chiude. */
-function seasonMonths() {
-    return S.pricing.map(function (r) { return r.mese; });
-}
-function isOffSeason(d) {
-    var ms = seasonMonths();
-    /* Foglio irraggiungibile: non si sa quando la struttura apre.
-       Meglio lasciar scegliere che chiudere mesi a caso. */
-    if (!ms.length) return false;
-    return ms.indexOf(d.getMonth() + 1) === -1;
-}
 
 function money(n) {
     try {
@@ -310,6 +372,15 @@ function dateShort(d) {
     try {
         return new Intl.DateTimeFormat(S.locale, { day: 'numeric', month: 'short' }).format(d);
     } catch (e) { return d.getDate() + '/' + (d.getMonth() + 1); }
+}
+/* Per dire da quando a quando siamo aperti: niente giorno della
+   settimana, che lì non serve a nessuno. */
+function dateFull(d) {
+    try {
+        return new Intl.DateTimeFormat(S.locale, {
+            day: 'numeric', month: 'long', year: 'numeric'
+        }).format(d);
+    } catch (e) { return d.toLocaleDateString(); }
 }
 function nightWord(n) { return n === 1 ? S.t.night : S.t.nights; }
 
@@ -349,104 +420,592 @@ function track(name, params) {
 }
 
 /* ============================================================
-   6. DATI — listino e disponibilità
+   6. DATI — il listino, letto dal foglio Google
+   ------------------------------------------------------------
+   Quattro schede: tariffe, promozioni, festivita, impostazioni.
+   Qui si leggono, si ripuliscono e si controllano. Una riga
+   scritta male viene scartata e segnalata nella console, mai
+   lasciata passare: un errore nel foglio non deve diventare un
+   prezzo sbagliato sul sito.
    ============================================================ */
+
+/* Lettore CSV che rispetta le virgolette. Serve davvero: la
+   colonna giorni_arrivo contiene "dom,lun,mar,mer", e un lettore
+   che spezza a ogni virgola sfarinerebbe la tabella. */
 function parseCSV(text) {
-    var lines = text.replace(/\r/g, '').trim().split('\n');
-    if (lines.length < 2) return [];
-    var head = lines[0].split(',').map(function (h) { return h.trim(); });
+    var s = String(text).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    var righe = [], campo = '', riga = [], dentroVirgolette = false;
+
+    for (var i = 0; i < s.length; i++) {
+        var c = s[i];
+        if (dentroVirgolette) {
+            if (c === '"') {
+                if (s[i + 1] === '"') { campo += '"'; i++; }   /* "" = una virgoletta */
+                else dentroVirgolette = false;
+            } else campo += c;
+        } else if (c === '"') {
+            dentroVirgolette = true;
+        } else if (c === ',') {
+            riga.push(campo); campo = '';
+        } else if (c === '\n') {
+            riga.push(campo); righe.push(riga); riga = []; campo = '';
+        } else campo += c;
+    }
+    riga.push(campo);
+    if (riga.length > 1 || riga[0] !== '') righe.push(riga);
+
+    if (righe.length < 2) return [];
+    var testa = righe[0].map(function (h) { return String(h).trim().toLowerCase(); });
+
     var out = [];
-    for (var i = 1; i < lines.length; i++) {
-        var cols = lines[i].split(',');
-        if (cols.length !== head.length) continue;
-        var o = {};
-        for (var j = 0; j < head.length; j++) {
-            var v = (cols[j] || '').trim();
-            o[head[j]] = (v !== '' && !isNaN(v)) ? Number(v) : v;
+    for (var r = 1; r < righe.length; r++) {
+        var o = {}, vuota = true;
+        for (var j = 0; j < testa.length; j++) {
+            var v = String(righe[r][j] == null ? '' : righe[r][j]).trim();
+            if (v !== '') vuota = false;
+            o[testa[j]] = v;
         }
-        out.push(o);
+        if (!vuota) out.push(o);
     }
     return out;
 }
 
-function loadPricing() {
-    var sep = CONFIG.sheetCsv.indexOf('?') > -1 ? '&' : '?';
-    return fetch(CONFIG.sheetCsv + sep + 't=' + Date.now())
-        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-        .then(function (txt) {
-            var rows = parseCSV(txt).filter(function (r) { return r.mese; });
-            if (!rows.length) throw new Error('listino vuoto');
-            rows.sort(function (a, b) { return a.mese - b.mese; });
-            S.pricing = rows;
-        })
-        .catch(function (e) {
-            /* Nessuna cifra di ripiego: un prezzo vecchio scritto nel
-               codice sarebbe peggio di nessun prezzo. Il widget resta
-               in piedi e la richiesta parte lo stesso. */
-            S.pricing = [];
-            if (CONFIG.debug) console.warn('listino non raggiungibile:', e.message);
-        });
+/* ---- conversioni, tutte tolleranti ----
+   Il foglio è scritto a mano da una persona, non da un programma:
+   accetta "€ 125", "125,50", "SI", "si", " ven , sab ". */
+
+function num(v) {
+    if (v == null) return null;
+    var s = String(v)
+        .replace(/\u00a0/g, ' ')            /* spazio unificatore */
+        .replace(/[€$£\s]/g, '')
+        .replace(/%/g, '');
+    if (s === '') return null;
+    /* 1.250,50 all'italiana -> 1250.50 */
+    if (/,/.test(s) && /\./.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/,/.test(s)) s = s.replace(',', '.');
+    var n = Number(s);
+    return isFinite(n) ? n : null;
 }
 
+/* Interi positivi: min_notti, notte_gratis_ogni e simili. Uno zero
+   o un numero con la virgola lì dentro è un errore di scrittura. */
+function intPos(v) {
+    var n = num(v);
+    if (n === null) return null;
+    n = Math.round(n);
+    return n > 0 ? n : null;
+}
+
+function perc(v) {
+    var n = num(v);
+    return (n === null || n < 0) ? null : n;
+}
+
+function siNo(v, seVuoto) {
+    var s = String(v == null ? '' : v).trim().toLowerCase();
+    if (s === '') return seVuoto;
+    if (s === 'si' || s === 'sì' || s === 'yes' || s === 'x' || s === 'vero' || s === 'true') return true;
+    if (s === 'no' || s === 'n' || s === 'falso' || s === 'false') return false;
+    return seVuoto;
+}
+
+var GIORNI_NOME = { dom: 0, lun: 1, mar: 2, mer: 3, gio: 4, ven: 5, sab: 6 };
+
+function listaGiorni(v) {
+    var s = String(v == null ? '' : v).trim().toLowerCase();
+    if (s === '') return null;                 /* vuoto = nessun vincolo */
+    var out = [];
+    s.split(/[,;]/).forEach(function (p) {
+        var g = GIORNI_NOME[p.trim().slice(0, 3)];
+        if (g !== undefined && out.indexOf(g) === -1) out.push(g);
+    });
+    return out.length ? out : null;
+}
+
+/* Date del foglio: gg/mm/aaaa. Si accettano anche gg-mm-aaaa e
+   aaaa-mm-gg, perché prima o poi qualcuno le scriverà così. */
+function dataFoglio(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (!s) return null;
+    var m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+    var a, me, g;
+    if (m) { g = +m[1]; me = +m[2]; a = +m[3]; }
+    else {
+        m = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
+        if (!m) return null;
+        a = +m[1]; me = +m[2]; g = +m[3];
+    }
+    if (me < 1 || me > 12 || g < 1 || g > 31) return null;
+    var d = new Date(a, me - 1, g);
+    /* Il 31 febbraio diventerebbe il 3 marzo: qui si scarta. */
+    if (d.getFullYear() !== a || d.getMonth() !== me - 1 || d.getDate() !== g) return null;
+    return d;
+}
+
+/* ---- registro degli scarti ---- */
+var AVVISI = [];
+function avvisa(scheda, riga, motivo) {
+    AVVISI.push('[listino] ' + scheda + ', riga ' + riga + ': ' + motivo);
+}
+function stampaAvvisi() {
+    if (!AVVISI.length) return;
+    try {
+        console.warn('Listino: ' + AVVISI.length + ' riga/righe ignorate nel foglio Google.');
+        AVVISI.forEach(function (a) { console.warn('  ' + a); });
+    } catch (e) {}
+}
+
+/* ---- da righe grezze a listino ---- */
+
+function leggiTariffe(righe) {
+    var out = [];
+    righe.forEach(function (r, i) {
+        var dal = dataFoglio(r.data_inizio), al = dataFoglio(r.data_fine);
+        var king = num(r.prezzo_king), deluxe = num(r.prezzo_deluxe);
+        if (!dal || !al)            return avvisa('tariffe', i + 2, 'date mancanti o non valide');
+        if (key(al) < key(dal))     return avvisa('tariffe', i + 2, 'data_fine prima di data_inizio');
+        if (king === null && deluxe === null) return avvisa('tariffe', i + 2, 'nessun prezzo');
+        out.push({
+            dal: dal, al: al,
+            king: king, deluxe: deluxe,
+            minNotti: intPos(r.min_notti),
+            note: r.note || '',
+            giorni: nightsBetween(dal, al) + 1      /* quanto è lungo il periodo */
+        });
+    });
+    return out;
+}
+
+function leggiFestivita(righe) {
+    var out = {};
+    righe.forEach(function (r, i) {
+        var d = dataFoglio(r.data);
+        if (!d) return avvisa('festivita', i + 2, 'data mancante o non valida');
+        out[key(d)] = {
+            nome: r.nome || '',
+            magg: perc(r.maggiorazione_perc) || 0,
+            minNotti: intPos(r.min_notti),
+            promoAmmesse: siNo(r.promo_ammesse, true)
+        };
+    });
+    return out;
+}
+
+function leggiPromozioni(righe) {
+    var out = [];
+    righe.forEach(function (r, i) {
+        if (!siNo(r.attiva, false)) return;          /* spenta: normale, non è un errore */
+        var nome = (r.nome || '').trim();
+        if (!nome) return avvisa('promozioni', i + 2, 'senza nome');
+
+        var sconto = perc(r.sconto_perc);
+        var gratis = intPos(r.notte_gratis_ogni);
+        if (!sconto && !gratis) return avvisa('promozioni', i + 2, nome + ': né sconto_perc né notte_gratis_ogni');
+        if (sconto && gratis)   return avvisa('promozioni', i + 2, nome + ': sconto_perc e notte_gratis_ogni insieme, non so quale usare');
+        if (sconto && sconto >= 100) return avvisa('promozioni', i + 2, nome + ': sconto del ' + sconto + '%');
+
+        var camera = String(r.camera || 'tutte').trim().toLowerCase();
+        if (camera !== 'tutte' && camera !== 'king' && camera !== 'deluxe') {
+            return avvisa('promozioni', i + 2, nome + ': camera "' + r.camera + '" non riconosciuta');
+        }
+
+        out.push({
+            nome: nome,
+            camera: camera,
+            dal: dataFoglio(r.soggiorno_dal),
+            al:  dataFoglio(r.soggiorno_al),
+            sconto: sconto,
+            gratisOgni: gratis,
+            minNotti: intPos(r.min_notti_promo),
+            giorniArrivo: listaGiorni(r.giorni_arrivo),
+            arrivoEntro: intPos(r.arrivo_entro_giorni),
+            anticipoMin: intPos(r.prenota_almeno_giorni_prima),
+            prenotabileDal: dataFoglio(r.prenotabile_dal),
+            prenotabileAl:  dataFoglio(r.prenotabile_al),
+            codice: (r.codice || '').trim().toUpperCase(),
+            icona: (r.icona || '').trim().toLowerCase(),
+            etichetta: (r.etichetta_sito || '').trim(),
+            inEvidenza: siNo(r.in_evidenza, false)
+        });
+    });
+    return out;
+}
+
+function leggiImpostazioni(righe) {
+    var v = {};
+    righe.forEach(function (r) {
+        var k = String(r.chiave || '').trim().toLowerCase();
+        if (k) v[k] = r.valore;
+    });
+    var nottiWeekend = listaGiorni(v.notti_weekend);
+    return {
+        minNottiDefault:  intPos(v.min_notti_default) || SE_VUOTO.minNottiDefault,
+        maggNotteSingola: perc(v.maggiorazione_notte_singola) || 0,
+        scontoUsoSingolo: perc(v.sconto_uso_singolo) || 0,
+        maggWeekend:      perc(v.maggiorazione_weekend) || 0,
+        nottiWeekend:     nottiWeekend || SE_VUOTO.nottiWeekend,
+        /* Letta perché sta nel foglio, mai mostrata: la caparra la
+           spiega Giacomo rispondendo, non il sito. */
+        caparraPerc:      perc(v.caparra_perc) || 0,
+        tassaPersona:     num(v.tassa_soggiorno_persona_notte) || 0,
+        tassaMaxNotti:    intPos(v.tassa_soggiorno_max_notti),
+        nottiOrfane:      siNo(v.notti_orfane, false)
+    };
+}
+
+/* ---- caricamento ---- */
+
+function urlScheda(nome) {
+    return 'https://docs.google.com/spreadsheets/d/' + CONFIG.sheetId +
+           '/export?format=csv&gid=' + CONFIG.sheetTabs[nome];
+}
+
+var CHIAVE_COPIA = 'cdv_listino_v1';
+
+function salvaCopia(grezzo) {
+    try { localStorage.setItem(CHIAVE_COPIA, JSON.stringify({ ts: Date.now(), schede: grezzo })); }
+    catch (e) {}
+}
+function leggiCopia() {
+    try {
+        var c = JSON.parse(localStorage.getItem(CHIAVE_COPIA) || 'null');
+        return (c && c.schede) ? c : null;
+    } catch (e) { return null; }
+}
+
+function componi(grezzo) {
+    return {
+        tariffe:      leggiTariffe(parseCSV(grezzo.tariffe)),
+        promo:        leggiPromozioni(parseCSV(grezzo.promozioni)),
+        festivita:    leggiFestivita(parseCSV(grezzo.festivita)),
+        impostazioni: leggiImpostazioni(parseCSV(grezzo.impostazioni))
+    };
+}
+
+function loadPricing() {
+    var nomi = ['tariffe', 'promozioni', 'festivita', 'impostazioni'];
+
+    return Promise.all(nomi.map(function (n) {
+        return fetch(urlScheda(n) + '&t=' + Date.now())
+            .then(function (r) { if (!r.ok) throw new Error(n + ': HTTP ' + r.status); return r.text(); });
+    })).then(function (testi) {
+        var grezzo = {};
+        nomi.forEach(function (n, i) { grezzo[n] = testi[i]; });
+
+        AVVISI = [];
+        var listino = componi(grezzo);
+        if (!listino.tariffe.length) throw new Error('nessuna tariffa valida');
+
+        S.listino = listino;
+        S.listinoVecchio = false;
+        salvaCopia(grezzo);
+        stampaAvvisi();
+    }).catch(function (e) {
+        /* Il foglio non risponde, o è scritto in modo da non dare
+           nemmeno una tariffa buona: si riprende l'ultima copia che
+           questo browser aveva già visto. */
+        var c = leggiCopia();
+        if (c) {
+            try {
+                AVVISI = [];
+                S.listino = componi(c.schede);
+                S.listinoVecchio = true;
+                console.warn('Listino: foglio non raggiungibile (' + e.message +
+                             '), uso la copia del ' + new Date(c.ts).toLocaleString());
+                stampaAvvisi();
+                return;
+            } catch (e2) {}
+        }
+        S.listino = null;
+        console.warn('Listino non disponibile: ' + e.message);
+    });
+}
 
 /* ============================================================
-   7. PREZZI
+   7. PREZZI — tutto dal foglio, niente nel codice
+   ------------------------------------------------------------
+   L'ordine dei conti, notte per notte:
+     1. prezzo del periodo
+     2. festivo, oppure weekend — mai tutti e due
+     3. promozione (una sola, quella che fa risparmiare di più)
+     4. sconto uso singolo, se l'ospite è uno
+     5. maggiorazione notte singola, se il soggiorno è di una notte
+     6. arrotondamento, poi la tassa di soggiorno
    ============================================================ */
-function quoteFor(checkIn, checkOut, guests) {
+
+function haListino() { return !!(S.listino && S.listino.tariffe.length); }
+
+function impo() {
+    return (S.listino && S.listino.impostazioni) || {
+        minNottiDefault: SE_VUOTO.minNottiDefault, maggNotteSingola: 0, scontoUsoSingolo: 0,
+        maggWeekend: 0, nottiWeekend: SE_VUOTO.nottiWeekend, caparraPerc: 0,
+        tassaPersona: 0, tassaMaxNotti: null, nottiOrfane: false
+    };
+}
+
+/* Fra due periodi che si accavallano vince il più corto: è quello
+   scritto apposta per quelle date, non quello generico di stagione. */
+function tariffaPer(d) {
+    if (!haListino()) return null;
+    var k = key(d), scelta = null;
+    S.listino.tariffe.forEach(function (t) {
+        if (k < key(t.dal) || k > key(t.al)) return;
+        if (!scelta || t.giorni < scelta.giorni) scelta = t;
+    });
+    return scelta;
+}
+
+function prezzoBase(d, room) {
+    var t = tariffaPer(d);
+    if (!t) return null;
+    var p = (room === 'king') ? t.king : t.deluxe;
+    return (p === null || p === undefined) ? null : p;
+}
+
+function festivitaDi(d) {
+    if (!haListino()) return null;
+    return S.listino.festivita[key(d)] || null;
+}
+
+function isNotteWeekend(d) {
+    return impo().nottiWeekend.indexOf(d.getDay()) > -1;
+}
+
+/* Una notte senza prezzo non è prenotabile. Sostituisce la vecchia
+   idea di "stagione": ora la stagione sono i periodi del foglio. */
+function nonPrenotabile(d) {
+    if (!haListino()) return false;      /* listino giù: non chiudo niente */
+    return prezzoBase(midnight(d), S.room) === null;
+}
+
+/* Prezzo di una notte dopo il punto 2: periodo più festivo o
+   weekend. È la base su cui lavorano promo e sconti. */
+function prezzoNotte(d, room) {
+    var base = prezzoBase(d, room);
+    if (base === null) return null;
+    var f = festivitaDi(d);
+    if (f && f.magg)                  return base * (1 + f.magg / 100);
+    if (!f && impo().maggWeekend && isNotteWeekend(d)) return base * (1 + impo().maggWeekend / 100);
+    return base;
+}
+
+/* Notti minime per un arrivo: comanda la festività, poi il
+   periodo, poi il valore generale. */
+function minNottiPer(checkIn) {
+    var f = festivitaDi(checkIn);
+    if (f && f.minNotti) return f.minNotti;
+    var t = tariffaPer(checkIn);
+    if (t && t.minNotti) return t.minNotti;
+    return impo().minNottiDefault;
+}
+
+/* ---- promozioni ---- */
+
+function giorniTra(a, b) { return nightsBetween(midnight(a), midnight(b)); }
+
+/* Le otto condizioni del foglio. Una sola che non torna, e la
+   promo non si applica. */
+function promoVale(p, checkIn, nights, room, codice) {
+    var oggi = midnight(new Date());
+
+    if (p.camera !== 'tutte' && p.camera !== room) return false;
+    if (p.minNotti && nights < p.minNotti) return false;
+    if (p.giorniArrivo && p.giorniArrivo.indexOf(checkIn.getDay()) === -1) return false;
+
+    var attesa = giorniTra(oggi, checkIn);
+    if (p.arrivoEntro !== null && attesa > p.arrivoEntro) return false;
+    if (p.anticipoMin !== null && attesa < p.anticipoMin) return false;
+
+    if (p.prenotabileDal && key(oggi) < key(p.prenotabileDal)) return false;
+    if (p.prenotabileAl  && key(oggi) > key(p.prenotabileAl))  return false;
+
+    if (p.codice && p.codice !== String(codice || '').trim().toUpperCase()) return false;
+    return true;
+}
+
+/* Quali notti di questo soggiorno la promo può scontare: dentro la
+   sua finestra, e non di festa quando la festa non ammette promo. */
+function nottiScontabili(p, notti) {
+    var out = [];
+    notti.forEach(function (n, i) {
+        if (p.dal && key(n.date) < key(p.dal)) return;
+        if (p.al  && key(n.date) > key(p.al))  return;
+        var f = festivitaDi(n.date);
+        if (f && !f.promoAmmesse) return;
+        out.push(i);
+    });
+    return out;
+}
+
+/* Quanto fa risparmiare, e su quali notti. Due modi possibili:
+   una percentuale su tutte le notti buone, oppure una notte in
+   regalo ogni N — e in regalo va la più economica del blocco,
+   così il conto non dipende dall'ordine in cui capitano. */
+function effettoPromo(p, notti) {
+    var idx = nottiScontabili(p, notti);
+    if (!idx.length) return null;
+
+    var tagli = {}, risparmio = 0;
+
+    if (p.sconto) {
+        idx.forEach(function (i) {
+            var t = notti[i].prezzo * (p.sconto / 100);
+            tagli[i] = t; risparmio += t;
+        });
+    } else if (p.gratisOgni) {
+        for (var b = 0; b + p.gratisOgni <= idx.length; b += p.gratisOgni) {
+            var blocco = idx.slice(b, b + p.gratisOgni);
+            var piuBassa = blocco[0];
+            blocco.forEach(function (i) { if (notti[i].prezzo < notti[piuBassa].prezzo) piuBassa = i; });
+            tagli[piuBassa] = notti[piuBassa].prezzo;
+            risparmio += notti[piuBassa].prezzo;
+        }
+    }
+
+    if (risparmio <= 0) return null;
+    return { promo: p, tagli: tagli, risparmio: risparmio, notti: Object.keys(tagli).length };
+}
+
+/* Le promo non si sommano: si sceglie quella che lascia più soldi
+   in tasca al cliente. */
+function migliorPromo(notti, checkIn, nights, room, codice) {
+    if (!haListino()) return null;
+    var migliore = null;
+    S.listino.promo.forEach(function (p) {
+        if (!promoVale(p, checkIn, nights, room, codice)) return;
+        var e = effettoPromo(p, notti);
+        if (e && (!migliore || e.risparmio > migliore.risparmio)) migliore = e;
+    });
+    return migliore;
+}
+
+/* I nomi che Giacomo può scrivere nella colonna "icona" del
+   foglio, tradotti in Font Awesome una volta sola. Un nome che
+   qui non c'è non è un errore: resta l'etichetta, senza icona. */
+var ICONE = {
+    percentuale: 'fa-percent',
+    fulmine:     'fa-bolt',
+    clessidra:   'fa-hourglass-half',
+    calendario:  'fa-calendar-days',
+    luna:        'fa-moon',
+    foglia:      'fa-leaf',
+    regalo:      'fa-gift',
+    cuore:       'fa-heart',
+    stella:      'fa-star'
+};
+
+/* Le promozioni da mostrare sopra il calendario: servono a far
+   venire voglia di scegliere le date, quindi si vedono prima di
+   averle scelte. Si saltano quelle che oggi non si possono
+   prenotare, quelle di un'altra camera e quelle chiuse da un
+   codice che chi guarda non ha — annunciare uno sconto che non
+   si può avere fa solo danno. */
+function promoInEvidenza() {
+    if (!haListino()) return [];
+    var oggi = midnight(new Date());
+    return S.listino.promo.filter(function (p) {
+        if (!p.inEvidenza) return false;
+        if (p.camera !== 'tutte' && p.camera !== S.room) return false;
+        if (p.prenotabileDal && key(oggi) < key(p.prenotabileDal)) return false;
+        if (p.prenotabileAl  && key(oggi) > key(p.prenotabileAl))  return false;
+        if (p.codice && p.codice !== S.codicePromo) return false;
+        return true;
+    });
+}
+
+/* Una notte è "in promozione" sul calendario se una delle promo
+   in evidenza la copre davvero: dentro la sua finestra e non di
+   festa quando la festa esclude le promo. */
+function nottePromossa(d) {
+    var f = festivitaDi(d);
+    if (f && !f.promoAmmesse) return false;
+    var k = key(d);
+    return promoInEvidenza().some(function (p) {
+        if (p.dal && k < key(p.dal)) return false;
+        if (p.al  && k > key(p.al))  return false;
+        return !!(p.dal || p.al);      /* senza finestra non segno mezzo calendario */
+    });
+}
+
+/* Quando una notte in più fa scattare — o allargare — uno sconto,
+   vale la pena dirlo. Si guarda solo una o due notti avanti: oltre
+   non è un suggerimento, è insistenza. */
+function suggerimentoPiuNotti(q) {
+    if (!q || q.total === null) return null;
+    for (var k = 1; k <= 2; k++) {
+        var q2 = quoteFor(q.checkIn, addDays(q.checkOut, k), q.guests, S.codicePromo);
+        if (!q2 || q2.total === null) break;            /* oltre non si prenota */
+        if (q2.risparmio > q.risparmio) {
+            /* Si dice lo sconto che si otterrebbe, non la
+               differenza: "risparmi tot" accanto a un totale più
+               alto si legge male, e sarebbe una mezza bugia. */
+            return { notti: k, sconto: q2.risparmio };
+        }
+    }
+    return null;
+}
+
+/* ---- il preventivo ---- */
+
+function quoteFor(checkIn, checkOut, guests, codice) {
     var nights = nightsBetween(checkIn, checkOut);
     if (nights < 1) return null;
 
-    var perNight = [];
-    var room = 0;
-    var cur = new Date(checkIn);
+    var senzaPrezzo = {
+        checkIn: checkIn, checkOut: checkOut, nights: nights, guests: guests,
+        room: null, cityTax: null, total: null, perNight: [],
+        promo: null, risparmio: 0, pienoSenzaPromo: null
+    };
 
+    /* 1 e 2 — prezzo del periodo, poi festivo oppure weekend */
+    var notti = [], cur = new Date(checkIn);
     for (var i = 0; i < nights; i++) {
-        var rule = null;
-        for (var j = 0; j < S.pricing.length; j++) {
-            if (S.pricing[j].mese === cur.getMonth() + 1) { rule = S.pricing[j]; break; }
-        }
-        var p = null;
-        if (rule) {
-            p = (S.room === 'king') ? rule.prezzo_king : rule.prezzo_deluxe;
-            var dow = cur.getDay();
-            if ((dow === 5 || dow === 6) && rule.extra_weekend) p += rule.extra_weekend;
-            if (guests === 1 && rule.sconto_singolo) p -= p * (rule.sconto_singolo / 100);
-        }
-        /* Mese senza listino, o foglio non raggiungibile: si tiene
-           il soggiorno e si lascia perdere la cifra. Le date
-           restano scelte e la richiesta parte lo stesso, che è
-           l'unica cosa che conta davvero. */
-        if (p === null) {
-            return {
-                checkIn: checkIn, checkOut: checkOut, nights: nights, guests: guests,
-                room: null, cityTax: null, total: null, perNight: []
-            };
-        }
-        room += p;
-        perNight.push({ date: new Date(cur), price: p });
+        var p = prezzoNotte(cur, S.room);
+        if (p === null) return senzaPrezzo;         /* una notte senza listino basta */
+        notti.push({ date: new Date(cur), prezzo: p });
         cur = addDays(cur, 1);
     }
 
-    /* Maggiorazione per soggiorno di una sola notte */
-    if (nights === 1) {
-        var r0 = null;
-        for (var k = 0; k < S.pricing.length; k++) {
-            if (S.pricing[k].mese === checkIn.getMonth() + 1) { r0 = S.pricing[k]; break; }
-        }
-        if (r0 && r0.maggiorazione_singola) {
-            var extra = room * (r0.maggiorazione_singola / 100);
-            room += extra;
-            perNight[0].price += extra;
-        }
-    }
+    /* 3 — una promozione sola, la più conveniente */
+    var eff = migliorPromo(notti, checkIn, nights, S.room, codice);
 
-    room = Math.round(room);
-    var taxNights = Math.min(nights, CONFIG.cityTaxMaxNights);
-    var cityTax   = CONFIG.cityTaxPerNight * guests * taxNights;
+    var imp = impo();
+    var orfana = imp.nottiOrfane && nights < minNottiPer(checkIn);
+
+    var room = 0, pieno = 0, perNight = [];
+    notti.forEach(function (n, i) {
+        var pienoNotte = n.prezzo;
+        var p = n.prezzo - (eff && eff.tagli[i] ? eff.tagli[i] : 0);
+
+        /* 4 — uso singolo */
+        if (guests === 1 && imp.scontoUsoSingolo) {
+            var f = 1 - imp.scontoUsoSingolo / 100;
+            p *= f; pienoNotte *= f;
+        }
+        /* 5 — notte singola */
+        if (nights === 1 && !orfana && imp.maggNotteSingola) {
+            var g = 1 + imp.maggNotteSingola / 100;
+            p *= g; pienoNotte *= g;
+        }
+
+        /* 6 — all'euro notte per notte, così le righe del dettaglio
+           sommate danno esattamente il totale mostrato. */
+        p = Math.round(p);
+        room += p;
+        pieno += Math.round(pienoNotte);
+        perNight.push({ date: n.date, price: p, scontata: !!(eff && eff.tagli[i]) });
+    });
+
+    var taxNights = imp.tassaMaxNotti ? Math.min(nights, imp.tassaMaxNotti) : nights;
+    var cityTax   = Math.round(imp.tassaPersona * guests * taxNights);
 
     return {
         checkIn: checkIn, checkOut: checkOut, nights: nights, guests: guests,
-        room: room, cityTax: cityTax, total: room + cityTax, perNight: perNight
+        room: room, cityTax: cityTax, total: room + cityTax, perNight: perNight,
+        promo: eff ? eff.promo : null,
+        risparmio: eff ? (pieno - room) : 0,
+        pienoSenzaPromo: eff ? (pieno + cityTax) : null
     };
 }
 
@@ -465,6 +1024,10 @@ function buildMessage(q) {
         /* Senza listino la riga del totale sparisce: meglio una riga
            in meno che una cifra campata in aria. */
         q.total === null ? null : (t.total + ': ' + money(q.total)),
+        /* L'offerta va scritta: Giacomo deve sapere quale prezzo
+           ha visto il cliente, o risponderebbe con un altro. */
+        q.promo ? (t.msgOffer + ': ' + (q.promo.etichetta || q.promo.nome) +
+                   (q.promo.codice ? ' (' + q.promo.codice + ')' : '')) : null,
         q.total === null ? null : '',
         t.msgAsk
     ].filter(function (r) { return r !== null; }).join('\n');
@@ -502,17 +1065,27 @@ function recordRequest(channel, q) {
 function firstBookableDate() {
     var d = midnight(new Date());
     for (var i = 0; i < 800; i++) {
-        if (!isOffSeason(d)) return d;
+        if (!disableRule(d)) return d;
         d = addDays(d, 1);
     }
     return midnight(new Date());
 }
 
 /* Il calendario non sa quali notti siano già prese: conferma
-   Giacomo rispondendo. Qui si chiudono solo i mesi in cui la
-   struttura non apre, dove un prezzo non esisterebbe. */
+   Giacomo rispondendo. Qui si chiudono i giorni in cui la
+   struttura non apre, dove un prezzo non esisterebbe, e quelli
+   da cui non partirebbe nessun soggiorno valido: se il soggiorno
+   minimo è di due notti e dopodomani siamo chiusi, oggi non è un
+   arrivo, è un vicolo cieco. Meglio spegnerlo subito che farlo
+   cliccare per poi dire di no. */
 function disableRule(date) {
-    return isOffSeason(midnight(date));
+    var d = midnight(date);
+    if (nonPrenotabile(d)) return true;
+    var min = minNottiPer(d);
+    for (var i = 1; i < min; i++) {
+        if (nonPrenotabile(addDays(d, i))) return true;
+    }
+    return false;
 }
 
 function buildCalendar(host) {
@@ -537,7 +1110,10 @@ function buildCalendar(host) {
         onDayCreate: function (sel, str, inst, dayElem) {
             var d = dayElem.dateObj;
             if (!d) return;
-            if (isOffSeason(d)) dayElem.classList.add('bw-offseason');
+            if (nonPrenotabile(d)) { dayElem.classList.add('bw-offseason'); return; }
+            /* Un segno discreto sulle notti coperte da un'offerta:
+               un puntino, non un cartello. */
+            if (nottePromossa(d)) dayElem.classList.add('bw-promo-day');
         },
         onChange: onDatesChange
     });
@@ -551,35 +1127,50 @@ function buildCalendar(host) {
     }, { once: true });
 }
 
-/* Apre un solo giorno che la regola normale terrebbe chiuso.
-   Serve per la partenza: l'ultima notte di stagione è il 31
-   ottobre, quindi si esce la mattina del primo di chiusura, e
-   quel giorno dev'essere scegliibile pur non essendo prenotabile. */
-function allowExit(limit) {
-    var limitKey = key(limit);
-    S.fp.set('maxDate', limit);
+/* Apre un periodo intero che la regola normale terrebbe chiuso.
+   Serve quando le date arrivano dai campi scritti a mano: la
+   regola degli arrivi scarterebbe una partenza legittima come
+   l'ultimo giorno di stagione, e flatpickr rifiuterebbe il
+   periodo senza dire niente. */
+function allowRange(a, b) {
+    var ka = key(a), kb = key(b);
+    S.fp.set('maxDate', null);
     S.fp.set('disable', [function (date) {
         var d = midnight(date);
-        if (key(d) === limitKey) return false;
+        var k = key(d);
+        if (k >= ka && k <= kb) return false;
         return disableRule(d);
     }]);
 }
 
-/* Dopo l'arrivo, chiude il calendario alla fine della stagione:
-   un soggiorno non può scavalcare i mesi di chiusura. */
+/* Dopo l'arrivo il calendario cambia mestiere: non sceglie più
+   un arrivo ma una partenza. Quindi chiude le notti che non
+   arrivano al soggiorno minimo, si ferma alla prima notte non
+   prenotabile, e lascia aperti tutti i giorni fino a lì — fine
+   stagione compresa, perché l'ultima notte si paga e la mattina
+   dopo si esce. I giorni prima dell'arrivo restano cliccabili,
+   altrimenti non si potrebbe ricominciare da capo. */
 function capRangeAfter(start) {
-    var limit = null;
+    var minNotti = minNottiPer(start);
+    var primaUscita = addDays(start, minNotti);
+    var limite = null;
     var d = addDays(start, 1);
     for (var i = 0; i < 400; i++) {
-        if (isOffSeason(d)) { limit = d; break; }
+        if (nonPrenotabile(d)) { limite = d; break; }
         d = addDays(d, 1);
     }
-    if (limit) {
-        allowExit(limit);
-    } else {
-        S.fp.set('maxDate', null);
-        S.fp.set('disable', [disableRule]);
-    }
+    var kStart = key(start), kMin = key(primaUscita);
+    var kLim = limite ? key(limite) : null;
+
+    S.fp.set('maxDate', limite ? limite : null);
+    S.fp.set('disable', [function (date) {
+        var x = midnight(date);
+        var k = key(x);
+        if (k <= kStart) return disableRule(x);
+        if (k < kMin) return true;
+        if (kLim !== null && k > kLim) return true;
+        return false;
+    }]);
 }
 function uncapRange() {
     S.fp.set('maxDate', null);
@@ -606,15 +1197,16 @@ function onDatesChange(selected) {
     var a = midnight(selected[0]);
     var b = midnight(selected[1]);
 
-    /* Stesso giorno: estendo a una notte, sempre valida perché
-       la notte di arrivo è libera per costruzione. */
+    /* Stesso giorno: estendo al soggiorno minimo, che per
+       costruzione è prenotabile — la regola degli arrivi non
+       avrebbe lasciato cliccare questo giorno, altrimenti. */
     if (key(a) === key(b)) {
-        b = addDays(a, 1);
+        b = addDays(a, minNottiPer(a));
         S.fp.setDate([a, b], false);
     }
 
     uncapRange();
-    S.quote = quoteFor(a, b, S.guests);
+    S.quote = quoteFor(a, b, S.guests, S.codicePromo);
     renderQuote();
     syncManualFields(true);
 
@@ -712,32 +1304,47 @@ function parseTypedDate(str) {
     return d;
 }
 
+/* Il periodo prenotabile non sono più dei mesi, ma la prima e
+   l'ultima data che il foglio copre. */
 function seasonText() {
-    var ms = seasonMonths().slice().sort(function (a, b) { return a - b; });
-    if (!ms.length) return S.t.errSeason;
-    function nameOf(m) {
-        try { return new Intl.DateTimeFormat(S.locale, { month: 'long' }).format(new Date(2001, m - 1, 1)); }
-        catch (e) { return String(m); }
-    }
-    return S.t.errSeason.replace('{from}', nameOf(ms[0])).replace('{to}', nameOf(ms[ms.length - 1]));
+    if (!haListino()) return S.t.errSeason.replace('{from}', '—').replace('{to}', '—');
+    var dal = null, al = null;
+    S.listino.tariffe.forEach(function (t) {
+        if (!dal || key(t.dal) < key(dal)) dal = t.dal;
+        if (!al  || key(t.al)  > key(al))  al  = t.al;
+    });
+    return S.t.errSeason.replace('{from}', dateFull(dal)).replace('{to}', dateFull(al));
+}
+
+/* Il soggiorno minimo detto nella lingua giusta, al singolare o
+   al plurale come si deve. */
+function minText(n) {
+    return S.t.errMin.replace('{n}', String(n)).replace('{nights}', nightWord(n));
 }
 
 /* Perché un singolo giorno non va bene come arrivo */
 function dayProblem(d) {
     if (key(d) < key(midnight(new Date()))) return S.t.errPast;
-    if (isOffSeason(d)) return seasonText();
+    if (nonPrenotabile(d)) return seasonText();
+    /* Prenotabile ma senza spazio davanti: da qui il soggiorno
+       minimo finirebbe oltre la chiusura. */
+    if (disableRule(d)) return minText(minNottiPer(d));
     return null;
 }
 
 /* Perché un soggiorno intero non va bene: ogni notte, dall'arrivo
-   alla sera prima della partenza, dev'essere in stagione. */
+   alla sera prima della partenza, dev'essere in stagione, e le
+   notti devono essere almeno quelle chieste dal listino. */
 function rangeProblem(a, b) {
-    if (nightsBetween(a, b) < 1) return S.t.errOrder;
+    var notti = nightsBetween(a, b);
+    if (notti < 1) return S.t.errOrder;
     var cur = new Date(a);
     while (key(cur) < key(b)) {
-        if (isOffSeason(cur)) return seasonText();
+        if (nonPrenotabile(cur)) return seasonText();
         cur = addDays(cur, 1);
     }
+    var min = minNottiPer(a);
+    if (notti < min) return minText(min);
     return null;
 }
 
@@ -810,7 +1417,7 @@ function applyTyped(force) {
            periodo nuovo, o flatpickr lo rifiuta in silenzio. Se la
            partenza cade sul primo giorno di chiusura va aperta a
            mano, altrimenti sparirebbe senza dire niente. */
-        if (b && isOffSeason(b)) allowExit(b);
+        if (b) allowRange(a, b);
         else uncapRange();
         S.fp.setDate(b ? [a, b] : [a], true);
     }
@@ -958,6 +1565,12 @@ function buildShell() {
     tagline.appendChild(document.createTextNode(' ' + t.tagline));
     root.appendChild(tagline);
 
+    /* Offerte in evidenza, prima del calendario */
+    var offers = el('div', 'bw-offers');
+    offers.id = 'bw-offers';
+    offers.hidden = true;
+    root.appendChild(offers);
+
     /* Calendario */
     var calWrap = el('div', 'bw-calendar');
     calWrap.setAttribute('role', 'group');
@@ -989,6 +1602,9 @@ function buildShell() {
     guestsRow.appendChild(group);
     root.appendChild(guestsRow);
 
+    /* Codice promozione, chiuso finché non serve */
+    buildCodeBox(root);
+
     /* Preventivo */
     var quote = el('div', 'bw-quote');
     quote.id = 'bw-quote';
@@ -1000,7 +1616,119 @@ function buildShell() {
     actions.id = 'bw-actions';
     root.appendChild(actions);
 
+    renderOffers();
     renderQuote();
+}
+
+/* La striscia delle offerte, sopra il calendario. Vuota non
+   lascia traccia: niente cornice, niente titolo, niente spazio. */
+function renderOffers() {
+    var host = document.getElementById('bw-offers');
+    if (!host) return;
+    host.innerHTML = '';
+    var lista = promoInEvidenza();
+    if (!lista.length) { host.hidden = true; return; }
+    host.hidden = false;
+
+    host.appendChild(el('span', 'bw-offers-title', S.t.offers));
+    var ul = el('ul', 'bw-offers-list');
+    lista.forEach(function (p) {
+        var li = el('li', 'bw-offer');
+        var ic = ICONE[p.icona];
+        if (ic) {
+            var i = el('i', 'fas ' + ic + ' bw-offer-icon');
+            i.setAttribute('aria-hidden', 'true');
+            li.appendChild(i);
+        }
+        li.appendChild(document.createTextNode(p.etichetta || p.nome));
+        ul.appendChild(li);
+    });
+    host.appendChild(ul);
+}
+
+/* "Hai un codice?" sta chiuso finché non serve: chi non ne ha uno
+   non deve nemmeno vedere un campo vuoto da riempire. Chi arriva
+   con ?promo= nel link lo trova già dentro, e già applicato. */
+function buildCodeBox(root) {
+    /* Se nel foglio non c'è nessuna promozione con codice, il
+       campo non serve a niente: chiedere un codice che non esiste
+       fa solo sentire escluso chi non ce l'ha. Resta però se il
+       codice è arrivato dal link, altrimenti chi lo ha ricevuto
+       non capirebbe perché sparisce. */
+    var esistono = haListino() && S.listino.promo.some(function (p) { return !!p.codice; });
+    if (!esistono && !S.codicePromo) return;
+
+    var wrap = el('div', 'bw-code');
+    wrap.id = 'bw-code';
+
+    var toggle = el('button', 'bw-code-toggle', S.t.haveCode);
+    toggle.type = 'button';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-controls', 'bw-code-form');
+    wrap.appendChild(toggle);
+
+    var form = el('div', 'bw-code-form');
+    form.id = 'bw-code-form';
+    form.hidden = true;
+
+    var lab = el('label', 'bw-code-label', S.t.codeLabel);
+    lab.setAttribute('for', 'bw-code-input');
+    form.appendChild(lab);
+
+    var row = el('div', 'bw-code-row');
+    var inp = el('input', 'bw-code-input');
+    inp.id = 'bw-code-input';
+    inp.type = 'text';
+    inp.autocomplete = 'off';
+    inp.setAttribute('autocapitalize', 'characters');
+    inp.setAttribute('spellcheck', 'false');
+    inp.setAttribute('aria-describedby', 'bw-code-msg');
+    row.appendChild(inp);
+
+    var go = el('button', 'bw-code-apply', S.t.codeApply);
+    go.type = 'button';
+    row.appendChild(go);
+    form.appendChild(row);
+
+    var msg = el('p', 'bw-code-msg');
+    msg.id = 'bw-code-msg';
+    msg.setAttribute('aria-live', 'polite');
+    form.appendChild(msg);
+
+    wrap.appendChild(form);
+    root.appendChild(wrap);
+
+    function apri() {
+        form.hidden = false;
+        toggle.setAttribute('aria-expanded', 'true');
+        toggle.hidden = true;
+    }
+    toggle.addEventListener('click', function () { apri(); inp.focus(); track('code_open'); });
+
+    function applica() {
+        var v = inp.value.trim().toUpperCase();
+        inp.value = v;
+        S.codicePromo = v;
+        if (S.quote) {
+            S.quote = quoteFor(S.quote.checkIn, S.quote.checkOut, S.guests, v);
+            renderQuote();
+        }
+        renderOffers();
+        if (S.fp) S.fp.redraw();
+
+        /* Un codice che non porta nessuno sconto va detto, ma solo
+           se le date ci sono: altrimenti non si sa ancora. */
+        var bene = !!(S.quote && S.quote.promo);
+        msg.textContent = (v && S.quote && !bene) ? S.t.codeBad : '';
+        msg.className = 'bw-code-msg' + (msg.textContent ? ' is-bad' : '');
+        if (v) track('code_try', { ok: bene });
+    }
+    go.addEventListener('click', applica);
+    inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); applica(); }
+    });
+
+    if (S.codicePromo) { apri(); inp.value = S.codicePromo; }
 }
 
 function setGuests(n) {
@@ -1013,7 +1741,7 @@ function setGuests(n) {
         btns[i].setAttribute('aria-checked', String(on));
     }
     if (S.quote) {
-        S.quote = quoteFor(S.quote.checkIn, S.quote.checkOut, n);
+        S.quote = quoteFor(S.quote.checkIn, S.quote.checkOut, n, S.codicePromo);
         renderQuote();
     }
     track('guests', { guests: n });
@@ -1066,10 +1794,47 @@ function renderQuote() {
     left.appendChild(el('span', 'bw-total-meta',
         q.nights + ' ' + nightWord(q.nights) + ' · ' + (q.guests === 1 ? t.guest1 : t.guest2)));
     totalRow.appendChild(left);
-    totalRow.appendChild(q.total === null
-        ? el('span', 'bw-total-ask', t.priceAsk)
-        : el('span', 'bw-total-value', money(q.total)));
+    if (q.total === null) {
+        totalRow.appendChild(el('span', 'bw-total-ask', t.priceAsk));
+    } else {
+        var right = el('div', 'bw-total-right');
+        /* Il prezzo pieno barrato va sopra, piccolo: si legge il
+           totale vero per primo, lo sconto si capisce dopo. */
+        if (q.promo && q.pienoSenzaPromo > q.total) {
+            var pieno = el('s', 'bw-total-full', money(q.pienoSenzaPromo));
+            pieno.setAttribute('aria-label', t.fullPrice + ' ' + money(q.pienoSenzaPromo));
+            right.appendChild(pieno);
+        }
+        right.appendChild(el('span', 'bw-total-value', money(q.total)));
+        totalRow.appendChild(right);
+    }
     box.appendChild(totalRow);
+
+    /* L'offerta che si è applicata, con il risparmio in euro: la
+       percentuale non dice niente, i soldi sì. */
+    if (q.promo && q.risparmio > 0) {
+        var pr = el('div', 'bw-promo-hit');
+        var ic = ICONE[q.promo.icona];
+        if (ic) {
+            var pi = el('i', 'fas ' + ic);
+            pi.setAttribute('aria-hidden', 'true');
+            pr.appendChild(pi);
+        }
+        pr.appendChild(el('span', 'bw-promo-name', q.promo.etichetta || q.promo.nome));
+        pr.appendChild(el('strong', 'bw-promo-save',
+            t.youSave.replace('{amount}', money(q.risparmio))));
+        box.appendChild(pr);
+    }
+
+    /* Una notte in più che fa scattare uno sconto si dice una
+       volta sola, senza spingere. */
+    var piu = suggerimentoPiuNotti(q);
+    if (piu) {
+        box.appendChild(el('p', 'bw-extend',
+            t.extend.replace('{n}', String(piu.notti))
+                    .replace('{nights}', nightWord(piu.notti))
+                    .replace('{amount}', money(piu.sconto))));
+    }
 
     /* Senza listino non c'è niente da dettagliare: restano le date
        e i pulsanti, che bastano a far partire la richiesta. */
@@ -1090,7 +1855,9 @@ function renderQuote() {
     detail.id = 'bw-detail';
     if (!S.detailOpen) detail.hidden = true;
     q.perNight.forEach(function (n) {
-        var row = el('div', 'bw-night');
+        /* Solo la data e il prezzo finale: maggiorazioni e feste
+           restano nei conti, non in faccia al cliente. */
+        var row = el('div', 'bw-night' + (n.scontata ? ' is-promo' : ''));
         row.appendChild(el('span', null, dateShort(n.date)));
         row.appendChild(el('span', null, money(n.price)));
         detail.appendChild(row);
@@ -1264,6 +2031,16 @@ function renderSticky() {
 /* ============================================================
    12. AVVIO
    ============================================================ */
+/* Un codice promozione può arrivare già nel link — dalla
+   newsletter, da un messaggio — come ?promo=CODICE. Chi arriva
+   così non deve ricopiare niente. */
+function codiceDaURL() {
+    try {
+        var v = new URLSearchParams(window.location.search).get('promo');
+        return v ? v.trim().toUpperCase().slice(0, 40) : '';
+    } catch (e) { return ''; }
+}
+
 function boot() {
     var box = document.getElementById('preventivo-box');
     if (!box) return;
@@ -1286,6 +2063,8 @@ function boot() {
     });
     if (box.hasAttribute('data-debug')) CONFIG.debug = true;
 
+    S.codicePromo = codiceDaURL();
+
     window.CURRENT_ROOM = S.room;
     window.ROOM_NAME    = S.roomName;
 
@@ -1299,6 +2078,28 @@ function boot() {
         root.innerHTML = '';
         root.appendChild(el('p', 'bw-noscript', S.t.noscript));
         return;
+    }
+
+    /* Solo con data-debug: il motore diventa interrogabile da
+       fuori. Serve ai test dei conti, che devono poter chiedere
+       un preventivo senza passare dal calendario, e provare un
+       listino finto con le promozioni accese. In produzione
+       l'attributo non c'è e qui non succede niente. */
+    if (CONFIG.debug) {
+        window.CDV_TEST = {
+            quoteFor: quoteFor, prezzoNotte: prezzoNotte, prezzoBase: prezzoBase,
+            tariffaPer: tariffaPer, festivitaDi: festivitaDi, isNotteWeekend: isNotteWeekend,
+            nonPrenotabile: nonPrenotabile, disableRule: disableRule,
+            minNottiPer: minNottiPer, impo: impo,
+            promoVale: promoVale, migliorPromo: migliorPromo,
+            dayProblem: dayProblem, rangeProblem: rangeProblem,
+            componi: componi, avvisi: function () { return AVVISI; },
+            buildShell: buildShell, renderOffers: renderOffers, renderQuote: renderQuote,
+            promoInEvidenza: promoInEvidenza, nottePromossa: nottePromossa,
+            suggerimentoPiuNotti: suggerimentoPiuNotti,
+            stato: S, config: CONFIG,
+            setListino: function (l) { S.listino = l; }
+        };
     }
 
     /* Il listino viene prima perché dice quali mesi sono in
