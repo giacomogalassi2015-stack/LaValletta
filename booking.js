@@ -93,7 +93,9 @@ var I18N = {
         errClosed:    'In queste date siamo chiusi',
         legBusy:      'Già prenotato',
         legClosed:    'Chiuso',
-        lastExit:     'Da qui puoi fermarti al massimo fino al {date}',
+        nowPickOut:   'Ora scegli la partenza',
+        untilAtMost:  'al massimo fino al {date}',
+        changeIn:     'Cambia arrivo',
         errOrder:    'La partenza deve venire dopo l\'arrivo',
         pickDates:   'Scegli le date',
         pickMonth:   'Scegli il mese',
@@ -146,7 +148,9 @@ var I18N = {
         errClosed:    'We are closed on these dates',
         legBusy:      'Already booked',
         legClosed:    'Closed',
-        lastExit:     'From here you can stay until {date} at the latest',
+        nowPickOut:   'Now pick your check-out',
+        untilAtMost:  'until {date} at the latest',
+        changeIn:     'Change check-in',
         errOrder:    'Check-out must be after check-in',
         pickDates:   'Choose your dates',
         pickMonth:   'Choose month',
@@ -199,7 +203,9 @@ var I18N = {
         errClosed:    'Nous sommes fermés à ces dates',
         legBusy:      'Déjà réservé',
         legClosed:    'Fermé',
-        lastExit:     'D\'ici, vous pouvez rester au plus tard jusqu\'au {date}',
+        nowPickOut:   'Choisissez maintenant le départ',
+        untilAtMost:  'au plus tard le {date}',
+        changeIn:     'Changer l\'arrivée',
         errOrder:    'Le départ doit suivre l\'arrivée',
         pickDates:   'Choisissez vos dates',
         pickMonth:   'Choisir le mois',
@@ -252,7 +258,9 @@ var I18N = {
         errClosed:    'An diesen Daten haben wir geschlossen',
         legBusy:      'Bereits gebucht',
         legClosed:    'Geschlossen',
-        lastExit:     'Von hier aus können Sie längstens bis zum {date} bleiben',
+        nowPickOut:   'Wählen Sie jetzt die Abreise',
+        untilAtMost:  'längstens bis zum {date}',
+        changeIn:     'Anreise ändern',
         errOrder:    'Die Abreise muss nach der Anreise liegen',
         pickDates:   'Wählen Sie Ihre Daten',
         pickMonth:   'Monat wählen',
@@ -305,7 +313,9 @@ var I18N = {
         errClosed:    'En estas fechas estamos cerrados',
         legBusy:      'Ya reservado',
         legClosed:    'Cerrado',
-        lastExit:     'Desde aquí puedes quedarte como máximo hasta el {date}',
+        nowPickOut:   'Ahora elige la salida',
+        untilAtMost:  'como máximo hasta el {date}',
+        changeIn:     'Cambiar entrada',
         errOrder:    'La salida debe ser posterior a la entrada',
         pickDates:   'Elige tus fechas',
         pickMonth:   'Elegir el mes',
@@ -1557,7 +1567,7 @@ function ricominciaDa(d) {
     S.quote = null;
     renderQuote();
     syncManualFields(true);
-    if (S.limite) notaManuale(S.t.lastExit.replace('{date}', dateShort(S.limite)));
+    renderPasso();
 }
 
 function onDatesChange(selected) {
@@ -1567,6 +1577,7 @@ function onDatesChange(selected) {
         S.quote = null;
         renderQuote();
         syncManualFields(true);
+        renderPasso();
         return;
     }
     if (selected.length === 1) {
@@ -1576,10 +1587,7 @@ function onDatesChange(selected) {
         S.quote = null;
         renderQuote();
         syncManualFields(true);
-        /* Scelto l'arrivo, dire subito fin dove si può arrivare
-           risparmia il giro dei clic che non prendono. Va dopo
-           syncManualFields, che altrimenti riscrive la riga. */
-        if (S.limite) notaManuale(S.t.lastExit.replace('{date}', dateShort(S.limite)));
+        renderPasso();
         track('checkin', { date: primo.toISOString().slice(0, 10) });
         return;
     }
@@ -1625,6 +1633,7 @@ function onDatesChange(selected) {
     S.quote = quoteFor(a, b, S.guests);
     renderQuote();
     syncManualFields(true);
+    renderPasso();
     if (spostata) notaManuale(minMessage(a, minNotti));
 
     track('dates', {
@@ -1958,31 +1967,34 @@ function syncManualFields(fromCalendar) {
     aggiornaSvuota();
 }
 
-/* La legenda compare solo se c'è qualcosa da spiegare: con il
-   calendario tutto libero sarebbe un cartello che indica il nulla.
-   E spiega solo i segni che si vedono davvero per questa camera. */
-function buildLegenda(root) {
-    if (!haListino()) return;
-    var m = S.listino.disponibilita && S.listino.disponibilita[S.room];
-    if (!m) return;
+/* Compare solo con l'arrivo scelto e la partenza ancora no: è
+   l'unico momento in cui serve. Dice cosa manca, fin dove si può
+   andare quando c'è un limite, e offre la via d'uscita. */
+function renderPasso() {
+    var box = document.getElementById('bw-passo');
+    if (!box) return;
+    var sel = (S.fp && S.fp.selectedDates) || [];
+    box.innerHTML = '';
+    if (sel.length !== 1) { box.hidden = true; return; }
 
-    var pren = false, chiu = false;
-    for (var k in m) {
-        if (!Object.prototype.hasOwnProperty.call(m, k)) continue;
-        if (m[k] === 'chiusura') chiu = true; else pren = true;
-    }
-    if (!pren && !chiu) return;
+    var t = S.t;
+    var testo = t.nowPickOut;
+    if (S.limite) testo += ' · ' + t.untilAtMost.replace('{date}', dateShort(S.limite));
+    box.appendChild(el('span', 'bw-passo-testo', testo));
 
-    var box = el('div', 'bw-legenda');
-    function voce(classe, testo) {
-        var v = el('span', 'bw-legenda-voce');
-        v.appendChild(el('span', 'bw-legenda-segno ' + classe));
-        v.appendChild(el('span', null, testo));
-        box.appendChild(v);
-    }
-    if (pren) voce('bw-occupata', S.t.legBusy);
-    if (chiu) voce('bw-chiusa',   S.t.legClosed);
-    root.appendChild(box);
+    var b = el('button', 'bw-passo-undo', t.changeIn);
+    b.type = 'button';
+    b.addEventListener('click', function () {
+        track('cambia_arrivo');
+        /* Svuotare riporta flatpickr sul mese di oggi: chi stava
+           guardando maggio si ritroverebbe a dicembre, con il
+           calendario che sembra essersi rotto. Il mese resta quello
+           che aveva sotto gli occhi. */
+        tenendoIlMese(function () { S.fp.clear(); });
+        focusCalendar();
+    });
+    box.appendChild(b);
+    box.hidden = false;
 }
 
 function buildManualEntry(root) {
@@ -2143,7 +2155,16 @@ function buildShell() {
     calWrap.setAttribute('aria-label', t.pickDates);
     root.appendChild(calWrap);
     buildCalendar(calWrap);
-    buildLegenda(root);
+
+    /* Scelto l'arrivo, il calendario cambia mestiere senza dirlo:
+       sotto resta una riga che dice a che punto siamo e come
+       tornare indietro. Senza, chi vuole spostare l'arrivo più
+       avanti non ha strada — i giorni dopo il limite sono spenti,
+       e cliccare prima dell'arrivo è un gesto che nessuno indovina. */
+    var passo = el('div', 'bw-passo');
+    passo.id = 'bw-passo';
+    passo.hidden = true;
+    root.appendChild(passo);
 
     /* Scrittura diretta delle date, per chi le sa già */
     buildManualEntry(root);

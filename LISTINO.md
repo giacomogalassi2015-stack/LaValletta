@@ -119,14 +119,15 @@ cambiano la decisione:
 - **barrato rosso**: `PRENOTAZIONE`, quella notte è di un altro ospite
 - **barrato grigio**: `CHIUSURA`, l'abbiamo chiusa noi
 
-Sotto il calendario compare una legenda, ma solo se c'è davvero qualcosa
-da spiegare per quella camera.
-
 Chi prova lo stesso si sente dire la cosa giusta — *"In queste date la
-camera è già prenotata"*, non *"siamo chiusi"* — e appena sceglie
-l'arrivo legge fin dove può spingersi: *"Da qui puoi fermarti al massimo
-fino al 13 mag"*. La mattina della partenza può cadere su una notte
-presa: quella notte non si paga, e si riconosce dall'anello.
+camera è già prenotata"*, non *"siamo chiusi"*. La mattina della partenza
+può cadere su una notte presa: quella notte non si paga, e si riconosce
+dall'anello.
+
+Appena sceglie l'arrivo, sotto il calendario compare una riga che dice
+cosa manca e fin dove si può andare — *"Ora scegli la partenza · al
+massimo fino al 13 mag"* — con accanto **Cambia arrivo**, per ricominciare
+senza perdere il mese che si stava guardando.
 
 Le due camere sono indipendenti: una riga su `King` non tocca la Deluxe.
 Con `Tutte` si bloccano tutt'e due.

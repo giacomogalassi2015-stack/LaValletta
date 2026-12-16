@@ -1083,34 +1083,39 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   opacity: .62;
 }
 
-/* La legenda sotto il calendario: compare solo quando c'è almeno
-   un segno da spiegare. */
-.bw-legenda {
+/* La riga sotto il calendario mentre si sceglie la partenza. Dice
+   cosa manca, e tiene la via d'uscita accanto: cambiare arrivo era
+   un gesto che bisognava indovinare. */
+.bw-passo {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-md, 16px);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-sm);
   margin: 10px 2px 0;
-  font-size: .78rem;
-  color: var(--ink-soft);
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(197, 160, 89, .10);
+  font-size: .82rem;
+  color: var(--ink);
 }
-.bw-legenda-voce { display: inline-flex; align-items: center; gap: 7px; }
-.bw-legenda-segno {
-  position: relative;
-  width: 18px; height: 18px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, .04);
+.bw-passo[hidden] { display: none; }
+.bw-passo-testo { line-height: 1.35; }
+.bw-passo-undo {
   flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  padding: 6px 2px;
+  font: inherit;
+  font-weight: 600;
+  color: #8a6d2f;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  /* Area di tocco piena sul telefono, senza allargare la riga. */
+  min-height: 32px;
 }
-.bw-legenda-segno::after {
-  content: '';
-  position: absolute;
-  left: 50%; top: 50%;
-  width: 14px; height: 1.5px;
-  transform: translate(-50%, -50%) rotate(-32deg);
-  background: #b4262a;
-  opacity: .72;
-}
-.bw-legenda-segno.bw-chiusa::after { background: #7c8794; opacity: .62; }
+.bw-passo-undo:hover,
+.bw-passo-undo:focus-visible { color: var(--ink); }
 
 /* Partenze sotto il soggiorno minimo: smorzate ma cliccabili.
    Spegnerle davvero bloccherebbe flatpickr, che davanti a un
