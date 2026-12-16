@@ -1327,40 +1327,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 /* Il suggerimento di allungare: una riga, nessun pulsante */
 .bw-extend { margin: 0; font-size: .8rem; color: var(--ink-soft); }
 
-/* ---- Codice promozione ---- */
-.bw-code { display: flex; flex-direction: column; gap: 8px; }
-.bw-code-toggle {
-  align-self: flex-start; background: none; border: none; cursor: pointer;
-  color: var(--ink-soft); font-family: var(--font-body); font-size: .78rem;
-  text-decoration: underline; padding: 10px 0; min-height: 44px;
-}
-.bw-code-toggle[hidden] { display: none; }
-.bw-code-form { display: flex; flex-direction: column; gap: 6px; }
-.bw-code-form[hidden] { display: none; }
-.bw-code-label {
-  font-size: .66rem; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: var(--ink-soft);
-}
-.bw-code-row { display: flex; gap: 8px; }
-.bw-code-input {
-  flex: 1 1 auto; min-width: 0; height: 48px; padding: 0 10px;
-  border: 1px solid var(--gold-line); border-radius: var(--radius-sm);
-  background: var(--white); color: var(--ink);
-  font-family: var(--font-body); font-size: 1rem;   /* 16px: iOS non zooma */
-  text-transform: uppercase; letter-spacing: 1px;
-}
-.bw-code-input:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
-.bw-code-apply {
-  flex: 0 0 auto; min-height: 48px; padding: 0 16px;
-  border: 1px solid var(--ink); border-radius: var(--radius-sm);
-  background: var(--white); color: var(--ink);
-  font-family: var(--font-body); font-size: .82rem; font-weight: 700;
-  cursor: pointer;
-}
-.bw-code-apply:hover { background: var(--ink); color: var(--white); }
-.bw-code-msg { margin: 0; font-size: .78rem; min-height: 1.2em; }
-.bw-code-msg.is-bad { color: var(--clay-deep); font-weight: 600; }
-
 /* ---- Azioni ---- */
 .bw-actions { display: flex; flex-direction: column; gap: 10px; }
 .bw-cta {
