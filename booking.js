@@ -1106,6 +1106,13 @@ function buildCalendar(host) {
         minDate: 'today',
         showMonths: wide ? 2 : 1,
         monthSelectorType: 'static',
+        /* Scelta la partenza, flatpickr "chiude" il calendario e
+           per farlo rimette il fuoco sul suo campo nascosto, che
+           sta in cima al widget: il browser ci salta sopra e la
+           pagina torna indietro proprio nel momento in cui l'ospite
+           sta leggendo il prezzo. Qui il calendario è sempre
+           aperto, quindi non c'è niente da chiudere. */
+        closeOnSelect: false,
         locale: fpLocale,
         disable: [disableRule],
         onDayCreate: function (sel, str, inst, dayElem) {
