@@ -1047,6 +1047,71 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   background: transparent !important;
   cursor: not-allowed;
 }
+/* Notti già prese. Non basta smorzarle come il fuori stagione: lì
+   non apriamo affatto, qui la camera esiste ed è di un altro, e la
+   differenza cambia la decisione di chi guarda — fuori stagione si
+   cambia vacanza, su una notte presa si cambia data. Una barra
+   obliqua, che si vede anche da lontano e anche a chi i colori non
+   li distingue. */
+.bw-calendar .flatpickr-day.bw-occupata,
+.bw-calendar .flatpickr-day.bw-occupata:hover,
+.bw-calendar .flatpickr-day.bw-chiusa,
+.bw-calendar .flatpickr-day.bw-chiusa:hover {
+  /* Il numero resta leggibile: una casella che sembra vuota si
+     legge come un buco nel calendario, non come una data presa. */
+  color: #6b7683 !important;
+  background: transparent !important;
+  cursor: not-allowed;
+  position: relative;
+}
+.bw-calendar .flatpickr-day.bw-occupata::after,
+.bw-calendar .flatpickr-day.bw-chiusa::after {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 26px; height: 2px;
+  transform: translate(-50%, -50%) rotate(-28deg);
+  background: #b4262a;
+  opacity: .85;
+  border-radius: 2px;
+  pointer-events: none;
+}
+/* Chiusi da noi: grigio, non rosso. Non è un'occasione mancata,
+   è una porta che non apre. */
+.bw-calendar .flatpickr-day.bw-chiusa::after {
+  background: #7c8794;
+  opacity: .62;
+}
+
+/* La legenda sotto il calendario: compare solo quando c'è almeno
+   un segno da spiegare. */
+.bw-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-md, 16px);
+  margin: 10px 2px 0;
+  font-size: .78rem;
+  color: var(--ink-soft);
+}
+.bw-legenda-voce { display: inline-flex; align-items: center; gap: 7px; }
+.bw-legenda-segno {
+  position: relative;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .04);
+  flex: 0 0 auto;
+}
+.bw-legenda-segno::after {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 14px; height: 1.5px;
+  transform: translate(-50%, -50%) rotate(-32deg);
+  background: #b4262a;
+  opacity: .72;
+}
+.bw-legenda-segno.bw-chiusa::after { background: #7c8794; opacity: .62; }
+
 /* Partenze sotto il soggiorno minimo: smorzate ma cliccabili.
    Spegnerle davvero bloccherebbe flatpickr, che davanti a un
    giorno disabilitato in mezzo rifiuta tutto quello che viene

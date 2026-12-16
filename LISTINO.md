@@ -112,8 +112,24 @@ l'etichetta, senza icona.
 Si occupano le notti dall'arrivo alla sera prima della partenza: il
 giorno di partenza resta libero per il prossimo ospite.
 
-**Il sito legge questa scheda ma non la usa ancora**: le date scritte qui
-non chiudono ancora il calendario. Lo faranno con il prossimo lavoro.
+**Sul calendario si vedono tre stati diversi**, perché a chi guarda
+cambiano la decisione:
+
+- **grigio chiaro**, senza segno: fuori stagione, non apriamo
+- **barrato rosso**: `PRENOTAZIONE`, quella notte è di un altro ospite
+- **barrato grigio**: `CHIUSURA`, l'abbiamo chiusa noi
+
+Sotto il calendario compare una legenda, ma solo se c'è davvero qualcosa
+da spiegare per quella camera.
+
+Chi prova lo stesso si sente dire la cosa giusta — *"In queste date la
+camera è già prenotata"*, non *"siamo chiusi"* — e appena sceglie
+l'arrivo legge fin dove può spingersi: *"Da qui puoi fermarti al massimo
+fino al 13 mag"*. La mattina della partenza può cadere su una notte
+presa: quella notte non si paga, e si riconosce dall'anello.
+
+Le due camere sono indipendenti: una riga su `King` non tocca la Deluxe.
+Con `Tutte` si bloccano tutt'e due.
 
 ### `impostazioni` — le regole generali
 

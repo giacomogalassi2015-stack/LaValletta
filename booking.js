@@ -87,6 +87,13 @@ var I18N = {
         errMin:      'Soggiorno minimo {n} {nights}',
         errSingleDays: '{days}: minimo {n} {nights}',
         errMinDate:  'Il {date} richiede minimo {n} {nights}',
+        errBusyDay:   'Questa notte è già prenotata',
+        errBusy:      'In queste date la camera è già prenotata',
+        errClosedDay: 'Questa notte siamo chiusi',
+        errClosed:    'In queste date siamo chiusi',
+        legBusy:      'Già prenotato',
+        legClosed:    'Chiuso',
+        lastExit:     'Da qui puoi fermarti al massimo fino al {date}',
         errOrder:    'La partenza deve venire dopo l\'arrivo',
         pickDates:   'Scegli le date',
         pickMonth:   'Scegli il mese',
@@ -133,6 +140,13 @@ var I18N = {
         errMin:      'Minimum stay {n} {nights}',
         errSingleDays: '{days}: minimum {n} {nights}',
         errMinDate:  '{date} requires a minimum of {n} {nights}',
+        errBusyDay:   'This night is already booked',
+        errBusy:      'The room is already booked on these dates',
+        errClosedDay: 'We are closed this night',
+        errClosed:    'We are closed on these dates',
+        legBusy:      'Already booked',
+        legClosed:    'Closed',
+        lastExit:     'From here you can stay until {date} at the latest',
         errOrder:    'Check-out must be after check-in',
         pickDates:   'Choose your dates',
         pickMonth:   'Choose month',
@@ -179,6 +193,13 @@ var I18N = {
         errMin:      'Séjour minimum {n} {nights}',
         errSingleDays: '{days} : minimum {n} {nights}',
         errMinDate:  'Le {date} exige un minimum de {n} {nights}',
+        errBusyDay:   'Cette nuit est déjà réservée',
+        errBusy:      'La chambre est déjà réservée à ces dates',
+        errClosedDay: 'Nous sommes fermés cette nuit-là',
+        errClosed:    'Nous sommes fermés à ces dates',
+        legBusy:      'Déjà réservé',
+        legClosed:    'Fermé',
+        lastExit:     'D\'ici, vous pouvez rester au plus tard jusqu\'au {date}',
         errOrder:    'Le départ doit suivre l\'arrivée',
         pickDates:   'Choisissez vos dates',
         pickMonth:   'Choisir le mois',
@@ -225,6 +246,13 @@ var I18N = {
         errMin:      'Mindestaufenthalt {n} {nights}',
         errSingleDays: '{days}: mindestens {n} {nights}',
         errMinDate:  'Der {date} erfordert mindestens {n} {nights}',
+        errBusyDay:   'Diese Nacht ist bereits gebucht',
+        errBusy:      'An diesen Daten ist das Zimmer bereits gebucht',
+        errClosedDay: 'In dieser Nacht haben wir geschlossen',
+        errClosed:    'An diesen Daten haben wir geschlossen',
+        legBusy:      'Bereits gebucht',
+        legClosed:    'Geschlossen',
+        lastExit:     'Von hier aus können Sie längstens bis zum {date} bleiben',
         errOrder:    'Die Abreise muss nach der Anreise liegen',
         pickDates:   'Wählen Sie Ihre Daten',
         pickMonth:   'Monat wählen',
@@ -271,6 +299,13 @@ var I18N = {
         errMin:      'Estancia mínima {n} {nights}',
         errSingleDays: '{days}: mínimo {n} {nights}',
         errMinDate:  'El {date} exige un mínimo de {n} {nights}',
+        errBusyDay:   'Esta noche ya está reservada',
+        errBusy:      'En estas fechas la habitación ya está reservada',
+        errClosedDay: 'Esa noche estamos cerrados',
+        errClosed:    'En estas fechas estamos cerrados',
+        legBusy:      'Ya reservado',
+        legClosed:    'Cerrado',
+        lastExit:     'Desde aquí puedes quedarte como máximo hasta el {date}',
         errOrder:    'La salida debe ser posterior a la entrada',
         pickDates:   'Elige tus fechas',
         pickMonth:   'Elegir el mes',
@@ -865,11 +900,29 @@ function isNotteWeekend(d) {
     return impo().nottiWeekend.indexOf(d.getDay()) > -1;
 }
 
-/* Una notte senza prezzo non è prenotabile. Sostituisce la vecchia
-   idea di "stagione": ora la stagione sono i periodi del foglio. */
-function nonPrenotabile(d) {
+/* Una notte senza prezzo è fuori stagione: nessun periodo del
+   foglio la copre. Ha sostituito la vecchia idea di "stagione". */
+function fuoriStagione(d) {
     if (!haListino()) return false;      /* listino giù: non chiudo niente */
     return prezzoBase(midnight(d), S.room) === null;
+}
+
+/* Le notti già prese, dalla scheda disponibilita: Giacomo le copia
+   a mano da Booking. Due stati, perché sul calendario si leggono
+   diversi — "prenotazione" è un ospite, "chiusura" siamo noi che
+   non apriamo — ma bloccano allo stesso modo. */
+function statoNotte(d) {
+    if (!haListino()) return 'libera';
+    var m = S.listino.disponibilita && S.listino.disponibilita[S.room];
+    return (m && m[key(midnight(d))]) || 'libera';
+}
+function occupata(d) { return statoNotte(d) !== 'libera'; }
+
+/* Non prenotabile: o siamo chiusi, o quella notte è di qualcun
+   altro. Per il calendario è la stessa cosa — lì non ci si dorme —
+   e il motivo lo spiegano i messaggi, non questa funzione. */
+function nonPrenotabile(d) {
+    return fuoriStagione(d) || occupata(d);
 }
 
 /* Prezzo di una notte dopo il punto 2: periodo più festivo o
@@ -1255,7 +1308,18 @@ function buildCalendar(host) {
             var d = dayElem.dateObj;
             if (!d) return;
             if (nonPrenotabile(d)) {
-                dayElem.classList.add('bw-offseason');
+                /* Tre modi di essere chiusi, tre segni diversi: non
+                   apriamo affatto, la notte è di un altro ospite,
+                   l'abbiamo chiusa noi. Chi guarda il calendario
+                   capisce se vale la pena insistere con una mail. */
+                if (fuoriStagione(d)) {
+                    dayElem.classList.add('bw-offseason');
+                } else {
+                    var st = statoNotte(d);
+                    dayElem.classList.add(st === 'chiusura' ? 'bw-chiusa' : 'bw-occupata');
+                    dayElem.setAttribute('aria-label',
+                        (st === 'chiusura' ? S.t.legClosed : S.t.legBusy) + ' — ' + dateShort(d));
+                }
                 /* La partenza può cadere sul primo giorno chiuso:
                    l'ultima notte si paga e la mattina dopo si esce.
                    flatpickr non segna i giorni spenti, nemmeno se
@@ -1463,6 +1527,7 @@ function capRangeAfter(start) {
         if (nonPrenotabile(d)) { limite = d; break; }
         d = addDays(d, 1);
     }
+    S.limite = limite;
     var kStart = key(start);
     var kLim = limite ? key(limite) : null;
 
@@ -1476,6 +1541,7 @@ function capRangeAfter(start) {
     }]);
 }
 function uncapRange() {
+    S.limite = null;
     tenendoIlMese(function () { S.fp.set('maxDate', null); });
     S.fp.set('disable', [disableRule]);
 }
@@ -1491,6 +1557,7 @@ function ricominciaDa(d) {
     S.quote = null;
     renderQuote();
     syncManualFields(true);
+    if (S.limite) notaManuale(S.t.lastExit.replace('{date}', dateShort(S.limite)));
 }
 
 function onDatesChange(selected) {
@@ -1509,6 +1576,10 @@ function onDatesChange(selected) {
         S.quote = null;
         renderQuote();
         syncManualFields(true);
+        /* Scelto l'arrivo, dire subito fin dove si può arrivare
+           risparmia il giro dei clic che non prendono. Va dopo
+           syncManualFields, che altrimenti riscrive la riga. */
+        if (S.limite) notaManuale(S.t.lastExit.replace('{date}', dateShort(S.limite)));
         track('checkin', { date: primo.toISOString().slice(0, 10) });
         return;
     }
@@ -1734,7 +1805,10 @@ function minMessage(checkIn, n) {
 /* Perché un singolo giorno non va bene come arrivo */
 function dayProblem(d) {
     if (key(d) < key(midnight(new Date()))) return S.t.errPast;
-    if (nonPrenotabile(d)) return seasonText();
+    if (fuoriStagione(d)) return seasonText();
+    if (occupata(d)) {
+        return statoNotte(d) === 'chiusura' ? S.t.errClosedDay : S.t.errBusyDay;
+    }
     /* Prenotabile ma senza spazio davanti: da qui il soggiorno
        minimo finirebbe oltre la chiusura. */
     if (disableRule(d)) return minMessage(d, minNottiPer(d));
@@ -1749,7 +1823,10 @@ function rangeProblem(a, b) {
     if (notti < 1) return S.t.errOrder;
     var cur = new Date(a);
     while (key(cur) < key(b)) {
-        if (nonPrenotabile(cur)) return seasonText();
+        if (fuoriStagione(cur)) return seasonText();
+        if (occupata(cur)) {
+            return statoNotte(cur) === 'chiusura' ? S.t.errClosed : S.t.errBusy;
+        }
         cur = addDays(cur, 1);
     }
     var min = minDaQui(a, notti);
@@ -1879,6 +1956,33 @@ function syncManualFields(fromCalendar) {
     if (S.inOut !== act) S.inOut.value = sel[1] ? fmtField(midnight(sel[1])) : '';
     if (sel.length) clearManualMarks();
     aggiornaSvuota();
+}
+
+/* La legenda compare solo se c'è qualcosa da spiegare: con il
+   calendario tutto libero sarebbe un cartello che indica il nulla.
+   E spiega solo i segni che si vedono davvero per questa camera. */
+function buildLegenda(root) {
+    if (!haListino()) return;
+    var m = S.listino.disponibilita && S.listino.disponibilita[S.room];
+    if (!m) return;
+
+    var pren = false, chiu = false;
+    for (var k in m) {
+        if (!Object.prototype.hasOwnProperty.call(m, k)) continue;
+        if (m[k] === 'chiusura') chiu = true; else pren = true;
+    }
+    if (!pren && !chiu) return;
+
+    var box = el('div', 'bw-legenda');
+    function voce(classe, testo) {
+        var v = el('span', 'bw-legenda-voce');
+        v.appendChild(el('span', 'bw-legenda-segno ' + classe));
+        v.appendChild(el('span', null, testo));
+        box.appendChild(v);
+    }
+    if (pren) voce('bw-occupata', S.t.legBusy);
+    if (chiu) voce('bw-chiusa',   S.t.legClosed);
+    root.appendChild(box);
 }
 
 function buildManualEntry(root) {
@@ -2039,6 +2143,7 @@ function buildShell() {
     calWrap.setAttribute('aria-label', t.pickDates);
     root.appendChild(calWrap);
     buildCalendar(calWrap);
+    buildLegenda(root);
 
     /* Scrittura diretta delle date, per chi le sa già */
     buildManualEntry(root);
@@ -2499,6 +2604,7 @@ function boot() {
             quoteFor: quoteFor, prezzoNotte: prezzoNotte, prezzoBase: prezzoBase,
             tariffaPer: tariffaPer, festivitaDi: festivitaDi, isNotteWeekend: isNotteWeekend,
             nonPrenotabile: nonPrenotabile, disableRule: disableRule,
+            fuoriStagione: fuoriStagione, occupata: occupata, statoNotte: statoNotte,
             minNottiPer: minNottiPer, minScritto: minScritto, impo: impo,
             minRichiesto: minRichiesto, minDaQui: minDaQui,
             notteChePretende: notteChePretende,
