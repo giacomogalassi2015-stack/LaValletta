@@ -1090,9 +1090,70 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   color: #aeb6c1;
 }
 
-/* I giorni dei mesi vicini restano vuoti: niente ambiguità */
-.bw-calendar .flatpickr-day.prevMonthDay { visibility: hidden; }
-.bw-calendar .flatpickr-day.nextMonthDay { display: none; }
+/* La mattina della partenza, quando cade sul primo giorno chiuso.
+   Non è una notte che si paga, quindi un anello e non il pieno dei
+   giorni dentro il soggiorno. */
+.bw-calendar .flatpickr-day.bw-exit,
+.bw-calendar .flatpickr-day.bw-exit:hover {
+  color: var(--ink) !important;
+  box-shadow: inset 0 0 0 2px var(--gold);
+  border-radius: 21px;
+  font-weight: 700;
+}
+
+/* I giorni dei mesi vicini si vedono e si scelgono. Un mese per
+   volta li nascondeva, e chi arriva il 28 ottobre doveva passare a
+   novembre per dire che parte il 1°: il soggiorno a cavallo di due
+   mesi diventava un piccolo labirinto. Ora la griglia continua, in
+   tono più tenue perché si capisca che sono di un altro mese. */
+.bw-calendar .flatpickr-day.prevMonthDay,
+.bw-calendar .flatpickr-day.nextMonthDay {
+  color: #9aa3b0;
+}
+.bw-calendar .flatpickr-day.prevMonthDay.selected,
+.bw-calendar .flatpickr-day.nextMonthDay.selected,
+.bw-calendar .flatpickr-day.prevMonthDay.startRange,
+.bw-calendar .flatpickr-day.nextMonthDay.startRange,
+.bw-calendar .flatpickr-day.prevMonthDay.endRange,
+.bw-calendar .flatpickr-day.nextMonthDay.endRange { color: var(--white); }
+
+/* ---- Salto rapido fra i mesi ---- */
+.bw-calendar .flatpickr-current-month.bw-month-button {
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.bw-calendar .flatpickr-current-month.bw-month-button::after {
+  content: '';
+  display: inline-block; vertical-align: middle;
+  margin-left: 7px;
+  border: 4px solid transparent;
+  border-top-color: currentColor;
+  transform: translateY(2px);
+  opacity: .75;
+}
+.bw-calendar .flatpickr-current-month.bw-month-button:focus-visible {
+  outline: 2px solid var(--gold); outline-offset: 2px;
+}
+
+.bw-months {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 5;
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+  padding: 12px;
+  background: var(--white);
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 28px rgba(10, 25, 47, .16);
+}
+.bw-months[hidden] { display: none; }
+.bw-month-opt {
+  min-height: 48px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--white); color: var(--ink);
+  font-family: var(--font-body); font-size: .86rem; font-weight: 600;
+  text-transform: capitalize; cursor: pointer;
+}
+.bw-month-opt:hover { border-color: var(--gold); }
+.bw-month-opt.is-on { background: var(--ink); color: var(--white); border-color: var(--ink); }
 
 @keyframes bwPulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(197, 160, 89, 0); }
@@ -1115,7 +1176,31 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   font-size: .7rem; font-weight: 700; letter-spacing: 1px;
   text-transform: uppercase; color: var(--ink-soft);
 }
-.bw-manual-row { display: flex; gap: 8px; }
+.bw-manual-row { display: flex; gap: 8px; align-items: flex-end; }
+/* La freccia fa leggere i due campi come un viaggio, non come due
+   caselle slegate. Sui telefoni stretti però ruba larghezza e la
+   data finisce tagliata: lì sparisce, perché "Arrivo" e "Partenza"
+   lo dicono già. Misurato a 360 px: con la freccia servono 85 px
+   di testo e ne entrano 78. */
+.bw-manual-arrow { display: none; }
+@media (min-width: 400px) {
+  .bw-manual-arrow {
+    display: block; flex: 0 0 auto;
+    height: 48px; line-height: 48px;
+    color: var(--ink-soft); font-size: .95rem;
+  }
+}
+.bw-manual-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.bw-manual-clear {
+  flex: 0 0 auto;
+  background: none; border: none; cursor: pointer;
+  color: var(--ink-soft); font-family: var(--font-body); font-size: .78rem;
+  text-decoration: underline; padding: 8px 2px; min-height: 40px;
+}
+.bw-manual-clear[hidden] { display: none; }
+.bw-manual-clear:hover { color: var(--ink); }
 .bw-field { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
 .bw-field-label {
   font-size: .66rem; font-weight: 700; letter-spacing: .8px;

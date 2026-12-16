@@ -86,6 +86,8 @@ var I18N = {
         errMin:      'Soggiorno minimo {n} {nights}',
         errOrder:    'La partenza deve venire dopo l\'arrivo',
         pickDates:   'Scegli le date',
+        pickMonth:   'Scegli il mese',
+        clearAll:    'Svuota',
         checkIn:     'Arrivo',
         checkOut:    'Partenza',
         guests:      'Ospiti',
@@ -132,6 +134,8 @@ var I18N = {
         errMin:      'Minimum stay {n} {nights}',
         errOrder:    'Check-out must be after check-in',
         pickDates:   'Choose your dates',
+        pickMonth:   'Choose month',
+        clearAll:    'Clear',
         checkIn:     'Check-in',
         checkOut:    'Check-out',
         guests:      'Guests',
@@ -178,6 +182,8 @@ var I18N = {
         errMin:      'Séjour minimum {n} {nights}',
         errOrder:    'Le départ doit suivre l\'arrivée',
         pickDates:   'Choisissez vos dates',
+        pickMonth:   'Choisir le mois',
+        clearAll:    'Effacer',
         checkIn:     'Arrivée',
         checkOut:    'Départ',
         guests:      'Personnes',
@@ -224,6 +230,8 @@ var I18N = {
         errMin:      'Mindestaufenthalt {n} {nights}',
         errOrder:    'Die Abreise muss nach der Anreise liegen',
         pickDates:   'Wählen Sie Ihre Daten',
+        pickMonth:   'Monat wählen',
+        clearAll:    'Löschen',
         checkIn:     'Anreise',
         checkOut:    'Abreise',
         guests:      'Gäste',
@@ -270,6 +278,8 @@ var I18N = {
         errMin:      'Estancia mínima {n} {nights}',
         errOrder:    'La salida debe ser posterior a la entrada',
         pickDates:   'Elige tus fechas',
+        pickMonth:   'Elegir el mes',
+        clearAll:    'Borrar',
         checkIn:     'Entrada',
         checkOut:    'Salida',
         guests:      'Huéspedes',
@@ -1096,7 +1106,6 @@ function buildCalendar(host) {
     input.setAttribute('tabindex', '-1');
     host.appendChild(input);
 
-    var wide = window.matchMedia('(min-width: 768px)').matches;
     var fpLocale = (S.lang === 'en') ? 'default'
                  : (window.flatpickr && flatpickr.l10ns && flatpickr.l10ns[S.lang]) ? S.lang : 'default';
 
@@ -1104,7 +1113,12 @@ function buildCalendar(host) {
         inline: true,
         mode: 'range',
         minDate: 'today',
-        showMonths: wide ? 2 : 1,
+        /* Un mese solo, sempre, anche su schermo largo. Con due
+           mesi affiancati la griglia di destra confonde — una data
+           del mese dopo sembra appartenere a quello prima — e
+           flatpickr vi applica regole diverse. Meglio un mese ben
+           leggibile, più il salto rapido dal nome del mese. */
+        showMonths: 1,
         monthSelectorType: 'static',
         /* Scelta la partenza, flatpickr "chiude" il calendario e
            per farlo rimette il fuoco sul suo campo nascosto, che
@@ -1118,7 +1132,19 @@ function buildCalendar(host) {
         onDayCreate: function (sel, str, inst, dayElem) {
             var d = dayElem.dateObj;
             if (!d) return;
-            if (nonPrenotabile(d)) { dayElem.classList.add('bw-offseason'); return; }
+            if (nonPrenotabile(d)) {
+                dayElem.classList.add('bw-offseason');
+                /* La partenza può cadere sul primo giorno chiuso:
+                   l'ultima notte si paga e la mattina dopo si esce.
+                   flatpickr non segna i giorni spenti, nemmeno se
+                   sono la partenza scelta, e il calendario farebbe
+                   finire il soggiorno un giorno prima di quello
+                   scritto nei campi. */
+                if (sel.length === 2 && key(midnight(d)) === key(midnight(sel[1]))) {
+                    dayElem.classList.add('bw-exit');
+                }
+                return;
+            }
 
             /* Scelto l'arrivo, le partenze che non arrivano al
                soggiorno minimo si vedono smorzate. Restano
@@ -1142,10 +1168,138 @@ function buildCalendar(host) {
     /* Si apre sul primo mese con date prenotabili */
     S.fp.jumpToDate(firstBookableDate(), true);
 
+    buildMonthJump(host);
+
     host.addEventListener('click', function onFirst() {
         track('calendar_touch');
         host.removeEventListener('click', onFirst);
     }, { once: true });
+}
+
+/* ---- salto rapido da un mese all'altro ---- */
+
+function monthLabel(d) {
+    try {
+        return new Intl.DateTimeFormat(S.locale, { month: 'long', year: 'numeric' }).format(d);
+    } catch (e) { return (d.getMonth() + 1) + '/' + d.getFullYear(); }
+}
+
+/* I mesi che hanno almeno un giorno prenotabile ancora davanti.
+   Elencare dodici mesi qualsiasi sarebbe peggio di niente: chi
+   sceglie febbraio trova un muro grigio. Senza listino non si sa
+   niente, e allora si offrono i prossimi dodici. */
+function mesiPrenotabili() {
+    var oggi = midnight(new Date()), out = [], visti = {}, i;
+    if (!haListino()) {
+        for (i = 0; i < 12; i++) out.push(new Date(oggi.getFullYear(), oggi.getMonth() + i, 1));
+        return out;
+    }
+    S.listino.tariffe.forEach(function (t) {
+        var d = new Date(t.dal.getFullYear(), t.dal.getMonth(), 1);
+        var fine = new Date(t.al.getFullYear(), t.al.getMonth(), 1);
+        while (d <= fine) {
+            var k = d.getFullYear() + '-' + d.getMonth();
+            var ultimo = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+            if (!visti[k] && key(ultimo) >= key(oggi)) { visti[k] = true; out.push(new Date(d)); }
+            d = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+        }
+    });
+    out.sort(function (a, b) { return a - b; });
+    return out;
+}
+
+/* Il nome del mese diventa un pulsante: aprendolo si vede tutta la
+   stagione in un colpo e ci si sposta con un tocco, invece di
+   premere la freccia sei volte. */
+function buildMonthJump(host) {
+    var testata = host.querySelector('.flatpickr-current-month');
+    if (!testata) return;
+
+    testata.setAttribute('role', 'button');
+    testata.setAttribute('tabindex', '0');
+    testata.setAttribute('aria-expanded', 'false');
+    testata.setAttribute('aria-controls', 'bw-months');
+    testata.setAttribute('aria-label', S.t.pickMonth);
+    testata.classList.add('bw-month-button');
+
+    var pannello = el('div', 'bw-months');
+    pannello.id = 'bw-months';
+    pannello.hidden = true;
+    host.appendChild(pannello);
+
+    function chiudi() {
+        pannello.hidden = true;
+        testata.setAttribute('aria-expanded', 'false');
+    }
+    function apri() {
+        pannello.innerHTML = '';
+        var mesi = mesiPrenotabili();
+        if (!mesi.length) return;
+        var corrente = new Date(S.fp.currentYear, S.fp.currentMonth, 1);
+        mesi.forEach(function (m) {
+            var b = el('button', 'bw-month-opt', monthLabel(m));
+            b.type = 'button';
+            if (m.getFullYear() === corrente.getFullYear() && m.getMonth() === corrente.getMonth()) {
+                b.classList.add('is-on');
+                b.setAttribute('aria-current', 'true');
+            }
+            b.addEventListener('click', function () {
+                S.fp.jumpToDate(m, true);
+                chiudi();
+                testata.focus();
+                track('month_jump');
+            });
+            pannello.appendChild(b);
+        });
+        /* Il pannello si apre sotto la barra del mese, non sopra:
+           così il nome resta visibile e un secondo tocco lì lo
+           richiude, che è il gesto che viene in mente per primo. */
+        var barra = host.querySelector('.flatpickr-months');
+        if (barra) {
+            pannello.style.top = Math.round(
+                barra.getBoundingClientRect().bottom - host.getBoundingClientRect().top) + 'px';
+        }
+        pannello.hidden = false;
+        testata.setAttribute('aria-expanded', 'true');
+        var primo = pannello.querySelector('.is-on') || pannello.firstChild;
+        if (primo) primo.focus();
+    }
+
+    testata.addEventListener('click', function (e) {
+        /* Dentro la testata flatpickr tiene anche le frecce
+           dell'anno: un clic lì è suo, non mio. */
+        if (e.target.closest && e.target.closest('.numInputWrapper')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (pannello.hidden) apri(); else chiudi();
+    });
+    testata.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (pannello.hidden) apri(); else chiudi(); }
+    });
+    host.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !pannello.hidden) { chiudi(); testata.focus(); }
+    });
+    /* Un tocco fuori lo richiude: su telefono è il gesto che
+       viene naturale, più che cercare una X. */
+    document.addEventListener('click', function (e) {
+        if (pannello.hidden) return;
+        if (!pannello.contains(e.target) && !testata.contains(e.target)) chiudi();
+    });
+}
+
+/* Ogni volta che gli si tocca maxDate, flatpickr si riporta da solo
+   sul mese dell'ultima data scelta. Da quando i giorni del mese
+   vicino si vedono nella stessa griglia, questo fa un danno: scegli
+   la partenza il 1° novembre guardando ottobre, e il calendario ti
+   porta via ottobre da sotto gli occhi. Qui il mese resta quello che
+   l'ospite stava guardando. */
+function tenendoIlMese(fn) {
+    if (!S.fp) return fn();
+    var m = S.fp.currentMonth, y = S.fp.currentYear;
+    fn();
+    if (S.fp.currentMonth !== m || S.fp.currentYear !== y) {
+        S.fp.jumpToDate(new Date(y, m, 1), true);
+    }
 }
 
 /* Apre un periodo intero che la regola normale terrebbe chiuso.
@@ -1155,7 +1309,7 @@ function buildCalendar(host) {
    periodo senza dire niente. */
 function allowRange(a, b) {
     var ka = key(a), kb = key(b);
-    S.fp.set('maxDate', null);
+    tenendoIlMese(function () { S.fp.set('maxDate', null); });
     S.fp.set('disable', [function (date) {
         var d = midnight(date);
         var k = key(d);
@@ -1188,7 +1342,7 @@ function capRangeAfter(start) {
     var kStart = key(start);
     var kLim = limite ? key(limite) : null;
 
-    S.fp.set('maxDate', limite ? limite : null);
+    tenendoIlMese(function () { S.fp.set('maxDate', limite ? limite : null); });
     S.fp.set('disable', [function (date) {
         var x = midnight(date);
         var k = key(x);
@@ -1198,7 +1352,7 @@ function capRangeAfter(start) {
     }]);
 }
 function uncapRange() {
-    S.fp.set('maxDate', null);
+    tenendoIlMese(function () { S.fp.set('maxDate', null); });
     S.fp.set('disable', [disableRule]);
 }
 
@@ -1418,6 +1572,13 @@ function rangeProblem(a, b) {
 
 function manualHint() { return document.getElementById('bw-manual-hint'); }
 
+/* "Svuota" compare solo quando c'è qualcosa da svuotare */
+function aggiornaSvuota() {
+    var b = document.getElementById('bw-manual-clear');
+    if (!b) return;
+    b.hidden = !((S.inIn && S.inIn.value) || (S.inOut && S.inOut.value));
+}
+
 function clearManualMarks() {
     var h = manualHint();
     /* La riga torna al promemoria del formato: resta sempre qualcosa
@@ -1530,6 +1691,7 @@ function syncManualFields(fromCalendar) {
     if (S.inIn  !== act) S.inIn.value  = sel[0] ? fmtField(midnight(sel[0])) : '';
     if (S.inOut !== act) S.inOut.value = sel[1] ? fmtField(midnight(sel[1])) : '';
     if (sel.length) clearManualMarks();
+    aggiornaSvuota();
 }
 
 function buildManualEntry(root) {
@@ -1568,15 +1730,51 @@ function buildManualEntry(root) {
         return inp;
     }
 
-    S.inIn  = field('in',  t.checkIn,  'next');
+    S.inIn = field('in', t.checkIn, 'next');
+
+    /* Una freccia fra i due campi: si legge come un viaggio, non
+       come due caselle da riempire a caso. */
+    var freccia = el('span', 'bw-manual-arrow', '→');
+    freccia.setAttribute('aria-hidden', 'true');
+    row.appendChild(freccia);
+
     S.inOut = field('out', t.checkOut, 'done');
     wrap.appendChild(row);
+
+    /* La riga sotto i campi fa due mestieri: ricorda il formato (o
+       spiega un errore) e, quando c'è qualcosa da cancellare, offre
+       il modo di ricominciare senza cancellare a mano cifra per
+       cifra sul telefono. */
+    var sotto = el('div', 'bw-manual-foot');
 
     var hint = el('p', 'bw-manual-hint');
     hint.id = 'bw-manual-hint';
     hint.setAttribute('role', 'status');
     hint.textContent = t.fmtLine;
-    wrap.appendChild(hint);
+    sotto.appendChild(hint);
+
+    var svuota = el('button', 'bw-manual-clear', t.clearAll);
+    svuota.type = 'button';
+    svuota.id = 'bw-manual-clear';
+    svuota.hidden = true;
+    svuota.addEventListener('click', function () {
+        S.applying = true;
+        S.fp.clear();
+        uncapRange();
+        S.applying = false;
+        S.primaScelta = null;
+        S.inIn.value = '';
+        S.inOut.value = '';
+        S.quote = null;
+        renderQuote();
+        clearManualMarks();
+        aggiornaSvuota();
+        S.fp.jumpToDate(firstBookableDate(), true);
+        S.inIn.focus();
+        track('manual_clear');
+    });
+    sotto.appendChild(svuota);
+    wrap.appendChild(sotto);
 
     [S.inIn, S.inOut].forEach(function (inp, idx) {
         var isFirst = (idx === 0);
@@ -1590,6 +1788,7 @@ function buildManualEntry(root) {
             }
             inp.classList.remove('is-bad');
             inp.removeAttribute('aria-invalid');
+            aggiornaSvuota();
 
             /* Otto cifre = giorno, mese e anno per intero: applico
                subito e passo al campo dopo, senza far premere nulla. */
@@ -1602,6 +1801,13 @@ function buildManualEntry(root) {
         inp.addEventListener('blur',  function () { applyTyped(true); });
         inp.addEventListener('focus', function () {
             if (!S.manualTouched) { S.manualTouched = true; track('manual_focus'); }
+            /* Campo già pieno: toccandolo si seleziona tutto, così
+               la prima cifra riscrive invece di non fare niente —
+               il campo è lungo dieci caratteri e dieci ci sono
+               già. Era il modo più facile per restare bloccati. */
+            if (digitCount(inp.value) === 8) {
+                setTimeout(function () { try { inp.select(); } catch (e) {} }, 0);
+            }
         });
 
         inp.addEventListener('keydown', function (e) {
