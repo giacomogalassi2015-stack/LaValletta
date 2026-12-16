@@ -85,6 +85,7 @@ var I18N = {
         errPast:     'Data già passata',
         errSeason:   'Siamo aperti dal {from} al {to}',
         errMin:      'Soggiorno minimo {n} {nights}',
+        errSingleDays: '{days}: minimo {n} {nights}',
         errOrder:    'La partenza deve venire dopo l\'arrivo',
         pickDates:   'Scegli le date',
         pickMonth:   'Scegli il mese',
@@ -129,6 +130,7 @@ var I18N = {
         errPast:     'That date has already passed',
         errSeason:   'We are open from {from} to {to}',
         errMin:      'Minimum stay {n} {nights}',
+        errSingleDays: '{days}: minimum {n} {nights}',
         errOrder:    'Check-out must be after check-in',
         pickDates:   'Choose your dates',
         pickMonth:   'Choose month',
@@ -173,6 +175,7 @@ var I18N = {
         errPast:     'Cette date est déjà passée',
         errSeason:   'Nous sommes ouverts du {from} au {to}',
         errMin:      'Séjour minimum {n} {nights}',
+        errSingleDays: '{days} : minimum {n} {nights}',
         errOrder:    'Le départ doit suivre l\'arrivée',
         pickDates:   'Choisissez vos dates',
         pickMonth:   'Choisir le mois',
@@ -217,6 +220,7 @@ var I18N = {
         errPast:     'Dieses Datum ist bereits vergangen',
         errSeason:   'Wir haben vom {from} bis {to} geöffnet',
         errMin:      'Mindestaufenthalt {n} {nights}',
+        errSingleDays: '{days}: mindestens {n} {nights}',
         errOrder:    'Die Abreise muss nach der Anreise liegen',
         pickDates:   'Wählen Sie Ihre Daten',
         pickMonth:   'Monat wählen',
@@ -261,6 +265,7 @@ var I18N = {
         errPast:     'Esa fecha ya ha pasado',
         errSeason:   'Abrimos del {from} al {to}',
         errMin:      'Estancia mínima {n} {nights}',
+        errSingleDays: '{days}: mínimo {n} {nights}',
         errOrder:    'La salida debe ser posterior a la entrada',
         pickDates:   'Elige tus fechas',
         pickMonth:   'Elegir el mes',
@@ -870,12 +875,40 @@ function prezzoNotte(d, room) {
 
 /* Notti minime per un arrivo: comanda la festività, poi il
    periodo, poi il valore generale. */
-function minNottiPer(checkIn) {
+/* Il minimo scritto nel foglio, senza l'eccezione della notte
+   singola: festività, poi periodo, poi valore generale. */
+function minScritto(checkIn) {
     var f = festivitaDi(checkIn);
     if (f && f.minNotti) return f.minNotti;
     var t = tariffaPer(checkIn);
     if (t && t.minNotti) return t.minNotti;
     return impo().minNottiDefault;
+}
+
+/* Una notte sola non si vende sempre. Tre cancelli, e basta che
+   uno sia chiuso: il giorno della settimana (il fine settimana la
+   camera vale di più e resterebbe spaiata), il periodo che dice
+   notte_singola = NO — Pasqua, la settimana di Ferragosto — e le
+   festività, dove una notte sola non ha senso.
+
+   Vale solo quando il foglio chiede una notte: se Pasqua ne vuole
+   tre, non c'è eccezione da discutere. */
+function notteSingolaAmmessa(d) {
+    if (!haListino()) return true;
+    if (festivitaDi(d)) return false;
+    var t = tariffaPer(d);
+    if (t && t.notteSingola === false) return false;
+    return impo().notteSingolaGiorni.indexOf(d.getDay()) > -1;
+}
+
+/* Il minimo vero, quello che comanda il calendario. Dove il
+   foglio chiede una notte ma quella notte non si vende da sola,
+   il minimo diventa due: così il calendario spegne subito gli
+   arrivi senza uscita, invece di far cliccare e poi dire di no. */
+function minNottiPer(checkIn) {
+    var base = minScritto(checkIn);
+    if (base > 1) return base;
+    return notteSingolaAmmessa(checkIn) ? 1 : 2;
 }
 
 /* ---- promozioni ---- */
@@ -1468,7 +1501,7 @@ function onDatesChange(selected) {
     S.quote = quoteFor(a, b, S.guests);
     renderQuote();
     syncManualFields(true);
-    if (spostata) notaManuale(minText(minNotti));
+    if (spostata) notaManuale(minMessage(a, minNotti));
 
     track('dates', {
         checkIn: a.toISOString().slice(0, 10),
@@ -1582,13 +1615,57 @@ function minText(n) {
     return S.t.errMin.replace('{n}', String(n)).replace('{nights}', nightWord(n));
 }
 
+/* Il 3 gennaio 2027 è una domenica: da lì i sette nomi escono
+   nella lingua della pagina senza tabelle da tradurre a mano. */
+var DOMENICA = new Date(2027, 0, 3);
+
+/* Senza ritoccare le maiuscole: in italiano, francese e spagnolo
+   i giorni vanno minuscoli dentro la frase, in tedesco e inglese
+   no. Ogni lingua sa già come si scrive il proprio venerdì. */
+function nomeGiorno(g) {
+    return new Intl.DateTimeFormat(S.locale, { weekday: 'long' }).format(addDays(DOMENICA, g));
+}
+
+/* I giorni in cui una notte sola non si vende, scritti per esteso.
+   Vengono dal foglio: cambiando notte_singola_giorni cambia anche
+   la frase, senza toccare il codice. */
+function giorniSenzaSingola() {
+    var ammessi = impo().notteSingolaGiorni, nomi = [];
+    [1, 2, 3, 4, 5, 6, 0].forEach(function (g) {        /* lunedì -> domenica */
+        if (ammessi.indexOf(g) === -1) nomi.push(nomeGiorno(g));
+    });
+    if (!nomi.length) return '';
+    var s;
+    try {
+        s = new Intl.ListFormat(S.locale, { type: 'conjunction' }).format(nomi);
+    } catch (e) { s = nomi.join(', '); }
+    /* La maiuscola la prende solo la frase, non ogni nome. */
+    return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/* Perché da qui non si parte per una notte sola. Quando il motivo
+   è il giorno della settimana lo si dice — "Venerdì e sabato:
+   minimo 2 notti" si capisce e si ricorda. Quando è una festività
+   o un periodo chiuso resta il minimo nudo: spiegare che è Pasqua
+   a chi ha appena scelto Pasqua non aggiunge niente. */
+function minMessage(checkIn, n) {
+    if (n === 2 && minScritto(checkIn) <= 1 &&
+        !festivitaDi(checkIn) && impo().notteSingolaGiorni.indexOf(checkIn.getDay()) === -1) {
+        var g = giorniSenzaSingola();
+        if (g) return S.t.errSingleDays.replace('{days}', g)
+                                       .replace('{n}', String(n))
+                                       .replace('{nights}', nightWord(n));
+    }
+    return minText(n);
+}
+
 /* Perché un singolo giorno non va bene come arrivo */
 function dayProblem(d) {
     if (key(d) < key(midnight(new Date()))) return S.t.errPast;
     if (nonPrenotabile(d)) return seasonText();
     /* Prenotabile ma senza spazio davanti: da qui il soggiorno
        minimo finirebbe oltre la chiusura. */
-    if (disableRule(d)) return minText(minNottiPer(d));
+    if (disableRule(d)) return minMessage(d, minNottiPer(d));
     return null;
 }
 
@@ -1604,7 +1681,7 @@ function rangeProblem(a, b) {
         cur = addDays(cur, 1);
     }
     var min = minNottiPer(a);
-    if (notti < min) return minText(min);
+    if (notti < min) return minMessage(a, min);
     return null;
 }
 
@@ -2290,7 +2367,9 @@ function boot() {
             quoteFor: quoteFor, prezzoNotte: prezzoNotte, prezzoBase: prezzoBase,
             tariffaPer: tariffaPer, festivitaDi: festivitaDi, isNotteWeekend: isNotteWeekend,
             nonPrenotabile: nonPrenotabile, disableRule: disableRule,
-            minNottiPer: minNottiPer, impo: impo,
+            minNottiPer: minNottiPer, minScritto: minScritto, impo: impo,
+            notteSingolaAmmessa: notteSingolaAmmessa, minMessage: minMessage,
+            i18n: I18N, locales: LOCALES,
             promoVale: promoVale, migliorPromo: migliorPromo,
             dayProblem: dayProblem, rangeProblem: rangeProblem,
             componi: componi, avvisi: function () { return AVVISI; },
