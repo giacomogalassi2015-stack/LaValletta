@@ -86,6 +86,7 @@ var I18N = {
         errSeason:   'Siamo aperti dal {from} al {to}',
         errMin:      'Soggiorno minimo {n} {nights}',
         errSingleDays: '{days}: minimo {n} {nights}',
+        errMinDate:  'Il {date} richiede minimo {n} {nights}',
         errOrder:    'La partenza deve venire dopo l\'arrivo',
         pickDates:   'Scegli le date',
         pickMonth:   'Scegli il mese',
@@ -131,6 +132,7 @@ var I18N = {
         errSeason:   'We are open from {from} to {to}',
         errMin:      'Minimum stay {n} {nights}',
         errSingleDays: '{days}: minimum {n} {nights}',
+        errMinDate:  '{date} requires a minimum of {n} {nights}',
         errOrder:    'Check-out must be after check-in',
         pickDates:   'Choose your dates',
         pickMonth:   'Choose month',
@@ -176,6 +178,7 @@ var I18N = {
         errSeason:   'Nous sommes ouverts du {from} au {to}',
         errMin:      'Séjour minimum {n} {nights}',
         errSingleDays: '{days} : minimum {n} {nights}',
+        errMinDate:  'Le {date} exige un minimum de {n} {nights}',
         errOrder:    'Le départ doit suivre l\'arrivée',
         pickDates:   'Choisissez vos dates',
         pickMonth:   'Choisir le mois',
@@ -221,6 +224,7 @@ var I18N = {
         errSeason:   'Wir haben vom {from} bis {to} geöffnet',
         errMin:      'Mindestaufenthalt {n} {nights}',
         errSingleDays: '{days}: mindestens {n} {nights}',
+        errMinDate:  'Der {date} erfordert mindestens {n} {nights}',
         errOrder:    'Die Abreise muss nach der Anreise liegen',
         pickDates:   'Wählen Sie Ihre Daten',
         pickMonth:   'Monat wählen',
@@ -266,6 +270,7 @@ var I18N = {
         errSeason:   'Abrimos del {from} al {to}',
         errMin:      'Estancia mínima {n} {nights}',
         errSingleDays: '{days}: mínimo {n} {nights}',
+        errMinDate:  'El {date} exige un mínimo de {n} {nights}',
         errOrder:    'La salida debe ser posterior a la entrada',
         pickDates:   'Elige tus fechas',
         pickMonth:   'Elegir el mes',
@@ -426,7 +431,7 @@ function track(name, params) {
    ============================================================ */
 
 /* Lettore CSV che rispetta le virgolette. Serve davvero: la
-   colonna giorni_arrivo contiene "dom,lun,mar,mer", e un lettore
+   colonna dei giorni contiene "dom,lun,mar,mer", e un lettore
    che spezza a ogni virgola sfarinerebbe la tabella. */
 function parseCSV(text) {
     var s = String(text).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
@@ -628,7 +633,11 @@ function leggiPromozioni(righe) {
             sconto: sconto,
             gratisOgni: gratis,
             minNotti: intPos(r.min_notti_promo),
-            giorniArrivo: listaGiorni(r.giorni_arrivo),
+            /* I giorni della settimana che lo sconto tocca, notte per
+               notte. La colonna si chiama ancora giorni_arrivo per
+               non costringere a rifare il foglio, ma "giorni_notti"
+               va bene lo stesso ed è il nome giusto. */
+            giorniNotte: listaGiorni(r.giorni_notti) || listaGiorni(r.giorni_arrivo),
             arrivoEntro: intPos(r.arrivo_entro_giorni),
             anticipoMin: intPos(r.prenota_almeno_giorni_prima),
             prenotabileDal: dataFoglio(r.prenotabile_dal),
@@ -902,15 +911,44 @@ function notteSingolaAmmessa(d) {
     return impo().notteSingolaGiorni.indexOf(d.getDay()) > -1;
 }
 
-/* Il minimo vero, quello che comanda il calendario. Dove il
-   foglio chiede una notte ma quella notte non si vende da sola,
-   il minimo diventa due: così il calendario spegne subito gli
-   arrivi senza uscita, invece di far cliccare e poi dire di no. */
-function minNottiPer(checkIn) {
-    var base = minScritto(checkIn);
-    if (base > 1) return base;
-    return notteSingolaAmmessa(checkIn) ? 1 : 2;
+/* Quante notti pretende un soggiorno di questa lunghezza, guardando
+   tutte le notti che occupa e non solo la prima. Una data con
+   restrizione la impone anche a chi ci arriva da prima: chi entra
+   il 25 marzo e dorme il 26, il 26 chiede tre notti e tre notti
+   devono essere.
+
+   Guardare solo l'arrivo era il buco: dal 25 marzo si prenotavano
+   due notti, e la seconda era Pasqua. */
+function minRichiesto(checkIn, notti) {
+    var m = 1, d = checkIn;
+    for (var i = 0; i < notti; i++) {
+        var s = minScritto(d);
+        if (s > m) m = s;
+        d = addDays(d, 1);
+    }
+    /* L'eccezione della notte singola vale solo quando la notte è
+       davvero una: a due notti non c'è niente da discutere. */
+    if (notti === 1 && m <= 1 && !notteSingolaAmmessa(checkIn)) return 2;
+    return m;
 }
+
+/* Il soggiorno più corto che si può fare da qui, partendo da una
+   lunghezza e allungando finché le notti aggiunte non chiedono di
+   più. Due o tre giri bastano sempre: ogni giro alza l'asticella,
+   e l'asticella non può salire all'infinito. */
+function minDaQui(checkIn, almeno) {
+    var n = almeno > 0 ? almeno : 1;
+    for (var giro = 0; giro < 12; giro++) {
+        var r = minRichiesto(checkIn, n);
+        if (r <= n) return n;
+        n = r;
+    }
+    return n;
+}
+
+/* Il minimo che comanda il calendario: il soggiorno più corto
+   possibile da questo arrivo. */
+function minNottiPer(checkIn) { return minDaQui(checkIn, 1); }
 
 /* ---- promozioni ---- */
 
@@ -923,7 +961,10 @@ function promoVale(p, checkIn, nights, room) {
 
     if (p.camera !== 'tutte' && p.camera !== room) return false;
     if (p.minNotti && nights < p.minNotti) return false;
-    if (p.giorniArrivo && p.giorniArrivo.indexOf(checkIn.getDay()) === -1) return false;
+    /* I giorni della settimana non si controllano qui: non sono una
+       condizione sull'arrivo, sono il filtro di quali notti lo
+       sconto tocca. Chi entra di giovedì e resta una settimana ha
+       comunque le sue notti da domenica a mercoledì. */
 
     var attesa = giorniTra(oggi, checkIn);
     if (p.arrivoEntro !== null && attesa > p.arrivoEntro) return false;
@@ -935,13 +976,19 @@ function promoVale(p, checkIn, nights, room) {
     return true;
 }
 
-/* Quali notti di questo soggiorno la promo può scontare: dentro la
-   sua finestra, e non di festa quando la festa non ammette promo. */
+/* Quali notti di questo soggiorno la promo può scontare. Si guarda
+   notte per notte, non il soggiorno in blocco: dentro la finestra
+   dell'offerta, del giorno giusto della settimana, e non di festa
+   quando la festa non ammette promo.
+
+   È il motivo per cui due settimane di fila, una dentro l'offerta
+   e una fuori, pagano prezzi diversi — e giustamente. */
 function nottiScontabili(p, notti) {
     var out = [];
     notti.forEach(function (n, i) {
         if (p.dal && key(n.date) < key(p.dal)) return;
         if (p.al  && key(n.date) > key(p.al))  return;
+        if (p.giorniNotte && p.giorniNotte.indexOf(n.date.getDay()) === -1) return;
         var f = festivitaDi(n.date);
         if (f && !f.promoAmmesse) return;
         out.push(i);
@@ -1227,9 +1274,14 @@ function buildCalendar(host) {
                calendario — ma si capisce in anticipo che da lì la
                partenza scivolerà avanti. */
             if (sel.length === 1) {
-                var a0 = midnight(sel[0]), k = key(midnight(d));
-                if (k > key(a0) && k < key(addDays(a0, minNottiPer(a0)))) {
-                    dayElem.classList.add('bw-short');
+                var a0 = midnight(sel[0]), x0 = midnight(d);
+                if (key(x0) > key(a0)) {
+                    /* Non basta guardare le prime notti: una data con
+                       restrizione più avanti allunga il minimo anche
+                       da qui, e quella partenza non è valida pur
+                       stando oltre il minimo dell'arrivo. */
+                    var quante = nightsBetween(a0, x0);
+                    if (quante < minDaQui(a0, quante)) dayElem.classList.add('bw-short');
                 }
             }
 
@@ -1488,7 +1540,7 @@ function onDatesChange(selected) {
        rotto; uno che corregge da sé e lo dice si capisce. L'arrivo
        è scelto fra quelli da cui il minimo ci sta, quindi questa
        data esiste sempre. */
-    var minNotti = minNottiPer(a);
+    var minNotti = minDaQui(a, nightsBetween(a, b));
     var spostata = false;
     if (nightsBetween(a, b) < minNotti) {
         b = addDays(a, minNotti);
@@ -1649,7 +1701,26 @@ function giorniSenzaSingola() {
    minimo 2 notti" si capisce e si ricorda. Quando è una festività
    o un periodo chiuso resta il minimo nudo: spiegare che è Pasqua
    a chi ha appena scelto Pasqua non aggiunge niente. */
+/* Quale notte del soggiorno pretende questo minimo. Se è l'arrivo
+   non serve dirlo — chi ha scelto Pasqua sa di aver scelto Pasqua
+   — ma se è una notte più avanti sì: altrimenti "minimo 3 notti"
+   su un 25 marzo che ne chiederebbe una sembra un errore. */
+function notteChePretende(checkIn, n) {
+    var d = checkIn;
+    for (var i = 0; i < n; i++) {
+        if (minScritto(d) >= n) return d;
+        d = addDays(d, 1);
+    }
+    return null;
+}
+
 function minMessage(checkIn, n) {
+    var pretende = notteChePretende(checkIn, n);
+    if (pretende && key(pretende) !== key(checkIn)) {
+        return S.t.errMinDate.replace('{date}', dateShort(pretende))
+                             .replace('{n}', String(n))
+                             .replace('{nights}', nightWord(n));
+    }
     if (n === 2 && minScritto(checkIn) <= 1 &&
         !festivitaDi(checkIn) && impo().notteSingolaGiorni.indexOf(checkIn.getDay()) === -1) {
         var g = giorniSenzaSingola();
@@ -1681,7 +1752,7 @@ function rangeProblem(a, b) {
         if (nonPrenotabile(cur)) return seasonText();
         cur = addDays(cur, 1);
     }
-    var min = minNottiPer(a);
+    var min = minDaQui(a, notti);
     if (notti < min) return minMessage(a, min);
     return null;
 }
@@ -2201,6 +2272,7 @@ function renderActions() {
     wa.addEventListener('click', function () {
         recordRequest('whatsapp', q);
         track('submit', { channel: 'whatsapp', value: q.total, nights: q.nights });
+        ricadutaContatti();
     });
     box.appendChild(wa);
 
@@ -2217,6 +2289,7 @@ function renderActions() {
     mail.addEventListener('click', function () {
         recordRequest('email', q);
         track('submit', { channel: 'email', value: q.total, nights: q.nights });
+        ricadutaContatti();
     });
     row.appendChild(mail);
 
@@ -2227,6 +2300,7 @@ function renderActions() {
     call.addEventListener('click', function () {
         recordRequest('phone', q);
         track('submit', { channel: 'phone', value: q.total, nights: q.nights });
+        ricadutaContatti();
     });
     row.appendChild(call);
 
@@ -2239,6 +2313,62 @@ function focusCalendar() {
     cal.scrollIntoView({ behavior: 'smooth', block: 'center' });
     cal.classList.add('is-pulsing');
     setTimeout(function () { cal.classList.remove('is-pulsing'); }, 1400);
+}
+
+/* ---- quando il canale non si apre ----
+
+   WhatsApp, la mail e il telefono a volte non partono: nei
+   browser dentro Instagram o Facebook, su un computer senza
+   client di posta, dove un blocco interviene. La pagina resta
+   ferma, e la richiesta muore lì senza che nessuno se ne accorga.
+
+   Come si capisce: se il canale parte, il browser lascia la
+   pagina o la manda in secondo piano. Se dopo un secondo e mezzo
+   siamo ancora qui, davanti, non è partito niente — e allora si
+   scende ai recapiti, che si possono copiare a mano. */
+var ATTESA_CANALE = 1500;
+
+function ricadutaContatti() {
+    var chiuso = false, timer = null;
+
+    function basta() {
+        if (chiuso) return;
+        chiuso = true;
+        if (timer) clearTimeout(timer);
+        stacca();
+    }
+    function seNascosta() {
+        if (document.visibilityState === 'hidden') basta();
+    }
+    function stacca() {
+        window.removeEventListener('blur', basta);
+        window.removeEventListener('pagehide', basta);
+        document.removeEventListener('visibilitychange', seNascosta);
+    }
+
+    window.addEventListener('blur', basta);
+    window.addEventListener('pagehide', basta);
+    document.addEventListener('visibilitychange', seNascosta);
+
+    timer = setTimeout(function () {
+        if (chiuso) return;
+        chiuso = true;
+        stacca();
+        if (document.visibilityState === 'hidden') return;
+        portaAiContatti();
+    }, ATTESA_CANALE);
+}
+
+/* I recapiti stanno nel piè di pagina, uguale su tutte le pagine.
+   Se un giorno non ci fossero, meglio non fare niente che far
+   saltare la pagina in un punto a caso. */
+function portaAiContatti() {
+    var c = document.getElementById('contatti');
+    if (!c) return;
+    c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    c.classList.add('bw-evidenza');
+    setTimeout(function () { c.classList.remove('bw-evidenza'); }, 3400);
+    track('ricaduta_contatti');
 }
 
 /* ============================================================
@@ -2314,6 +2444,7 @@ function renderSticky() {
     wa.addEventListener('click', function () {
         recordRequest('whatsapp', q);
         track('submit', { channel: 'whatsapp', from: 'sticky', value: q.total, nights: q.nights });
+        ricadutaContatti();
     });
     bar.appendChild(wa);
 }
@@ -2369,6 +2500,8 @@ function boot() {
             tariffaPer: tariffaPer, festivitaDi: festivitaDi, isNotteWeekend: isNotteWeekend,
             nonPrenotabile: nonPrenotabile, disableRule: disableRule,
             minNottiPer: minNottiPer, minScritto: minScritto, impo: impo,
+            minRichiesto: minRichiesto, minDaQui: minDaQui,
+            notteChePretende: notteChePretende,
             notteSingolaAmmessa: notteSingolaAmmessa, minMessage: minMessage,
             i18n: I18N, locales: LOCALES,
             promoVale: promoVale, migliorPromo: migliorPromo,

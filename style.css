@@ -1126,6 +1126,19 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 }
 .bw-calendar.is-pulsing { animation: bwPulse 1.4s ease; }
 
+/* Quando WhatsApp o la mail non si aprono, il widget porta qui.
+   Senza un segno si arriverebbe in fondo alla pagina senza
+   capire perché: due lampi brevi sui recapiti bastano. */
+@keyframes bwRecapiti {
+  0%, 100% { background: transparent; box-shadow: none; }
+  30%, 65% { background: rgba(197, 160, 89, .22);
+             box-shadow: 0 0 0 5px rgba(197, 160, 89, .22); }
+}
+#contatti.bw-evidenza .contact-link {
+  border-radius: 6px;
+  animation: bwRecapiti 1.6s ease 2;
+}
+
 /* ---- Scrittura diretta delle date ----
    Per chi conosce già le sue date e non vuole sfogliare mesi.
    Il font a 1rem è obbligatorio: sotto i 16px iOS ingrandisce
@@ -1394,6 +1407,7 @@ body.bw-has-sticky { padding-bottom: 84px; }
 
 @media (prefers-reduced-motion: reduce) {
   .bw-calendar.is-pulsing { animation: none; }
+  #contatti.bw-evidenza .contact-link { animation: none; background: rgba(197, 160, 89, .22); }
   .bw-cta, .bw-seg-btn, .bw-calendar .flatpickr-day { transition: none; }
 }
 
