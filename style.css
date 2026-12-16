@@ -927,20 +927,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .bw-noscript { margin: 0; font-size: .92rem; line-height: 1.7; color: var(--ink-soft); }
 .bw-noscript a { color: var(--gold); font-weight: 600; }
 
-/* ---- Riga di rassicurazione ---- */
-.bw-tagline {
-  display: flex; align-items: center; gap: 9px;
-  margin: 0;
-  padding: 11px 14px;
-  background: var(--gold-soft);
-  border: 1px solid var(--gold-line);
-  border-radius: var(--radius-sm);
-  font-size: .82rem;
-  font-weight: 600;
-  color: var(--ink);
-}
-.bw-tagline i { color: var(--gold); flex-shrink: 0; }
-
 /* ============================================================
    CALENDARIO — sempre aperto
    ============================================================ */

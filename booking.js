@@ -327,7 +327,8 @@ var S = {
     quote: null,
     detailOpen: false,
     box: null, root: null, sticky: null,
-    inIn: null, inOut: null, manualTouched: false, applying: false
+    inIn: null, inOut: null, manualTouched: false, applying: false,
+    primaScelta: null         /* il giorno cliccato per primo sul calendario */
 };
 
 /* ============================================================
@@ -1177,20 +1178,36 @@ function uncapRange() {
     S.fp.set('disable', [disableRule]);
 }
 
+/* Ricomincia la scelta da questo arrivo, senza far rimbalzare un
+   altro onChange addosso a quello in corso. */
+function ricominciaDa(d) {
+    S.applying = true;
+    S.fp.setDate([d], false);
+    S.applying = false;
+    S.primaScelta = d;
+    capRangeAfter(d);
+    S.quote = null;
+    renderQuote();
+    syncManualFields(true);
+}
+
 function onDatesChange(selected) {
     if (selected.length === 0) {
         uncapRange();
+        S.primaScelta = null;
         S.quote = null;
         renderQuote();
         syncManualFields(true);
         return;
     }
     if (selected.length === 1) {
-        capRangeAfter(midnight(selected[0]));
+        var primo = midnight(selected[0]);
+        S.primaScelta = primo;
+        capRangeAfter(primo);
         S.quote = null;
         renderQuote();
         syncManualFields(true);
-        track('checkin', { date: midnight(selected[0]).toISOString().slice(0, 10) });
+        track('checkin', { date: primo.toISOString().slice(0, 10) });
         return;
     }
 
@@ -1203,6 +1220,17 @@ function onDatesChange(selected) {
     if (key(a) === key(b)) {
         b = addDays(a, minNottiPer(a));
         S.fp.setDate([a, b], false);
+    }
+
+    /* Secondo clic prima del primo: il soggiorno non si gira al
+       contrario. Chi torna indietro sta cambiando idea sull'arrivo,
+       non scegliendo la partenza — e lasciando fare al calendario
+       si scavalcherebbe anche il soggiorno minimo, perché il
+       controllo guarda solo in avanti. Quindi si riparte da qui. */
+    else if (!S.applying && S.primaScelta && key(a) !== key(S.primaScelta)) {
+        track('checkin', { date: a.toISOString().slice(0, 10) });
+        ricominciaDa(a);
+        return;
     }
 
     uncapRange();
@@ -1419,6 +1447,7 @@ function applyTyped(force) {
            mano, altrimenti sparirebbe senza dire niente. */
         if (b) allowRange(a, b);
         else uncapRange();
+        S.primaScelta = a;
         S.fp.setDate(b ? [a, b] : [a], true);
     }
     S.fp.jumpToDate(a, true);
@@ -1559,11 +1588,8 @@ function buildShell() {
     var t = S.t, root = S.root;
     root.innerHTML = '';
 
-    /* Riga rassicurazione in alto */
-    var tagline = el('p', 'bw-tagline');
-    tagline.appendChild(el('i', 'fas fa-circle-check'));
-    tagline.appendChild(document.createTextNode(' ' + t.tagline));
-    root.appendChild(tagline);
+    /* La rassicurazione resta solo in fondo, attaccata al pulsante:
+       lì serve, in cima era un cartello da saltare. */
 
     /* Offerte in evidenza, prima del calendario */
     var offers = el('div', 'bw-offers');
