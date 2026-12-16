@@ -98,6 +98,7 @@ var I18N = {
         nights:      'notti',
         total:       'Totale',
         cityTax:     'Tassa di soggiorno',
+        taxOut:      'Tassa di soggiorno esclusa',
         showDetail:  'Dettaglio per notte',
         hideDetail:  'Nascondi dettaglio',
         ctaWhatsapp: 'Invia richiesta su WhatsApp',
@@ -106,7 +107,6 @@ var I18N = {
         ctaCall:     'Chiama',
         ctaNote:     'Gratis e senza impegno. Rispondiamo entro poche ore.',
         changeDates: 'Cambia date',
-        offers:      'Offerte disponibili',
         youSave:     'Risparmi {amount}',
         fullPrice:   'Prezzo pieno',
         extend:      'Con {n} {nights} in più hai {amount} di sconto',
@@ -142,6 +142,7 @@ var I18N = {
         nights:      'nights',
         total:       'Total',
         cityTax:     'City tax',
+        taxOut:      'City tax not included',
         showDetail:  'Price per night',
         hideDetail:  'Hide details',
         ctaWhatsapp: 'Send request on WhatsApp',
@@ -150,7 +151,6 @@ var I18N = {
         ctaCall:     'Call us',
         ctaNote:     'Free, no commitment. We reply within a few hours.',
         changeDates: 'Change dates',
-        offers:      'Available offers',
         youSave:     'You save {amount}',
         fullPrice:   'Full price',
         extend:      '{n} {nights} more gets you {amount} off',
@@ -186,6 +186,7 @@ var I18N = {
         nights:      'nuits',
         total:       'Total',
         cityTax:     'Taxe de séjour',
+        taxOut:      'Taxe de séjour non comprise',
         showDetail:  'Détail par nuit',
         hideDetail:  'Masquer le détail',
         ctaWhatsapp: 'Envoyer la demande sur WhatsApp',
@@ -194,7 +195,6 @@ var I18N = {
         ctaCall:     'Appeler',
         ctaNote:     'Gratuit et sans engagement. Nous répondons en quelques heures.',
         changeDates: 'Changer les dates',
-        offers:      'Offres disponibles',
         youSave:     'Vous économisez {amount}',
         fullPrice:   'Prix plein',
         extend:      '{n} {nights} de plus et vous avez {amount} de remise',
@@ -230,6 +230,7 @@ var I18N = {
         nights:      'Nächte',
         total:       'Gesamt',
         cityTax:     'Kurtaxe',
+        taxOut:      'Kurtaxe nicht inbegriffen',
         showDetail:  'Preis pro Nacht',
         hideDetail:  'Details ausblenden',
         ctaWhatsapp: 'Anfrage über WhatsApp senden',
@@ -238,7 +239,6 @@ var I18N = {
         ctaCall:     'Anrufen',
         ctaNote:     'Kostenlos und unverbindlich. Wir antworten innerhalb weniger Stunden.',
         changeDates: 'Daten ändern',
-        offers:      'Verfügbare Angebote',
         youSave:     'Sie sparen {amount}',
         fullPrice:   'Normalpreis',
         extend:      '{n} {nights} mehr und Sie erhalten {amount} Rabatt',
@@ -274,6 +274,7 @@ var I18N = {
         nights:      'noches',
         total:       'Total',
         cityTax:     'Tasa turística',
+        taxOut:      'Tasa turística no incluida',
         showDetail:  'Detalle por noche',
         hideDetail:  'Ocultar detalle',
         ctaWhatsapp: 'Enviar solicitud por WhatsApp',
@@ -282,7 +283,6 @@ var I18N = {
         ctaCall:     'Llamar',
         ctaNote:     'Gratis y sin compromiso. Respondemos en pocas horas.',
         changeDates: 'Cambiar fechas',
-        offers:      'Ofertas disponibles',
         youSave:     'Ahorras {amount}',
         fullPrice:   'Precio completo',
         extend:      '{n} {nights} más y tienes {amount} de descuento',
@@ -972,37 +972,6 @@ var ICONE = {
     stella:      'fa-star'
 };
 
-/* Le promozioni da mostrare sopra il calendario: servono a far
-   venire voglia di scegliere le date, quindi si vedono prima di
-   averle scelte. Si saltano quelle che oggi non si possono
-   prenotare e quelle di un'altra camera: annunciare uno sconto
-   che non si può avere fa solo danno. */
-function promoInEvidenza() {
-    if (!haListino()) return [];
-    var oggi = midnight(new Date());
-    return S.listino.promo.filter(function (p) {
-        if (!p.inEvidenza) return false;
-        if (p.camera !== 'tutte' && p.camera !== S.room) return false;
-        if (p.prenotabileDal && key(oggi) < key(p.prenotabileDal)) return false;
-        if (p.prenotabileAl  && key(oggi) > key(p.prenotabileAl))  return false;
-        return true;
-    });
-}
-
-/* Una notte è "in promozione" sul calendario se una delle promo
-   in evidenza la copre davvero: dentro la sua finestra e non di
-   festa quando la festa esclude le promo. */
-function nottePromossa(d) {
-    var f = festivitaDi(d);
-    if (f && !f.promoAmmesse) return false;
-    var k = key(d);
-    return promoInEvidenza().some(function (p) {
-        if (p.dal && k < key(p.dal)) return false;
-        if (p.al  && k > key(p.al))  return false;
-        return !!(p.dal || p.al);      /* senza finestra non segno mezzo calendario */
-    });
-}
-
 /* Quando una notte in più fa scattare — o allargare — uno sconto,
    vale la pena dirlo. Si guarda solo una o due notti avanti: oltre
    non è un suggerimento, è insistenza. */
@@ -1080,7 +1049,11 @@ function quoteFor(checkIn, checkOut, guests) {
         room: room, cityTax: cityTax, total: room + cityTax, perNight: perNight,
         promo: eff ? eff.promo : null,
         risparmio: eff ? (pieno - room) : 0,
-        pienoSenzaPromo: eff ? (pieno + cityTax) : null
+        /* Senza promo, la stessa camera quanto sarebbe costata.
+           Tassa esclusa come il totale mostrato, altrimenti il
+           barrato e la cifra accanto parlerebbero di due cose
+           diverse e il risparmio non tornerebbe. */
+        pienoSenzaPromo: eff ? pieno : null
     };
 }
 
@@ -1098,7 +1071,12 @@ function buildMessage(q) {
         '',
         /* Senza listino la riga del totale sparisce: meglio una riga
            in meno che una cifra campata in aria. */
-        q.total === null ? null : (t.total + ': ' + money(q.total)),
+        /* Le due cifre separate, come le vede il cliente sullo
+           schermo: se nel messaggio arrivasse un totale solo,
+           Giacomo risponderebbe con un numero diverso da quello
+           che l'ospite ha letto. */
+        q.total === null ? null : (t.total + ': ' + money(q.room)),
+        q.total === null || !q.cityTax ? null : (t.taxOut + ': ' + money(q.cityTax)),
         /* L'offerta va scritta: Giacomo deve sapere quale prezzo
            ha visto il cliente, o risponderebbe con un altro. */
         q.promo ? (t.msgOffer + ': ' + (q.promo.etichetta || q.promo.nome)) : null,
@@ -1221,9 +1199,6 @@ function buildCalendar(host) {
                 }
             }
 
-            /* Un segno discreto sulle notti coperte da un'offerta:
-               un puntino, non un cartello. */
-            if (nottePromossa(d)) dayElem.classList.add('bw-promo-day');
         },
         onChange: onDatesChange
     });
@@ -1908,11 +1883,6 @@ function buildShell() {
     /* La rassicurazione resta solo in fondo, attaccata al pulsante:
        lì serve, in cima era un cartello da saltare. */
 
-    /* Offerte in evidenza, prima del calendario */
-    var offers = el('div', 'bw-offers');
-    offers.id = 'bw-offers';
-    offers.hidden = true;
-    root.appendChild(offers);
 
     /* Calendario */
     var calWrap = el('div', 'bw-calendar');
@@ -1956,34 +1926,7 @@ function buildShell() {
     actions.id = 'bw-actions';
     root.appendChild(actions);
 
-    renderOffers();
     renderQuote();
-}
-
-/* La striscia delle offerte, sopra il calendario. Vuota non
-   lascia traccia: niente cornice, niente titolo, niente spazio. */
-function renderOffers() {
-    var host = document.getElementById('bw-offers');
-    if (!host) return;
-    host.innerHTML = '';
-    var lista = promoInEvidenza();
-    if (!lista.length) { host.hidden = true; return; }
-    host.hidden = false;
-
-    host.appendChild(el('span', 'bw-offers-title', S.t.offers));
-    var ul = el('ul', 'bw-offers-list');
-    lista.forEach(function (p) {
-        var li = el('li', 'bw-offer');
-        var ic = ICONE[p.icona];
-        if (ic) {
-            var i = el('i', 'fas ' + ic + ' bw-offer-icon');
-            i.setAttribute('aria-hidden', 'true');
-            li.appendChild(i);
-        }
-        li.appendChild(document.createTextNode(p.etichetta || p.nome));
-        ul.appendChild(li);
-    });
-    host.appendChild(ul);
 }
 
 function setGuests(n) {
@@ -2055,15 +1998,27 @@ function renderQuote() {
         var right = el('div', 'bw-total-right');
         /* Il prezzo pieno barrato va sopra, piccolo: si legge il
            totale vero per primo, lo sconto si capisce dopo. */
-        if (q.promo && q.pienoSenzaPromo > q.total) {
+        if (q.promo && q.pienoSenzaPromo > q.room) {
             var pieno = el('s', 'bw-total-full', money(q.pienoSenzaPromo));
             pieno.setAttribute('aria-label', t.fullPrice + ' ' + money(q.pienoSenzaPromo));
             right.appendChild(pieno);
         }
-        right.appendChild(el('span', 'bw-total-value', money(q.total)));
+        right.appendChild(el('span', 'bw-total-value', money(q.room)));
         totalRow.appendChild(right);
     }
     box.appendChild(totalRow);
+
+    /* La tassa di soggiorno sta fuori dal totale, come la chiede
+       il comune: si paga qui, non è parte del prezzo della
+       camera. Dentro faceva sembrare la camera più cara di
+       quanto sia. Fuori sì, ma sempre a vista: una riga sotto la
+       cifra, non nascosta nel dettaglio da aprire. */
+    if (q.total !== null && q.cityTax > 0) {
+        var tax = el('div', 'bw-tax-out');
+        tax.appendChild(el('span', null, t.taxOut));
+        tax.appendChild(el('span', 'bw-tax-out-value', money(q.cityTax)));
+        box.appendChild(tax);
+    }
 
     /* L'offerta che si è applicata, con il risparmio in euro: la
        percentuale non dice niente, i soldi sì. */
@@ -2117,10 +2072,10 @@ function renderQuote() {
         row.appendChild(el('span', null, money(n.price)));
         detail.appendChild(row);
     });
-    var taxRow = el('div', 'bw-night bw-night-tax');
-    taxRow.appendChild(el('span', null, t.cityTax));
-    taxRow.appendChild(el('span', null, money(q.cityTax)));
-    detail.appendChild(taxRow);
+    /* La tassa non sta più qui dentro: è scritta sopra, fuori dal
+       totale. Lasciarla anche nel dettaglio vorrebbe dire che le
+       righe sommate non fanno la cifra grande, e chi controlla i
+       conti a mano — c'è sempre qualcuno — penserebbe a un errore. */
     box.appendChild(detail);
 
     toggle.addEventListener('click', function () {
@@ -2266,7 +2221,9 @@ function renderSticky() {
     if (q.total === null) {
         info.appendChild(el('strong', null, nights));
     } else {
-        info.appendChild(el('strong', null, money(q.total)));
+        /* La stessa cifra del riquadro sopra, tassa esclusa: due
+           numeri diversi sulla stessa pagina sembrano un trucco. */
+        info.appendChild(el('strong', null, money(q.room)));
         info.appendChild(el('span', null, nights));
     }
     bar.appendChild(info);
@@ -2337,8 +2294,7 @@ function boot() {
             promoVale: promoVale, migliorPromo: migliorPromo,
             dayProblem: dayProblem, rangeProblem: rangeProblem,
             componi: componi, avvisi: function () { return AVVISI; },
-            buildShell: buildShell, renderOffers: renderOffers, renderQuote: renderQuote,
-            promoInEvidenza: promoInEvidenza, nottePromossa: nottePromossa,
+            buildShell: buildShell, renderQuote: renderQuote,
             suggerimentoPiuNotti: suggerimentoPiuNotti,
             stato: S, config: CONFIG,
             setListino: function (l) { S.listino = l; }
