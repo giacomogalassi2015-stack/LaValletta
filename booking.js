@@ -822,8 +822,9 @@ function haListino() { return !!(S.listino && S.listino.tariffe.length); }
 function impo() {
     return (S.listino && S.listino.impostazioni) || {
         minNottiDefault: SE_VUOTO.minNottiDefault, maggNotteSingola: 0, scontoUsoSingolo: 0,
-        maggWeekend: 0, nottiWeekend: SE_VUOTO.nottiWeekend, caparraPerc: 0,
-        tassaPersona: 0, tassaMaxNotti: null, nottiOrfane: false
+        maggWeekend: 0, nottiWeekend: SE_VUOTO.nottiWeekend,
+        notteSingolaGiorni: [], tassaPersona: 0, tassaMaxNotti: null,
+        nottiOrfane: false
     };
 }
 
