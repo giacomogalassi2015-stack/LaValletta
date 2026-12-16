@@ -1112,6 +1112,19 @@ function buildCalendar(host) {
             var d = dayElem.dateObj;
             if (!d) return;
             if (nonPrenotabile(d)) { dayElem.classList.add('bw-offseason'); return; }
+
+            /* Scelto l'arrivo, le partenze che non arrivano al
+               soggiorno minimo si vedono smorzate. Restano
+               cliccabili — spegnerle bloccherebbe tutto il
+               calendario — ma si capisce in anticipo che da lì la
+               partenza scivolerà avanti. */
+            if (sel.length === 1) {
+                var a0 = midnight(sel[0]), k = key(midnight(d));
+                if (k > key(a0) && k < key(addDays(a0, minNottiPer(a0)))) {
+                    dayElem.classList.add('bw-short');
+                }
+            }
+
             /* Un segno discreto sulle notti coperte da un'offerta:
                un puntino, non un cartello. */
             if (nottePromossa(d)) dayElem.classList.add('bw-promo-day');
@@ -1145,22 +1158,27 @@ function allowRange(a, b) {
 }
 
 /* Dopo l'arrivo il calendario cambia mestiere: non sceglie più
-   un arrivo ma una partenza. Quindi chiude le notti che non
-   arrivano al soggiorno minimo, si ferma alla prima notte non
-   prenotabile, e lascia aperti tutti i giorni fino a lì — fine
+   un arrivo ma una partenza. Si ferma alla prima notte non
+   prenotabile e lascia aperti tutti i giorni fino a lì — fine
    stagione compresa, perché l'ultima notte si paga e la mattina
    dopo si esce. I giorni prima dell'arrivo restano cliccabili,
-   altrimenti non si potrebbe ricominciare da capo. */
+   altrimenti non si potrebbe ricominciare da capo.
+
+   Fra l'arrivo e la partenza non ci può essere nemmeno un giorno
+   spento. flatpickr, quando passi col mouse, guarda se nel tratto
+   c'è un giorno disabilitato: se lo trova marca "notAllowed"
+   tutto quello che viene dopo, e il clic non arriva più. Spegnere
+   le notti sotto il minimo bloccava quindi l'intero calendario.
+   Il minimo si fa rispettare spostando la partenza, in
+   onDatesChange, non chiudendo giorni qui in mezzo. */
 function capRangeAfter(start) {
-    var minNotti = minNottiPer(start);
-    var primaUscita = addDays(start, minNotti);
     var limite = null;
     var d = addDays(start, 1);
     for (var i = 0; i < 400; i++) {
         if (nonPrenotabile(d)) { limite = d; break; }
         d = addDays(d, 1);
     }
-    var kStart = key(start), kMin = key(primaUscita);
+    var kStart = key(start);
     var kLim = limite ? key(limite) : null;
 
     S.fp.set('maxDate', limite ? limite : null);
@@ -1168,7 +1186,6 @@ function capRangeAfter(start) {
         var x = midnight(date);
         var k = key(x);
         if (k <= kStart) return disableRule(x);
-        if (k < kMin) return true;
         if (kLim !== null && k > kLim) return true;
         return false;
     }]);
@@ -1233,10 +1250,26 @@ function onDatesChange(selected) {
         return;
     }
 
+    /* Partenza troppo vicina: si sposta in avanti invece di essere
+       rifiutata. Un calendario che non reagisce al clic sembra
+       rotto; uno che corregge da sé e lo dice si capisce. L'arrivo
+       è scelto fra quelli da cui il minimo ci sta, quindi questa
+       data esiste sempre. */
+    var minNotti = minNottiPer(a);
+    var spostata = false;
+    if (nightsBetween(a, b) < minNotti) {
+        b = addDays(a, minNotti);
+        spostata = true;
+        S.applying = true;
+        S.fp.setDate([a, b], false);
+        S.applying = false;
+    }
+
     uncapRange();
     S.quote = quoteFor(a, b, S.guests, S.codicePromo);
     renderQuote();
     syncManualFields(true);
+    if (spostata) notaManuale(minText(minNotti));
 
     track('dates', {
         checkIn: a.toISOString().slice(0, 10),
@@ -1388,6 +1421,14 @@ function clearManualMarks() {
         i.classList.remove('is-bad');
         i.removeAttribute('aria-invalid');
     });
+}
+
+/* Una spiegazione, non un errore: il colore resta quello normale
+   perché l'ospite non ha sbagliato niente, è il listino che chiede
+   un minimo di notti. */
+function notaManuale(msg) {
+    var h = manualHint();
+    if (h) { h.textContent = msg; h.className = 'bw-manual-hint'; }
 }
 
 function manualFail(msg, field) {

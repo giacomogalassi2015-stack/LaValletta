@@ -1082,6 +1082,14 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   background: transparent !important;
   cursor: not-allowed;
 }
+/* Partenze sotto il soggiorno minimo: smorzate ma cliccabili.
+   Spegnerle davvero bloccherebbe flatpickr, che davanti a un
+   giorno disabilitato in mezzo rifiuta tutto quello che viene
+   dopo. Chi ci clicca vede la partenza scivolare in avanti. */
+.bw-calendar .flatpickr-day.bw-short:not(.selected):not(.startRange):not(.endRange) {
+  color: #aeb6c1;
+}
+
 /* I giorni dei mesi vicini restano vuoti: niente ambiguità */
 .bw-calendar .flatpickr-day.prevMonthDay { visibility: hidden; }
 .bw-calendar .flatpickr-day.nextMonthDay { display: none; }
