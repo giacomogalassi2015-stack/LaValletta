@@ -47,6 +47,17 @@ Due regole, tutt'e due importanti:
 | `index-es.html` | `/ES/index-es` |
 | `ITA/index.html` | `/ITA/index-ita` |
 | `la-tua-vacanza/index.html` | `/ITA/index-ita` |
+| `camera-deluxe.html` | `/ITA/camera-deluxe-ita` |
+| `camera-king.html` | `/ITA/camera-king-ita` |
+| `galleria.html` | `/ITA/galleria-ita` |
+| `privacy.html` | `/ITA/privacy-ita` |
+| `cookie-policy.html` | `/ITA/cookie-policy-ita` |
+| `le-camere-2/index.html` | `/ITA/index-ita` |
+| `contatti/index.html` | `/ITA/index-ita` |
+| `area-marina-protetta/index.html` | `/ITA/faq-ita` |
+| `trekking-nel-parco-delle-cinque-terre/index.html` | `/ITA/faq-ita` |
+| `room/king-bedroom/index.html` | `/camera-king-en` |
+| `room/king-deluxe/index.html` | `/camera-deluxe-en` |
 
 Quando ne aggiungi una, aggiungi anche la riga qui sopra: fra un anno è
 l'unico posto dove sta scritto perché quei file esistono.
