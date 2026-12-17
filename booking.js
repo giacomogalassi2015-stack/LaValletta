@@ -502,7 +502,6 @@ function track(name, params) {
             else fetch(CONFIG.trackEndpoint, { method: 'POST', mode: 'no-cors', body: body });
         } catch (e) {}
     }
-    try { sessionStorage.setItem('cdv_last_step', payload.event); } catch (e) {}
     versoUmami(name, payload);
     if (CONFIG.debug) console.log('[funnel]', payload.event, payload);
 }
