@@ -464,7 +464,7 @@ var UMAMI_EVENTI = [
     'dates', 'quote', 'piano', 'altra_camera',
     'home_camera', 'ricaduta_contatti', 'submit'
 ];
-var UMAMI_CAMPI = ['room', 'lang', 'channel', 'from', 'nights', 'guests'];
+var UMAMI_CAMPI = ['room', 'lang', 'channel', 'from', 'nights', 'guests', 'piano'];
 
 function versoUmami(nome, payload) {
     if (UMAMI_EVENTI.indexOf(nome) === -1) return;
@@ -2789,7 +2789,9 @@ function renderPiani(box, q) {
             S.piano = p.id;
             S.quote = quoteFor(q.checkIn, q.checkOut, q.guests);
             renderQuote();
-            track('piano', { id: p.id });
+            /* "piano" è lo stesso id, con il nome che Umami si aspetta:
+               l'unica tariffa che esce da qui è quella scelta. */
+            track('piano', { id: p.id, piano: p.id });
             /* Il riquadro viene ricostruito da capo: senza questo,
                chi naviga da tastiera si ritroverebbe il fuoco
                all'inizio della pagina dopo ogni scelta. */
