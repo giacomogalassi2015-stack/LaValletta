@@ -457,6 +457,29 @@ function nightWord(n) { return n === 1 ? S.t.night : S.t.nights; }
 var FUNNEL = [];
 window.CDV_FUNNEL = FUNNEL;
 
+/* Umami riceve molto meno di quanto gira qui dentro: solo il fatto che
+   un passaggio è avvenuto. Due elenchi chiusi, e quello che non c'è
+   non parte — nemmeno se domani qualcuno aggiunge un campo a track(). */
+var UMAMI_EVENTI = [
+    'dates', 'quote', 'piano', 'altra_camera',
+    'home_camera', 'ricaduta_contatti', 'submit'
+];
+var UMAMI_CAMPI = ['room', 'lang', 'channel', 'from', 'nights', 'guests'];
+
+function versoUmami(nome, payload) {
+    if (UMAMI_EVENTI.indexOf(nome) === -1) return;
+    try {
+        if (!window.umami || typeof window.umami.track !== 'function') return;
+        var dati = {}, i, c, v;
+        for (i = 0; i < UMAMI_CAMPI.length; i++) {
+            c = UMAMI_CAMPI[i];
+            v = payload[c];
+            if (v !== undefined && v !== null && v !== '') dati[c] = v;
+        }
+        window.umami.track('bw_' + nome, dati);
+    } catch (e) {}
+}
+
 function track(name, params) {
     var p = params || {};
     var payload = {
@@ -480,6 +503,7 @@ function track(name, params) {
         } catch (e) {}
     }
     try { sessionStorage.setItem('cdv_last_step', payload.event); } catch (e) {}
+    versoUmami(name, payload);
     if (CONFIG.debug) console.log('[funnel]', payload.event, payload);
 }
 
@@ -3206,6 +3230,7 @@ function boot() {
             buildShell: buildShell, renderQuote: renderQuote,
             suggerimentoPiuNotti: suggerimentoPiuNotti,
             stato: S, config: CONFIG,
+            track: track, umamiEventi: UMAMI_EVENTI, umamiCampi: UMAMI_CAMPI,
             setListino: function (l) { S.listino = l; }
         };
     }
