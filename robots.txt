@@ -14,10 +14,4 @@ Allow: /
 Allow: /img/
 Allow: /assets/images/
 
-User-agent: GPTBot
-User-agent: ChatGPT-User
-User-agent: ClaudeBot
-User-agent: Google-Extended
-Disallow: /
-
 Sitemap: https://cadellavalletta.it/sitemap.xml
