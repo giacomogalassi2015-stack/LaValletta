@@ -1,17 +1,4 @@
 User-agent: *
-
-Disallow: /fonts/
-Disallow: /icons/
-Disallow: /res/
-Disallow: /static/
-Disallow: /assets/
-Disallow: /*.woff2$
-Disallow: /*.ico$
-Disallow: /*.tar$
-Disallow: /backup.tar
-
 Allow: /
-Allow: /img/
-Allow: /assets/images/
 
 Sitemap: https://cadellavalletta.it/sitemap.xml
