@@ -20,4 +20,4 @@ User-agent: ClaudeBot
 User-agent: Google-Extended
 Disallow: /
 
-Sitemap: https://www.cadellavalletta.it/sitemap.xml
+Sitemap: https://cadellavalletta.it/sitemap.xml
