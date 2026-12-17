@@ -1094,6 +1094,13 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
    dentro la scheda, accanto al nome: un prezzo che galleggia fuori
    da una scheda è un prezzo che prima o poi qualcuno attribuisce
    alla camera sbagliata. */
+/* Le due colonne della home. Sul telefono non sono colonne: sono
+   due contenitori impilati che devono tenere la stessa distanza fra
+   i pezzi che avevano prima, altrimenti ospiti e camere si
+   appiccicano al calendario. */
+.bw-col-cal, .bw-col-info {
+  display: flex; flex-direction: column; gap: var(--sp-md);
+}
 .bw-quote-home { gap: 10px; }
 .bw-camere-invito {
   margin: 0; font-size: .82rem; color: var(--ink-soft);
@@ -1125,6 +1132,45 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
    camera deve poterci entrare lo stesso, ma non promette un prezzo
    che non c'è. */
 .bw-camera.is-presa { opacity: .72; }
+
+/* Su schermo largo il blocco si distende invece di restare un
+   rettangolo in mezzo al vuoto: il calendario a sinistra, a destra
+   gli ospiti e le due camere affiancate. Così si vede tutto senza
+   scorrere, e soprattutto i due prezzi stanno sulla stessa riga —
+   è un confronto, e un confronto si legge di fianco, non in fila.
+
+   Sul telefono resta impilato: lì la colonna è una sola e metterci
+   due schede accanto vorrebbe dire due prezzi da 11 pixel. */
+@media (min-width: 901px) {
+  .booking-widget-home { max-width: 1000px; }
+  .booking-widget-home .bw-root {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 36px;
+  }
+  .booking-widget-home .bw-col-cal  { flex: 0 0 340px; }
+  .booking-widget-home .bw-col-info {
+    flex: 1 1 auto; min-width: 0;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+
+  .booking-widget-home .bw-camere { flex-direction: row; }
+  .booking-widget-home .bw-camera {
+    flex: 1 1 0;
+    min-width: 0;
+    /* In colonna il nome e il prezzo stanno comodi uno accanto
+       all'altro; a metà larghezza no, e il prezzo andrebbe a capo
+       da solo. Impilati restano leggibili e le due schede si
+       guardano alla stessa altezza. */
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 104px;
+  }
+  .booking-widget-home .bw-camera-prezzo { font-size: 1.45rem; }
+}
 
 /* L'altra camera, sulle stesse date. Sta in fondo al preventivo,
    dopo il dettaglio: non deve rubare la scena al prezzo che

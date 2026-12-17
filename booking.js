@@ -2384,12 +2384,24 @@ function buildShell() {
     /* La rassicurazione resta solo in fondo, attaccata al pulsante:
        lì serve, in cima era un cartello da saltare. */
 
+    /* In home le parti stanno in due colonne, che su schermo largo
+       si affiancano e sul telefono si impilano. Due contenitori
+       veri invece di una griglia sui figli sparsi: così le due
+       colonne possono allinearsi al centro l'una con l'altra, e il
+       calendario alto non lascia un buco sotto le camere. */
+    var colCal = root, colInfo = root;
+    if (S.confronto) {
+        colCal  = el('div', 'bw-col-cal');
+        colInfo = el('div', 'bw-col-info');
+        root.appendChild(colCal);
+        root.appendChild(colInfo);
+    }
 
     /* Calendario */
     var calWrap = el('div', 'bw-calendar');
     calWrap.setAttribute('role', 'group');
     calWrap.setAttribute('aria-label', t.pickDates);
-    root.appendChild(calWrap);
+    colCal.appendChild(calWrap);
     buildCalendar(calWrap);
 
     /* Scelto l'arrivo, il calendario cambia mestiere senza dirlo:
@@ -2400,7 +2412,7 @@ function buildShell() {
     var passo = el('div', 'bw-passo');
     passo.id = 'bw-passo';
     passo.hidden = true;
-    root.appendChild(passo);
+    colCal.appendChild(passo);
 
     /* Scrittura diretta delle date, per chi le sa già. In home no:
        lì si guarda, non si compila. Chi ha già le date in testa le
@@ -2427,13 +2439,13 @@ function buildShell() {
         group.appendChild(b);
     });
     guestsRow.appendChild(group);
-    root.appendChild(guestsRow);
+    colInfo.appendChild(guestsRow);
 
     /* Preventivo */
     var quote = el('div', 'bw-quote');
     quote.id = 'bw-quote';
     quote.setAttribute('aria-live', 'polite');
-    root.appendChild(quote);
+    colInfo.appendChild(quote);
 
     /* Azioni. In home non ce ne sono: una richiesta ha bisogno di
        una camera, e qui le camere sono due. Il pulsante che manda
