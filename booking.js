@@ -119,11 +119,11 @@ var I18N = {
         ctaEmailShort: 'Email',
         ctaCall:     'Chiama',
         ctaNote:     'Gratis e senza impegno. Rispondiamo entro poche ore.',
-        changeDates: 'Cambia date',
         youSave:     'Risparmi {amount}',
         fullPrice:   'Prezzo pieno',
         extend:      'Con {n} {nights} in più hai {amount} di sconto',
         emptyHint:   'Scegli le date per vedere il prezzo',
+        compareOpen: 'Vedi e richiedi',
         priceAsk:    'Te lo confermiamo nella risposta',
         stickyPick:  'Scegli le date',
         stickySend:  'Invia richiesta',
@@ -177,11 +177,11 @@ var I18N = {
         ctaEmailShort: 'Email',
         ctaCall:     'Call us',
         ctaNote:     'Free, no commitment. We reply within a few hours.',
-        changeDates: 'Change dates',
         youSave:     'You save {amount}',
         fullPrice:   'Full price',
         extend:      '{n} {nights} more gets you {amount} off',
         emptyHint:   'Choose your dates to see the price',
+        compareOpen: 'View and request',
         priceAsk:    'We confirm it in our reply',
         stickyPick:  'Choose dates',
         stickySend:  'Send request',
@@ -235,11 +235,11 @@ var I18N = {
         ctaEmailShort: 'Email',
         ctaCall:     'Appeler',
         ctaNote:     'Gratuit et sans engagement. Nous répondons en quelques heures.',
-        changeDates: 'Changer les dates',
         youSave:     'Vous économisez {amount}',
         fullPrice:   'Prix plein',
         extend:      '{n} {nights} de plus et vous avez {amount} de remise',
         emptyHint:   'Choisissez vos dates pour voir le prix',
+        compareOpen: 'Voir et demander',
         priceAsk:    'Nous le confirmons dans notre réponse',
         stickyPick:  'Choisir les dates',
         stickySend:  'Envoyer la demande',
@@ -293,11 +293,11 @@ var I18N = {
         ctaEmailShort: 'E-Mail',
         ctaCall:     'Anrufen',
         ctaNote:     'Kostenlos und unverbindlich. Wir antworten innerhalb weniger Stunden.',
-        changeDates: 'Daten ändern',
         youSave:     'Sie sparen {amount}',
         fullPrice:   'Normalpreis',
         extend:      '{n} {nights} mehr und Sie erhalten {amount} Rabatt',
         emptyHint:   'Wählen Sie Ihre Daten, um den Preis zu sehen',
+        compareOpen: 'Ansehen und anfragen',
         priceAsk:    'Wir bestätigen ihn in unserer Antwort',
         stickyPick:  'Daten wählen',
         stickySend:  'Anfrage senden',
@@ -351,11 +351,11 @@ var I18N = {
         ctaEmailShort: 'Email',
         ctaCall:     'Llamar',
         ctaNote:     'Gratis y sin compromiso. Respondemos en pocas horas.',
-        changeDates: 'Cambiar fechas',
         youSave:     'Ahorras {amount}',
         fullPrice:   'Precio completo',
         extend:      '{n} {nights} más y tienes {amount} de descuento',
         emptyHint:   'Elige tus fechas para ver el precio',
+        compareOpen: 'Ver y solicitar',
         priceAsk:    'Te lo confirmamos en nuestra respuesta',
         stickyPick:  'Elegir fechas',
         stickySend:  'Enviar solicitud',
@@ -390,7 +390,8 @@ var S = {
     box: null, root: null, sticky: null,
     inIn: null, inOut: null, manualTouched: false, applying: false,
     primaScelta: null,        /* il giorno cliccato per primo sul calendario */
-    piano: null              /* id della tariffa scelta; null = quella predefinita */
+    piano: null,              /* id della tariffa scelta; null = quella predefinita */
+    confronto: null          /* in home: le camere da mettere a confronto */
 };
 
 /* ============================================================
@@ -1040,25 +1041,45 @@ function isNotteWeekend(d) {
    foglio la copre. Ha sostituito la vecchia idea di "stagione". */
 function fuoriStagione(d) {
     if (!haListino()) return false;      /* listino giù: non chiudo niente */
-    return prezzoBase(midnight(d), S.room) === null;
+    var g = midnight(d);
+    /* Come per le notti prese: in home siamo chiusi solo se non c'è
+       un prezzo per nessuna delle due camere. Una riga del foglio
+       con il prezzo di una sola camera non deve poter cancellare
+       dal calendario la notte dell'altra. */
+    if (S.confronto) {
+        return S.confronto.every(function (c) { return prezzoBase(g, c.room) === null; });
+    }
+    return prezzoBase(g, S.room) === null;
 }
 
 /* Le notti già prese, dalla scheda disponibilita: Giacomo le copia
    a mano da Booking. Due stati, perché sul calendario si leggono
    diversi — "prenotazione" è un ospite, "chiusura" siamo noi che
    non apriamo — ma bloccano allo stesso modo. */
-function statoNotte(d) {
+function statoDi(room, d) {
     if (!haListino()) return 'libera';
-    var m = S.listino.disponibilita && S.listino.disponibilita[S.room];
+    var m = S.listino.disponibilita && S.listino.disponibilita[room];
     return (m && m[key(midnight(d))]) || 'libera';
 }
+function statoNotte(d) { return statoDi(S.room, d); }
 function occupata(d) { return statoNotte(d) !== 'libera'; }
 
 /* Non prenotabile: o siamo chiusi, o quella notte è di qualcun
    altro. Per il calendario è la stessa cosa — lì non ci si dorme —
-   e il motivo lo spiegano i messaggi, non questa funzione. */
+   e il motivo lo spiegano i messaggi, non questa funzione.
+
+   In home il calendario non è di una camera sola. Una notte si
+   spegne solo se è presa in tutte e due: con la regola di una
+   camera sola, una King occupata cancellerebbe dal calendario una
+   Deluxe libera, e si perderebbe la vendita senza che nessuno se
+   ne accorga. Quale delle due sia libera lo dicono le schede qui
+   sotto, che è il posto giusto per dirlo. */
 function nonPrenotabile(d) {
-    return fuoriStagione(d) || occupata(d);
+    if (fuoriStagione(d)) return true;
+    if (!S.confronto) return occupata(d);
+    return S.confronto.every(function (c) {
+        return statoDi(c.room, d) !== 'libera';
+    });
 }
 
 /* Prezzo di una notte dopo il punto 2: periodo più festivo o
@@ -1828,14 +1849,14 @@ function onDatesChange(selected) {
 
     /* Partenza troppo vicina: si sposta in avanti invece di essere
        rifiutata. Un calendario che non reagisce al clic sembra
-       rotto; uno che corregge da sé e lo dice si capisce. L'arrivo
-       è scelto fra quelli da cui il minimo ci sta, quindi questa
-       data esiste sempre. */
+       rotto. La correzione non si commenta più: la riga sotto i
+       campi era la frase di troppo, su un telefono dove ogni riga
+       si paga in scorrimento. Il calendario mostra le notti prese,
+       i campi si riempiono e il totale dice quante sono — chi
+       guarda vede cos'è successo, senza doverlo leggere. */
     var minNotti = minDaQui(a, nightsBetween(a, b));
-    var spostata = false;
     if (nightsBetween(a, b) < minNotti) {
         b = addDays(a, minNotti);
-        spostata = true;
         S.applying = true;
         S.fp.setDate([a, b], false);
         S.applying = false;
@@ -1846,7 +1867,6 @@ function onDatesChange(selected) {
     renderQuote();
     syncManualFields(true);
     renderPasso();
-    if (spostata) notaManuale(minMessage(a, minNotti));
 
     track('dates', {
         checkIn: a.toISOString().slice(0, 10),
@@ -2080,14 +2100,16 @@ function clearManualMarks() {
     });
 }
 
-/* Una spiegazione, non un errore: il colore resta quello normale
-   perché l'ospite non ha sbagliato niente, è il listino che chiede
-   un minimo di notti. */
-function notaManuale(msg) {
-    var h = manualHint();
-    if (h) { h.textContent = msg; h.className = 'bw-manual-hint'; }
-}
+/* Sotto i campi resta una riga sola: il formato della data. Le
+   spiegazioni che comparivano lì — il minimo di notti, il giorno
+   che ne pretende tre — erano giuste ma non servivano a decidere,
+   e su un telefono ogni riga in più allontana il pulsante.
 
+   Quello che resta sono gli errori veri, e solo quando l'ospite ha
+   scritto una data a mano: lì il campo diventa rosso e senza una
+   frase non si capirebbe perché. Una data impossibile, un periodo
+   fuori stagione o un soggiorno sotto il minimo si dicono ancora,
+   perché l'alternativa è un campo che rifiuta in silenzio. */
 function manualFail(msg, field) {
     var h = manualHint();
     if (h) { h.textContent = msg; h.className = 'bw-manual-hint is-bad'; }
@@ -2380,8 +2402,11 @@ function buildShell() {
     passo.hidden = true;
     root.appendChild(passo);
 
-    /* Scrittura diretta delle date, per chi le sa già */
-    buildManualEntry(root);
+    /* Scrittura diretta delle date, per chi le sa già. In home no:
+       lì si guarda, non si compila. Chi ha già le date in testa le
+       scrive nella pagina della camera, dove la richiesta parte
+       davvero. */
+    if (!S.confronto) buildManualEntry(root);
 
     /* Ospiti */
     var guestsRow = el('div', 'bw-guests');
@@ -2410,10 +2435,17 @@ function buildShell() {
     quote.setAttribute('aria-live', 'polite');
     root.appendChild(quote);
 
-    /* Azioni */
-    var actions = el('div', 'bw-actions');
-    actions.id = 'bw-actions';
-    root.appendChild(actions);
+    /* Azioni. In home non ce ne sono: una richiesta ha bisogno di
+       una camera, e qui le camere sono due. Il pulsante che manda
+       su WhatsApp senza aver scelto quale costringerebbe Giacomo a
+       richiedere il dato che il sito aveva già. Le due schede sono
+       l'azione: si tocca quella giusta e la richiesta parte di là,
+       con le date già addosso. */
+    if (!S.confronto) {
+        var actions = el('div', 'bw-actions');
+        actions.id = 'bw-actions';
+        root.appendChild(actions);
+    }
 
     renderQuote();
 }
@@ -2440,6 +2472,10 @@ function renderQuote() {
     var t = S.t, q = S.quote;
     box.innerHTML = '';
 
+    /* In home il preventivo non esiste: esistono due camere con due
+       prezzi. Strada diversa a schermo, stesso motore sotto. */
+    if (S.confronto) { renderConfronto(box); return; }
+
     if (!q) {
         /* Nessun doppione: il riquadro sparisce e resta solo
            l'invito a scegliere le date, nell'area azioni. */
@@ -2450,29 +2486,13 @@ function renderQuote() {
     }
     box.className = 'bw-quote';
 
-    /* Date scelte */
-    var head = el('div', 'bw-stay');
-    var legs = el('div', 'bw-stay-legs');
-    [[t.checkIn, q.checkIn], [t.checkOut, q.checkOut]].forEach(function (p) {
-        var leg = el('div', 'bw-leg');
-        leg.appendChild(el('span', 'bw-leg-label', p[0]));
-        leg.appendChild(el('strong', 'bw-leg-date', dateLong(p[1])));
-        legs.appendChild(leg);
-    });
-    head.appendChild(legs);
-
-    var change = el('button', 'bw-change', t.changeDates);
-    change.type = 'button';
-    change.addEventListener('click', function () {
-        S.fp.clear();
-        uncapRange();
-        S.quote = null;
-        renderQuote();
-        S.fp.jumpToDate(firstBookableDate(), true);
-        track('change_dates');
-    });
-    head.appendChild(change);
-    box.appendChild(head);
+    /* Le date non si ripetono qui. Erano già scritte due volte —
+       nel calendario e nei due campi, a mezzo dito di distanza — e
+       la terza copia costava quattro righe di scorrimento fra la
+       scelta e il prezzo, che è l'unica cosa per cui si arriva fin
+       qui. Anche "Cambia date" se ne va con loro: faceva esattamente
+       quello che fa "Svuota" accanto ai campi, due centimetri
+       sopra. */
 
     /* Totale */
     var totalRow = el('div', 'bw-total');
@@ -2591,6 +2611,89 @@ function renderQuote() {
 
     renderActions();
     renderSticky();
+}
+
+/* ---- la home: un calendario, due camere ----
+
+   Il pericolo qui ha un nome solo: che un prezzo finisca sotto la
+   camera sbagliata. Si evita in un modo, e si tiene quel modo fino
+   in fondo — un conto per volta, con la camera impostata prima e
+   rimessa subito dopo, e il prezzo scritto dentro la scheda che
+   porta il nome di quella camera. Mai due conti aperti insieme,
+   mai un prezzo che viaggia da solo senza il suo nome accanto.
+
+   Le schede ci sono sempre, anche senza date: chi arriva in home e
+   vuole solo vedere la camera deve poterci entrare con un tocco.
+   Il prezzo si aggiunge quando le date ci sono, e si porta dietro
+   anche gli ospiti e la tariffa scelta. */
+function renderConfronto(box) {
+    var t = S.t, q = S.quote;
+    var mia = S.room;
+
+    var lista = el('div', 'bw-camere');
+
+    S.confronto.forEach(function (c) {
+        S.room = c.room;
+
+        var libera = true, prezzo = null;
+        if (q) {
+            var cur = new Date(q.checkIn);
+            while (key(cur) < key(q.checkOut)) {
+                if (statoDi(c.room, cur) !== 'libera') { libera = false; break; }
+                cur = addDays(cur, 1);
+            }
+            if (libera) {
+                var suo = quoteFor(q.checkIn, q.checkOut, q.guests);
+                prezzo = (suo && suo.total !== null) ? suo : null;
+                if (!prezzo) libera = false;   /* senza prezzo non la si vende */
+            }
+        }
+
+        var card = el('a', 'bw-camera' + (q && !libera ? ' is-presa' : ''));
+        card.href = linkCamera(c, q, libera);
+
+        var sx = el('span', 'bw-camera-testo');
+        sx.appendChild(el('span', 'bw-camera-nome', c.name));
+        if (q) {
+            sx.appendChild(el('span', 'bw-camera-nota',
+                libera ? (q.nights + ' ' + nightWord(q.nights) + ' · ' +
+                          (q.guests === 1 ? t.guest1 : t.guest2))
+                       : t.otherBusy));
+        } else {
+            sx.appendChild(el('span', 'bw-camera-nota', t.compareOpen));
+        }
+        card.appendChild(sx);
+
+        if (prezzo) {
+            var dx = el('span', 'bw-camera-prezzo');
+            dx.appendChild(el('strong', null, money(prezzo.room)));
+            card.appendChild(dx);
+        }
+
+        card.addEventListener('click', function () {
+            track('home_camera', { room: c.room, nights: q ? q.nights : 0 });
+        });
+
+        lista.appendChild(card);
+        S.room = mia;
+    });
+
+    S.room = mia;
+
+    if (!q) box.appendChild(el('p', 'bw-camere-invito', t.emptyHint));
+    box.appendChild(lista);
+    box.className = 'bw-quote bw-quote-home';
+}
+
+/* Lo stesso passaggio di date del link fra le due camere, con la
+   stessa regola: se in quelle date la camera è presa, le date non
+   si passano — arrivarci per sentirsi dire di no sarebbe peggio
+   che arrivarci e basta. */
+function linkCamera(c, q, libera) {
+    if (!q || !libera) return c.url;
+    var piano = (q.piano && !q.piano.predefinito) ? ('&p=' + encodeURIComponent(q.piano.id)) : '';
+    return c.url + '?in=' + fmtISO(q.checkIn) + '&out=' + fmtISO(q.checkOut) +
+           '&g=' + q.guests + piano;
 }
 
 /* ---- la scelta della tariffa ----
@@ -2992,6 +3095,23 @@ function renderSticky() {
 /* ============================================================
    12. AVVIO
    ============================================================ */
+/* Le camere del confronto, lette dall'HTML: data-camera-1,
+   data-camera-1-nome, data-camera-1-url e così via. Ne servono
+   almeno due, o non è un confronto e si torna al widget normale —
+   meglio il comportamento di sempre che una home a metà. */
+function leggiCamereConfronto(box) {
+    if (!box.hasAttribute('data-confronto')) return null;
+    var out = [];
+    for (var i = 1; i <= 4; i++) {
+        var room = box.getAttribute('data-camera-' + i);
+        var nome = box.getAttribute('data-camera-' + i + '-nome');
+        var url  = box.getAttribute('data-camera-' + i + '-url');
+        if (!room || !nome || !url) continue;
+        out.push({ room: String(room).trim().toLowerCase(), name: nome, url: url });
+    }
+    return out.length >= 2 ? out : null;
+}
+
 function boot() {
     var box = document.getElementById('preventivo-box');
     if (!box) return;
@@ -3002,7 +3122,14 @@ function boot() {
     S.t      = I18N[S.lang];
     S.locale = LOCALES[S.lang];
 
-    S.room     = box.getAttribute('data-room') || 'king';
+    /* In home il widget mette a confronto le due camere invece di
+       preparare la richiesta per una sola. Nomi e indirizzi stanno
+       nell'HTML, uno per lingua: qui dentro non ci finisce né un
+       nome di camera né un indirizzo di pagina. */
+    S.confronto = leggiCamereConfronto(box);
+
+    S.room     = box.getAttribute('data-room') ||
+                 (S.confronto ? S.confronto[0].room : 'king');
     S.roomName = box.getAttribute('data-room-name') || 'Camera';
 
     /* L'altra camera: nome e indirizzo stanno nell'HTML, uno per
@@ -3060,6 +3187,8 @@ function boot() {
             giorniAllArrivo: giorniAllArrivo,
             nomePiano: nomePiano, condizioniPiano: condizioniPiano,
             leggiPiani: leggiPiani, buildMessage: buildMessage,
+            renderConfronto: renderConfronto, linkCamera: linkCamera,
+            leggiCamereConfronto: leggiCamereConfronto, statoDi: statoDi,
             dayProblem: dayProblem, rangeProblem: rangeProblem,
             componi: componi, avvisi: function () { return AVVISI; },
             buildShell: buildShell, renderQuote: renderQuote,
@@ -3073,7 +3202,9 @@ function boot() {
        stagione, e quindi su quale mese aprire il calendario. */
     loadPricing().then(function () {
         buildShell();
-        buildSticky();
+        /* Niente barra fissa in home: manderebbe una richiesta senza
+           sapere per quale camera. */
+        if (!S.confronto) buildSticky();
         dateDaLink();
     }).catch(function (e) {
         if (CONFIG.debug) console.error(e);

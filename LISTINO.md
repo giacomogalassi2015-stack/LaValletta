@@ -205,6 +205,29 @@ il prezzo di sempre e nessuna scelta di tariffa.
 
 ---
 
+## In home: un calendario, due camere
+
+Sopra "Le Nostre Camere" c'è un blocco che chiede le date e risponde con
+**i due prezzi**, uno per camera. Da lì non parte nessuna richiesta: si
+tocca la camera e si entra nella sua pagina con le date, gli ospiti e la
+tariffa già impostati.
+
+Non c'è niente da aggiornare: i prezzi arrivano dallo stesso foglio e li
+calcola lo stesso motore delle pagine camera, una camera per volta, con
+il prezzo scritto dentro la scheda che porta il nome di quella camera.
+
+Una regola vale solo lì: **una notte si spegne nel calendario di home
+solo se è presa in tutte e due le camere.** Se la King è presa e la
+Deluxe è libera, la notte resta scegliibile e la scheda della King dice
+"non disponibile in queste date". Altrimenti una camera libera sparirebbe
+dal calendario per colpa dell'altra.
+
+Se cambi il nome di una camera, cambialo anche nel blocco: sta
+nell'HTML delle cinque home, in `data-camera-1-nome` e
+`data-camera-2-nome`.
+
+---
+
 ## Il soggiorno minimo: guarda tutte le notti, non solo l'arrivo
 
 Se una notte dentro il soggiorno chiede tre notti, tre notti devono

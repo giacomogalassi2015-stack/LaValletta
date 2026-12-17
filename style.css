@@ -1083,6 +1083,49 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   opacity: .62;
 }
 
+/* In home il widget non deve allargarsi quanto il contenitore: un
+   calendario largo come lo schermo di un portatile sembra un
+   modulo da compilare, non una domanda veloce. */
+.booking-widget-home { max-width: 460px; margin-inline: auto; }
+
+/* La home: un calendario, due camere. Le schede sono grandi e
+   toccabili perché sono l'unica azione del blocco — da qui non
+   parte nessuna richiesta, si entra nella camera. Il prezzo sta
+   dentro la scheda, accanto al nome: un prezzo che galleggia fuori
+   da una scheda è un prezzo che prima o poi qualcuno attribuisce
+   alla camera sbagliata. */
+.bw-quote-home { gap: 10px; }
+.bw-camere-invito {
+  margin: 0; font-size: .82rem; color: var(--ink-soft);
+}
+.bw-camere { display: flex; flex-direction: column; gap: 10px; }
+.bw-camera {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--sp-sm);
+  min-height: 60px;
+  padding: 12px 14px;
+  border: 1px solid rgba(10, 25, 47, .12);
+  border-radius: 10px;
+  text-decoration: none; color: inherit;
+  transition: border-color .2s ease, background .2s ease;
+}
+.bw-camera:hover,
+.bw-camera:focus-visible {
+  border-color: var(--gold);
+  background: rgba(197, 160, 89, .07);
+}
+.bw-camera-testo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.bw-camera-nome  { font-weight: 600; font-size: .95rem; }
+.bw-camera-nota  { font-size: .78rem; color: var(--ink-soft); }
+.bw-camera-prezzo {
+  flex: 0 0 auto; white-space: nowrap;
+  font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700;
+}
+/* Presa in quelle date: resta aperta, perché chi vuole vedere la
+   camera deve poterci entrare lo stesso, ma non promette un prezzo
+   che non c'è. */
+.bw-camera.is-presa { opacity: .72; }
+
 /* L'altra camera, sulle stesse date. Sta in fondo al preventivo,
    dopo il dettaglio: non deve rubare la scena al prezzo che
    l'ospite sta guardando, ma deve esserci — se la camera scelta
@@ -1344,23 +1387,11 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 }
 .bw-quote.is-empty { display: none; }
 
-.bw-stay { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-sm); }
-.bw-stay-legs { display: flex; gap: var(--sp-md); flex-wrap: wrap; }
-.bw-leg { display: flex; flex-direction: column; gap: 3px; }
-.bw-leg-label {
-  font-size: .66rem; font-weight: 700; letter-spacing: 1px;
-  text-transform: uppercase; color: var(--ink-soft);
-}
-.bw-leg-date { font-size: .95rem; font-weight: 600; color: var(--ink); }
-.bw-change {
-  background: none; border: none; cursor: pointer;
-  color: var(--gold); font-family: var(--font-body); font-size: .78rem;
-  text-decoration: underline; padding: 6px; min-height: 44px; flex-shrink: 0;
-}
-
+/* Il totale apre il riquadro: le date non si ripetono più qui,
+   stanno nei campi subito sopra. Via anche la riga di separazione,
+   che adesso sarebbe un filo appeso al bordo del riquadro. */
 .bw-total {
   display: flex; align-items: center; justify-content: space-between; gap: var(--sp-sm);
-  border-top: 1px solid var(--line); padding-top: var(--sp-sm);
 }
 .bw-total-left { display: flex; flex-direction: column; gap: 3px; }
 .bw-total-label {
