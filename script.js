@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
         hamburger.addEventListener('click', () => {
             navLinks.classList.toggle('active');
             const icon = hamburger.querySelector('i');
+            body.classList.toggle('nav-open', navLinks.classList.contains('active'));
             if (icon) {
                 if (navLinks.classList.contains('active')) {
                     icon.classList.remove('fa-bars');
@@ -52,6 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.nav-links a').forEach(link => {
             link.addEventListener('click', () => {
                 navLinks.classList.remove('active');
+                body.classList.remove('nav-open');
                 body.style.overflow = 'auto';
                 const icon = hamburger.querySelector('i');
                 if(icon) {
@@ -341,4 +343,92 @@ window.addEventListener('load', function() {
   } else {
     initLightbox();
   }
+})();
+
+/* ============================================================
+   PRENOTA — il pulsante nel menu e la barra in basso sul telefono
+   ------------------------------------------------------------
+   Dove porta:
+   - in home al calendario "Controlla le tue date" (#prezzi);
+   - nelle camere al riquadro di prenotazione (#preventivo-box);
+   - altrove al calendario della home nella stessa lingua: lì è
+     un link normale, scritto nell'HTML.
+   La barra delle pagine camera la costruisce booking.js (dopo la
+   scelta delle date mostra prezzo e richiesta); qui si costruisce
+   quella di tutte le altre pagine, che porta al calendario e
+   basta: non manda nessuna richiesta.
+   Ogni clic su un elemento con data-cta va a Umami come bw_cta,
+   con la posizione (menu o barra) e la pagina.
+   ============================================================ */
+(function () {
+  var TESTO = {
+    it: 'Prenota – scegli le date',
+    en: 'Book – choose your dates',
+    fr: 'Réserver – choisir les dates',
+    de: 'Buchen – Daten wählen',
+    es: 'Reservar – elige las fechas'
+  };
+  var HOME = { it: '/ITA/index-ita', en: '/', fr: '/FR/index-fr', de: '/DE/index-de', es: '/ES/index-es' };
+
+  function contaClic(posizione) {
+    try {
+      if (window.umami && typeof window.umami.track === 'function') {
+        window.umami.track('bw_cta', { posizione: posizione, pagina: location.pathname });
+      }
+    } catch (e) {}
+  }
+
+  function avvia() {
+    var lang = (document.documentElement.lang || 'it').slice(0, 2).toLowerCase();
+    if (!TESTO[lang]) lang = 'it';
+    var box = document.getElementById('preventivo-box');
+    var inHome = !!(box && box.hasAttribute('data-confronto'));
+    var meta = box ? (inHome ? (document.getElementById('prezzi') || box) : box) : null;
+    var calmo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function vaiAlCalendario(e) {
+      if (!meta) return;                 /* link verso la home: lo fa il browser */
+      e.preventDefault();
+      meta.scrollIntoView({ behavior: (calmo && calmo.matches) ? 'auto' : 'smooth', block: 'start' });
+      /* Chi usa la tastiera riparte da lì, non dal menu. */
+      if (!meta.hasAttribute('tabindex')) meta.setAttribute('tabindex', '-1');
+      try { meta.focus({ preventScroll: true }); } catch (err) { meta.focus(); }
+    }
+
+    /* Un ascoltatore solo per tutti i pulsanti, anche quelli che
+       booking.js crea dopo. */
+    document.addEventListener('click', function (e) {
+      var c = e.target.closest && e.target.closest('[data-cta]');
+      if (c) contaClic(c.getAttribute('data-cta'));
+    });
+
+    document.querySelectorAll('a.nav-book').forEach(function (a) {
+      a.addEventListener('click', vaiAlCalendario);
+    });
+
+    /* Nelle pagine camera la barra è di booking.js. */
+    if (box && !inHome) return;
+
+    var bar = document.createElement('div');
+    bar.className = 'bw-sticky bw-sticky--cta';
+    var btn = document.createElement('a');
+    btn.className = 'bw-sticky-cta bw-sticky-cta--full';
+    btn.href = meta ? '#' + meta.id : HOME[lang] + '#prezzi';
+    btn.textContent = TESTO[lang];
+    btn.setAttribute('data-cta', 'barra');
+    btn.addEventListener('click', vaiAlCalendario);
+    bar.appendChild(btn);
+    document.body.appendChild(bar);
+    document.body.classList.add('bw-has-sticky');
+
+    /* In home sparisce quando il calendario è sullo schermo. */
+    if (box && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) {
+        bar.hidden = en[0].isIntersecting;
+      }, { threshold: 0 }).observe(box);
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia);
+  else avvia();
 })();

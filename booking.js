@@ -125,7 +125,7 @@ var I18N = {
         emptyHint:   'Scegli le date per vedere il prezzo',
         compareOpen: 'Vedi e richiedi',
         priceAsk:    'Te lo confermiamo nella risposta',
-        stickyPick:  'Scegli le date',
+        stickyPick:  'Prenota – scegli le date',
         stickySend:  'Invia richiesta',
         sending:     'Apro…',
         msgGreet:    'Ciao, vorrei prenotare la',
@@ -183,7 +183,7 @@ var I18N = {
         emptyHint:   'Choose your dates to see the price',
         compareOpen: 'View and request',
         priceAsk:    'We confirm it in our reply',
-        stickyPick:  'Choose dates',
+        stickyPick:  'Book – choose your dates',
         stickySend:  'Send request',
         sending:     'Opening…',
         msgGreet:    'Hello, I would like to book the',
@@ -241,7 +241,7 @@ var I18N = {
         emptyHint:   'Choisissez vos dates pour voir le prix',
         compareOpen: 'Voir et demander',
         priceAsk:    'Nous le confirmons dans notre réponse',
-        stickyPick:  'Choisir les dates',
+        stickyPick:  'Réserver – choisir les dates',
         stickySend:  'Envoyer la demande',
         sending:     'Ouverture…',
         msgGreet:    'Bonjour, je voudrais réserver la',
@@ -299,7 +299,7 @@ var I18N = {
         emptyHint:   'Wählen Sie Ihre Daten, um den Preis zu sehen',
         compareOpen: 'Ansehen und anfragen',
         priceAsk:    'Wir bestätigen ihn in unserer Antwort',
-        stickyPick:  'Daten wählen',
+        stickyPick:  'Buchen – Daten wählen',
         stickySend:  'Anfrage senden',
         sending:     'Wird geöffnet…',
         msgGreet:    'Hallo, ich möchte gerne buchen:',
@@ -357,7 +357,7 @@ var I18N = {
         emptyHint:   'Elige tus fechas para ver el precio',
         compareOpen: 'Ver y solicitar',
         priceAsk:    'Te lo confirmamos en nuestra respuesta',
-        stickyPick:  'Elegir fechas',
+        stickyPick:  'Reservar – elige las fechas',
         stickySend:  'Enviar solicitud',
         sending:     'Abriendo…',
         msgGreet:    'Hola, me gustaría reservar la',
@@ -2990,7 +2990,8 @@ function renderActions() {
 function focusCalendar() {
     var cal = S.root.querySelector('.bw-calendar');
     if (!cal) return;
-    cal.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var calmo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    cal.scrollIntoView({ behavior: calmo ? 'auto' : 'smooth', block: 'center' });
     cal.classList.add('is-pulsing');
     setTimeout(function () { cal.classList.remove('is-pulsing'); }, 1400);
 }
@@ -3062,28 +3063,22 @@ function buildSticky() {
     S.sticky = bar;
     renderSticky();
 
-    if (!('IntersectionObserver' in window)) return;
+    /* Lo spazio sotto la pagina c'è sempre, anche quando la barra
+       si nasconde: così il piè di pagina non salta su e giù, e i
+       contatti non finiscono mai sotto la barra. */
+    document.body.classList.add('bw-has-sticky');
 
-    /* Visibile da quando il widget entra in pagina, nascosta
-       quando i pulsanti veri sono già sullo schermo. */
-    var inBox = false, inActions = false;
-    function update() {
-        bar.hidden = !(inBox && !inActions);
-        document.body.classList.toggle('bw-has-sticky', !bar.hidden);
-    }
+    if (!('IntersectionObserver' in window)) { bar.hidden = false; return; }
+
+    /* La barra serve quando il riquadro NON si vede: sopra, prima
+       di arrivarci, e sotto, dopo averlo superato. Quando il
+       riquadro (calendario o pulsanti veri) è sullo schermo, i
+       pulsanti ci sono già e la barra sparisce. Prima era al
+       contrario: compariva sopra e spariva sotto. */
     new IntersectionObserver(function (e) {
-        inBox = e[0].isIntersecting || e[0].boundingClientRect.top < 0;
-        update();
+        bar.hidden = e[0].isIntersecting;
         if (e[0].isIntersecting) track('view');
     }, { threshold: 0 }).observe(S.box);
-
-    var actions = document.getElementById('bw-actions');
-    if (actions) {
-        new IntersectionObserver(function (e) {
-            inActions = e[0].isIntersecting;
-            update();
-        }, { threshold: 0.6 }).observe(actions);
-    }
 }
 
 function renderSticky() {
@@ -3092,11 +3087,14 @@ function renderSticky() {
     var t = S.t, q = S.quote;
     bar.innerHTML = '';
 
+    /* Prima delle date la barra è un pulsante solo: porta al
+       calendario e non manda niente. data-cta lo fa contare a
+       script.js come bw_cta, posizione barra. */
     if (!q) {
-        var hint = el('button', 'bw-sticky-cta', t.stickyPick);
+        var hint = el('button', 'bw-sticky-cta bw-sticky-cta--full', t.stickyPick);
         hint.type = 'button';
+        hint.setAttribute('data-cta', 'barra');
         hint.addEventListener('click', focusCalendar);
-        bar.appendChild(el('span', 'bw-sticky-info', t.tagline));
         bar.appendChild(hint);
         return;
     }

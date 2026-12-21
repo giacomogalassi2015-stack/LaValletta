@@ -2218,3 +2218,74 @@ footer::after {
 /* Riga "prenota direttamente" sotto il calendario della home */
 .book-direct-note { max-width: 460px; margin: var(--sp-md, 1rem) auto 0; text-align: center; font-size: .95rem; color: var(--ink-soft); }
 .book-direct-note i { color: var(--gold); margin-right: .35em; }
+
+/* ============================================================
+   PRENOTA — pillola nel menu e barra fissa sul telefono
+   ============================================================ */
+/* Oro scuro per il testo su fondo chiaro: l'oro del sito su avorio
+   non arriva al contrasto minimo. Il bordo resta oro pieno. */
+:root { --gold-ink: #8A6A2E; }
+
+/* L'unico elemento del menu fatto a pulsante. Specificità alta di
+   proposito: le regole del menu colorano tutti i link. */
+#navbar .nav-links a.nav-book,
+#navbar:not(.scrolled) .nav-links a.nav-book,
+#navbar.scrolled .nav-links a.nav-book {
+  display: inline-flex; align-items: center;
+  padding: 9px 22px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  color: var(--gold);
+  background: rgba(8, 18, 33, .35);
+  text-shadow: none;
+  line-height: 1;
+  transition: background-color .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease);
+}
+#navbar.scrolled .nav-links a.nav-book { color: var(--gold-ink); background: transparent; }
+#navbar .nav-links a.nav-book::after { display: none; }
+#navbar .nav-links a.nav-book:hover,
+#navbar .nav-links a.nav-book:focus-visible,
+#navbar.scrolled .nav-links a.nav-book:hover,
+#navbar.scrolled .nav-links a.nav-book:focus-visible {
+  background: var(--gold); border-color: var(--gold); color: var(--ink);
+}
+#navbar .nav-links a.nav-book:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+/* Sul telefono "Prenota" sta solo nella barra in basso: ripeterlo
+   nel menu a tendina sarebbe di troppo (scelta del titolare). */
+@media (max-width: 900px) {
+  .nav-links .nav-book-item { display: none; }
+}
+
+/* La barra in basso: pulsante a tutta larghezza prima delle date. */
+.bw-sticky-cta--full { flex: 1; justify-content: center; margin-left: 0; }
+.bw-sticky--cta .bw-sticky-cta--full,
+.bw-sticky .bw-sticky-cta--full { background: var(--ink); color: #fff; }
+
+/* Spazio sotto la pagina, area sicura dell'iPhone compresa. */
+@media (max-width: 900px) {
+  body.bw-has-sticky { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}
+/* Con il menu a tendina aperto la barra non serve. */
+body.nav-open .bw-sticky { display: none !important; }
+
+/* Il calendario raggiunto da un'ancora non finisce sotto il menu fisso. */
+#prezzi, #preventivo-box { scroll-margin-top: 90px; }
+#prezzi:focus, #preventivo-box:focus { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  #navbar .nav-links a.nav-book { transition: none; }
+}
+
+/* Con "Prenota" il menu ha una voce in più: spazi un po' più
+   stretti perché resti su una riga anche sui portatili. */
+@media (min-width: 1181px) and (max-width: 1440px) {
+  .nav-links { gap: 26px; }
+}
+@media (min-width: 901px) and (max-width: 1180px) {
+  #navbar { padding-inline: 24px; }
+  .nav-links { gap: 13px; }
+  .nav-links a { letter-spacing: .6px; font-size: .74rem; }
+  #navbar .nav-links a.nav-book { padding: 8px 14px; }
+  .logo { font-size: 1.25rem; white-space: nowrap; }
+}
