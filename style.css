@@ -2289,3 +2289,32 @@ body.nav-open .bw-sticky { display: none !important; }
   #navbar .nav-links a.nav-book { padding: 8px 14px; }
   .logo { font-size: 1.25rem; white-space: nowrap; }
 }
+
+/* ============================================================
+   RITMO DELLE SEZIONI DELLA HOME
+   Misurato il 22/12/2026. Prima, sul telefono, c'erano 80px tra
+   titolo e contenuto e solo 16px sotto la mappa e i prezzi: il
+   titolo sembrava staccato da ciò che presenta e la sezione dopo
+   attaccata. Su PC c'erano 100px sopra il titolo e 85 sotto.
+   Ora il titolo sta vicino al suo contenuto e ogni sezione ha
+   un respiro simile sopra e sotto.
+   Vale solo per le sezioni con .section-head, cioè la home: le
+   altre pagine usano .section-padding con spazi loro.
+   ============================================================ */
+.section-head { margin-top: 0; margin-bottom: 24px; }
+
+/* Il titolo prendeva il blu --ink anche su .bg-dark, che ha lo
+   stesso blu di fondo: "Live the Cinque Terre" era invisibile e
+   restava solo la scritta piccola sopra, con un buco sotto. */
+.bg-dark h2.section-title { color: #fff; }
+
+/* Il margine dell'ultimo elemento si sommava al padding: in fondo
+   a ogni sezione c'era uno spazio diverso. */
+.section-padding:has(> .container > .section-head) > .container > :last-child,
+.why-stay > p:last-child { margin-bottom: 0; }
+
+@media (max-width: 900px) {
+  .section-padding:has(> .container > .section-head) { padding-top: 24px; padding-bottom: 40px; }
+  .section-head { margin-top: 12px; margin-bottom: 8px; }
+  #camere .room-row:last-child .slider-container { margin-bottom: 0; }
+}
