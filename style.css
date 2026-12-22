@@ -2318,3 +2318,31 @@ body.nav-open .bw-sticky { display: none !important; }
   .section-head { margin-top: 12px; margin-bottom: 8px; }
   #camere .room-row:last-child .slider-container { margin-bottom: 0; }
 }
+
+/* ============================================================
+   RECENSIONI VERE SOTTO IL CALENDARIO (home)
+   Tre recensioni di Booking.com copiate dal testo originale, con
+   nome, paese e mese. Le traduzioni sono dichiarate. Booking non si
+   nomina e non si linka (scelta del titolare): chi legge deve
+   prenotare qui. Niente recensioni che parlano della presa in
+   stazione: dal 2027 l'arrivo può essere in self check-in.
+   Chiuse a 3 righe; "Leggi tutto" lo aggiunge script.js solo dove
+   il testo è più lungo.
+   ============================================================ */
+.guest-reviews { max-width: 1100px; margin: var(--sp-lg) auto 0; }
+.guest-reviews-head { text-align: center; font-family: var(--font-heading); font-size: 1.5rem; color: var(--ink); margin-bottom: var(--sp-md); }
+.guest-reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-md); }
+.guest-review { margin: 0; background: #fff; border-radius: var(--radius-sm); padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 2px 10px rgba(10, 25, 47, .06); }
+.guest-review blockquote { margin: 0; font-size: .98rem; line-height: 1.6; color: var(--ink); }
+.guest-review blockquote.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.guest-review-more { align-self: flex-start; background: none; border: 0; padding: 0; margin-top: -6px; font: inherit; font-size: .85rem; font-weight: 600; color: var(--gold); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.guest-review-more:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.guest-review blockquote::before { content: '\201C'; }
+.guest-review blockquote::after  { content: '\201D'; }
+.guest-review figcaption { font-size: .82rem; color: var(--ink-soft); margin-top: auto; }
+.guest-review-tr { display: block; font-style: italic; margin-top: 2px; }
+@media (max-width: 900px) {
+  .guest-reviews { margin-top: var(--sp-md); }
+  .guest-reviews-grid { grid-template-columns: 1fr; gap: 12px; }
+  .guest-review { padding: 18px 20px; }
+}

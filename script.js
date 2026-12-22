@@ -432,3 +432,37 @@ window.addEventListener('load', function() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia);
   else avvia();
 })();
+
+/* Recensioni della home chiuse a 3 righe. Il pulsante nasce solo
+   dove il testo è tagliato davvero, e si misura dopo i font: prima
+   le righe non sono quelle vere. Senza JavaScript restano aperte. */
+(function () {
+  function avvia() {
+    var box = document.querySelector('.guest-reviews');
+    if (!box) return;
+    var piu = box.getAttribute('data-more') || 'Read more';
+    var meno = box.getAttribute('data-less') || 'Show less';
+    var testi = box.querySelectorAll('.guest-review blockquote');
+    Array.prototype.forEach.call(testi, function (q) {
+      q.classList.add('is-clamped');
+      if (q.scrollHeight <= q.clientHeight + 2) { q.classList.remove('is-clamped'); return; }
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'guest-review-more';
+      b.textContent = piu;
+      b.setAttribute('aria-expanded', 'false');
+      b.addEventListener('click', function () {
+        var aperta = q.classList.toggle('is-clamped') === false;
+        b.textContent = aperta ? meno : piu;
+        b.setAttribute('aria-expanded', aperta ? 'true' : 'false');
+      });
+      q.parentNode.insertBefore(b, q.nextSibling);
+    });
+  }
+  var pronto = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { pronto.then(avvia); });
+  } else {
+    pronto.then(avvia);
+  }
+})();
