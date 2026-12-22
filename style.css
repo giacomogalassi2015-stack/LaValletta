@@ -2346,3 +2346,22 @@ body.nav-open .bw-sticky { display: none !important; }
   .guest-reviews-grid { grid-template-columns: 1fr; gap: 12px; }
   .guest-review { padding: 18px 20px; }
 }
+
+/* ============================================================
+   SEGNAPOSTO DEL CALENDARIO
+   Il widget si disegna quando arriva il listino da Google, a volte
+   dopo qualche secondo. Prima c'era un buco e poi la pagina saltava
+   giù di 400-700px. Ora lo spazio è tenuto e c'è un segno di
+   caricamento. Solo con JavaScript attivo (classe messa nella
+   <head>), e la rotellina si ferma da sola dopo una ventina di
+   secondi: il widget comunque si disegna, anche senza Google.
+   ============================================================ */
+.cdv-js .booking-widget .bw-root:empty { min-height: 690px; display: flex; align-items: center; justify-content: center; }
+.cdv-js .booking-widget .bw-root:empty::after {
+  content: ''; width: 30px; height: 30px; border-radius: 50%;
+  border: 3px solid rgba(197, 160, 89, .25); border-top-color: var(--gold);
+  animation: bw-attesa .9s linear 22;
+}
+@media (min-width: 901px) { .cdv-js .booking-widget-home .bw-root:empty { min-height: 370px; } }
+@keyframes bw-attesa { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cdv-js .booking-widget .bw-root:empty::after { animation: none; } }

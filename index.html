@@ -6,6 +6,29 @@
     <meta charset="UTF-8">
     <meta name="robots" content="index, follow">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+    /* Il listino del widget parte subito, senza aspettare booking.js.
+       I numeri devono restare uguali a CONFIG in booking.js: se non
+       combaciano booking.js ignora questa richiesta e rifà la sua. */
+    (function () {
+        document.documentElement.classList.add('cdv-js');
+        if (!window.fetch) return;
+        var id = '1wofzwEbKuvOG8T-o-ObywKQAWGnieR_RybeCmq4Zzs0',
+            g = { tariffe: 1453779250, promozioni: 376589316, festivita: 2086427023,
+                  impostazioni: 62946017, disponibilita: 1383489322, piani: 371461768 },
+            t = Date.now(), o = {};
+        Object.keys(g).forEach(function (n) {
+            var u = 'https://docs.google.com/spreadsheets/d/' + id + '/export?format=csv&gid=' + g[n];
+            var p = fetch(u + '&t=' + t).then(function (r) {
+                if (!r.ok) throw new Error(n + ': HTTP ' + r.status);
+                return r.text();
+            });
+            p.catch(function () {});
+            o[n] = { url: u, p: p };
+        });
+        window.CDV_PREFETCH = o;
+    })();
+    </script>
     <title>Rooms in Riomaggiore, Cinque Terre | Ca' della Valletta</title>
     <meta name="description" content="King and Deluxe rooms with air conditioning in the heart of Riomaggiore, 100 m from the station. Rated 9.5/10 on Booking. Check dates and book direct.">
 
@@ -23,7 +46,7 @@
     <link rel="preload" href="https://res.cloudinary.com/dkg0jfady/image/upload/f_auto,q_auto/v1771038943/Affittacamere-CA-DELLA-VALLETTA-Riomaggiore-camera-2-_m7h0fz.jpg" as="image">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
-    <link rel="stylesheet" href="/style.css?v=20261221-2">
+    <link rel="stylesheet" href="/style.css?v=20261222-1">
 
     <script>
     /* Umami vede il percorso e i soli parametri delle campagne. in, out, g,
@@ -47,7 +70,7 @@
     };
     </script>
 
-    <script defer src="https://cloud.umami.is/script.js"
+    <script async src="https://cloud.umami.is/script.js"
             data-website-id="7537c190-089e-4d62-a278-df98a30997f0"
             data-domains="cadellavalletta.it"
             data-before-send="cdvUmamiUrl"></script>
@@ -387,9 +410,9 @@
     </footer>
 
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js" defer></script>
-    <script src="/script.js?v=20261221-2" defer></script>
+    <script src="/script.js?v=20261222-1" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js" defer></script>
-    <script src="/booking.js?v=20261221-2" defer></script>
+    <script src="/booking.js?v=20261222-1" defer></script>
 
 </body>
 </html>

@@ -6,6 +6,29 @@
     <meta charset="UTF-8">
     <meta name="robots" content="index, follow">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+    /* Il listino del widget parte subito, senza aspettare booking.js.
+       I numeri devono restare uguali a CONFIG in booking.js: se non
+       combaciano booking.js ignora questa richiesta e rifà la sua. */
+    (function () {
+        document.documentElement.classList.add('cdv-js');
+        if (!window.fetch) return;
+        var id = '1wofzwEbKuvOG8T-o-ObywKQAWGnieR_RybeCmq4Zzs0',
+            g = { tariffe: 1453779250, promozioni: 376589316, festivita: 2086427023,
+                  impostazioni: 62946017, disponibilita: 1383489322, piani: 371461768 },
+            t = Date.now(), o = {};
+        Object.keys(g).forEach(function (n) {
+            var u = 'https://docs.google.com/spreadsheets/d/' + id + '/export?format=csv&gid=' + g[n];
+            var p = fetch(u + '&t=' + t).then(function (r) {
+                if (!r.ok) throw new Error(n + ': HTTP ' + r.status);
+                return r.text();
+            });
+            p.catch(function () {});
+            o[n] = { url: u, p: p };
+        });
+        window.CDV_PREFETCH = o;
+    })();
+    </script>
     <title>Deluxe Room Riomaggiore, Cinque Terre | Ca' della Valletta</title>
     <meta name="description" content="Elegant double room with king-size bed, private bathroom, air conditioning and WiFi in central Riomaggiore. Check availability and book direct.">
 
@@ -18,7 +41,7 @@
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
 
-        <link rel="stylesheet" href="/style.css?v=20261221-2">
+        <link rel="stylesheet" href="/style.css?v=20261222-1">
 
     <script>
     /* Umami vede il percorso e i soli parametri delle campagne. in, out, g,
@@ -42,7 +65,7 @@
     };
     </script>
 
-    <script defer src="https://cloud.umami.is/script.js"
+    <script async src="https://cloud.umami.is/script.js"
             data-website-id="7537c190-089e-4d62-a278-df98a30997f0"
             data-domains="cadellavalletta.it"
             data-before-send="cdvUmamiUrl"></script>
@@ -194,7 +217,7 @@
 
                     <p style="margin-bottom: 10px; font-size: 0.9rem; color: #666;"><strong>Comfort:</strong> Air-conditioned and soundproofed rooms.</p>
                     <p style="margin-bottom: 10px; font-size: 0.9rem; color: #666;"><strong>Breakfast:</strong> Not served. Tea and coffee kettle in every room.</p>
-                    <p style="margin-bottom: 10px; font-size: 0.9rem; color: #666;"><strong>Cancellation:</strong> Free up to 14 days before arrival.</p>
+                    <p style="margin-bottom: 10px; font-size: 0.9rem; color: #666;"><strong>Cancellation:</strong> free up to 14 days before arrival with the flexible rate. The non-refundable rate, if you choose it, cannot be refunded.</p>
                     <p style="margin-bottom: 0; font-size: 0.9rem; color: #666;"><strong>Terrace:</strong> Access to the common terrace, shared among guests.</p>
                 </div>
 
@@ -288,9 +311,9 @@
     </footer>
 
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script src="/script.js?v=20261221-2" defer></script>
+    <script src="/script.js?v=20261222-1" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
-    <script src="/booking.js?v=20261221-2"></script>
+    <script src="/booking.js?v=20261222-1"></script>
 
 </body>
 </html>

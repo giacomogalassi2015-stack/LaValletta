@@ -970,8 +970,18 @@ function loadPricing() {
 
     return Promise.all(nomi.map(function (n) {
         var inPiu = SCHEDE_IN_PIU.indexOf(n) !== -1;
-        return fetch(urlScheda(n) + '&t=' + Date.now())
-            .then(function (r) { if (!r.ok) throw new Error(n + ': HTTP ' + r.status); return r.text(); })
+        /* La pagina chiede il listino già nella <head>, appena si
+           apre, invece di aspettare questo file e flatpickr: sono
+           circa 3 secondi in meno prima del calendario. Si usa solo
+           se l'indirizzo è identico al nostro: se un giorno cambia
+           una scheda qui e non nella pagina, si richiede da capo
+           invece di leggere la scheda sbagliata. */
+        var pre = window.CDV_PREFETCH && window.CDV_PREFETCH[n];
+        var testo = (pre && pre.url === urlScheda(n) && pre.p)
+            ? pre.p
+            : fetch(urlScheda(n) + '&t=' + Date.now())
+                .then(function (r) { if (!r.ok) throw new Error(n + ': HTTP ' + r.status); return r.text(); });
+        return testo
             /* Una scheda in più che non risponde non può portarsi
                dietro il listino: si va avanti senza. */
             .catch(function (e) { if (!inPiu) throw e; console.warn('Listino: ' + e.message); return ''; });
