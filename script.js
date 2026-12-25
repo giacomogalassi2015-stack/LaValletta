@@ -28,6 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
             navLinks.classList.toggle('active');
             const icon = hamburger.querySelector('i');
             body.classList.toggle('nav-open', navLinks.classList.contains('active'));
+            hamburger.setAttribute('aria-expanded', String(navLinks.classList.contains('active')));
             if (icon) {
                 if (navLinks.classList.contains('active')) {
                     icon.classList.remove('fa-bars');
@@ -45,6 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
             link.addEventListener('click', () => {
                 navLinks.classList.remove('active');
                 body.classList.remove('nav-open');
+                hamburger.setAttribute('aria-expanded', 'false');
                 body.style.overflow = 'auto';
                 const icon = hamburger.querySelector('i');
                 if(icon) {
@@ -105,6 +107,19 @@ document.addEventListener('DOMContentLoaded', () => {
         // Ascoltatori bottoni (funzioneranno per tutte le lingue)
         if (prevBtn) prevBtn.addEventListener('click', (e) => { e.preventDefault(); updateRoomSlide(currentRoomSlide - 1); });
         if (nextBtn) nextBtn.addEventListener('click', (e) => { e.preventDefault(); updateRoomSlide(currentRoomSlide + 1); });
+
+        // Col dito: scorrimento orizzontale netto, lo scroll della pagina resta libero
+        let x0 = null, y0 = 0;
+        roomSlider.addEventListener('touchstart', (e) => {
+            x0 = e.touches.length === 1 ? e.touches[0].clientX : null;
+            y0 = e.touches[0].clientY;
+        }, { passive: true });
+        roomSlider.addEventListener('touchend', (e) => {
+            if (x0 === null) return;
+            const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+            x0 = null;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) updateRoomSlide(currentRoomSlide + (dx < 0 ? 1 : -1));
+        }, { passive: true });
     }
 
     /* --- 6. LAZY LOADING GOOGLE MAPS --- */
@@ -217,7 +232,8 @@ document.addEventListener('DOMContentLoaded', () => {
            if (urls && urls[targetLang]) {
                 // Cattura l'ancora attuale (es. "#territorio") e uniscila al nuovo URL
                 const currentHash = window.location.hash;
-                window.location.href = urls[targetLang] + currentHash;
+                const date = window.cdvDateScelte ? window.cdvDateScelte() : '';
+                window.location.href = urls[targetLang] + date + currentHash;
             }
         });
     }
@@ -359,6 +375,13 @@ window.addEventListener('load', function() {
     de: 'Buchen – Daten wählen',
     es: 'Reservar – elige las fechas'
   };
+  var SOTTO = {
+    it: 'Richiesta gratuita, nessun pagamento ora',
+    en: 'Free request, no payment now',
+    fr: 'Demande gratuite, aucun paiement maintenant',
+    de: 'Kostenlose Anfrage, jetzt keine Zahlung',
+    es: 'Solicitud gratuita, sin pago ahora'
+  };
   var HOME = { it: '/ITA/index-ita', en: '/', fr: '/FR/index-fr', de: '/DE/index-de', es: '/ES/index-es' };
 
   function contaClic(posizione) {
@@ -405,7 +428,10 @@ window.addEventListener('load', function() {
     var btn = document.createElement('a');
     btn.className = 'bw-sticky-cta bw-sticky-cta--full';
     btn.href = meta ? '#' + meta.id : HOME[lang] + '#prezzi';
-    btn.textContent = TESTO[lang];
+    btn.appendChild(document.createTextNode(TESTO[lang]));
+    var sotto = document.createElement('small');
+    sotto.textContent = SOTTO[lang];
+    btn.appendChild(sotto);
     btn.setAttribute('data-cta', 'barra');
     btn.addEventListener('click', vaiAlCalendario);
     bar.appendChild(btn);

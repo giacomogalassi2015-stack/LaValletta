@@ -15,7 +15,7 @@
     <link rel="alternate" hreflang="es" href="https://cadellavalletta.it/ES/galleria-es">
     <link rel="alternate" hreflang="x-default" href="https://cadellavalletta.it/galleria-en">
 
-    <link rel="stylesheet" href="/style.css?v=20261225-1">
+    <link rel="stylesheet" href="/min/style.css?v=84eecd31">
 
     <script>
     /* Umami vede il percorso e i soli parametri delle campagne. in, out, g,
@@ -79,12 +79,12 @@
 
     <nav id="navbar">
         <div class="nav-container">
-            <div class="logo">
+            <a class="logo" href="/">
                 <span class="logo-text">
                     Ca' della Valletta
                     <span class="sub-logo">CINQUE TERRE</span>
                 </span>
-            </div>
+            </a>
             <ul class="nav-links">
                 <li><a href="/">Home</a></li>
                 <li><a href="/camera-king-en">King Room</a></li>
@@ -93,19 +93,17 @@
                 <li><a href="/faq-en">F.A.Q.</a></li>
                 <li><a href="#contatti">Contact</a></li>
                 <li class="nav-wa-item"><a href="https://wa.me/393489617894?text=Hello%2C%20I%20have%20a%20question%20about%20Ca%27%20della%20Valletta%3A%20" data-umami-event="contatto_whatsapp" rel="noopener">WhatsApp</a></li>
-                <li class="lang-item">
-                    <select id="language-selector" name="language" aria-label="Select language" data-page="galleria">
+                <li class="nav-book-item"><a href="/#prezzi" class="nav-book" data-cta="menu" aria-label="Book: choose your dates and see prices">Book</a></li>
+            </ul>
+            <div class="nav-extras">
+                <select id="language-selector" name="language" aria-label="Select language" data-page="galleria">
                         <option value="it">🇮🇹 IT</option>
                         <option value="en" selected>🇬🇧 EN</option>
                         <option value="fr">🇫🇷 FR</option>
                         <option value="de">🇩🇪 DE</option>
                         <option value="es">🇪🇸 ES</option>
                     </select>
-                </li>
-                <li class="nav-book-item"><a href="/#prezzi" class="nav-book" data-cta="menu" aria-label="Book: choose your dates and see prices">Book</a></li>
-            </ul>
-            <div class="nav-extras">
-                <div class="hamburger"><i class="fas fa-bars"></i></div>
+                <button type="button" class="hamburger" aria-label="Menu" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
             </div>
         </div>
     </nav>
@@ -156,7 +154,7 @@
                 </div>
             </div>
             <div class="text-center" style="margin-top: 50px;">
-                <a href="/index#camere" class="btn-ghost-dark">Back to Rooms</a>
+                <a href="/index#prezzi" class="btn-ghost-dark">Back to Rooms</a>
             </div>
         </div>
     </section>
@@ -218,7 +216,7 @@
         <span class="lightbox__counter"></span>
     </div>
 
-    <script src="/script.js?v=20261225-1" defer></script>
+    <script src="/min/script.js?v=db8452ff" defer></script>
 
 </body>
 </html>

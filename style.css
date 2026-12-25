@@ -10,23 +10,9 @@
 @font-face {
   font-family: 'Montserrat';
   font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-  src: url('/font/subset-Montserrat-Light.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
   font-weight: 400;
   font-display: swap;
   src: url('/font/subset-Montserrat-Regular.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('/font/subset-Montserrat-Medium.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Montserrat';
@@ -380,7 +366,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .nav-links a:hover { color: var(--gold); }
 #navbar.scrolled .nav-links a:hover { color: var(--gold); }
 
-.nav-links .lang-item { list-style: none; display: flex; align-items: center; }
 
 .hamburger { display: none; font-size: 1.4rem; cursor: pointer; }
 
@@ -2079,21 +2064,6 @@ footer::after {
   #navbar.scrolled .nav-links a { color: white; font-size: 1.4rem; }
   .nav-links a::after { background: var(--gold); }
 
-  .nav-links .lang-item {
-    display: block;
-    margin-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    padding-top: 26px;
-    width: 100%;
-    text-align: center;
-  }
-  .nav-links .lang-item #language-selector {
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    font-size: 1rem;
-    padding: 10px 24px;
-    background: transparent;
-  }
 
   .section-padding { padding-top: 10px; padding-bottom: 16px; }
   h2.section-title { margin-bottom: 20px; }
@@ -2381,8 +2351,6 @@ body.nav-open .bw-sticky { display: none !important; }
 /* ============================================================
    Prezzo in testata, contatto WhatsApp, voti accanto alle recensioni
    ============================================================ */
-/* Lo spazio c'è già prima che arrivi il listino: il titolo non salta. */
-.hero-prezzo { display: block; min-height: 1.7em; color: #fff; letter-spacing: .06em; text-transform: none; font-size: 1.05rem; font-weight: 600; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
 .ico-wa { flex: 0 0 16px; color: var(--gold); }
 .bw-camera-diff { font-size: .8rem; color: var(--ink); }
 .guest-reviews .trust-badges-row { margin: 0 0 var(--sp-md); }
@@ -2468,3 +2436,115 @@ body.nav-open .bw-sticky { display: none !important; }
   .resources-grid { grid-template-columns: 1fr; gap: 14px; }
   .clickable-map-image { height: 300px; }
 }
+
+/* ============================================================
+   Home: foto delle camere nel calendario
+   ============================================================ */
+/* Sul telefono l'azione è la barra in basso. */
+@media (max-width: 900px) { .hero-cta { display: none; } }
+
+.bw-sticky .bw-sticky-cta--full { flex-direction: column; gap: 2px; line-height: 1.2; }
+.bw-sticky-cta--full small { font-size: .74rem; font-weight: 400; opacity: .85; }
+
+#camere { display: block; scroll-margin-top: 90px; }
+.bw-passo { flex-wrap: wrap; }
+.bw-passo-testo { flex: 1 1 0; }
+.bw-passo-min { flex: 0 0 100%; font-weight: 600; }
+
+.booking-widget-home .bw-camera-foto { flex: 0 0 100%; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 7px; }
+@media (max-width: 900px) {
+  .bw-camere.con-date .bw-camera-foto { flex: 0 0 76px; width: 76px; height: 76px; aspect-ratio: auto; }
+  /* Meno cornici una dentro l'altra: lo spazio va alle foto. */
+  .booking-widget-home .bw-quote-home { padding: 0; border: 0; background: none; box-shadow: none; }
+}
+@media (min-width: 901px) {
+  .booking-widget-home .bw-camera-foto { flex: 0 0 auto; }
+}
+
+/* ============================================================
+   Pagine camera: prima le foto, poi date, voti e informazioni
+   ============================================================ */
+.bw-cta-email { background: #fff; color: var(--ink); border-color: var(--ink); }
+.bw-cta-email:hover { background: var(--paper); }
+.bw-cta-email i { color: var(--gold); font-size: 1.1rem; }
+.bw-cta-copia { flex-grow: 1.35; padding: 0 8px; }
+.bw-cta-copia .bw-cta-text { white-space: normal; line-height: 1.2; }
+.bw-copiato { margin: 0; text-align: center; font-size: .82rem; color: var(--ink); }
+.bw-copiato:empty { display: none; }
+.gallery-overlay-btn { white-space: nowrap; }
+.page-hero .subtitle-location { color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .7); }
+
+@media (max-width: 900px) {
+  /* Le due colonne si sciolgono e i blocchi si mettono in fila. */
+  .room-detail-grid .detail-text,
+  .room-detail-grid .right-column-wrapper { display: contents; }
+  .room-detail-grid { gap: 24px; }
+  .detail-gallery-wrapper                  { order: 1; }
+  .room-detail-grid .booking-widget        { order: 2; }
+  .room-detail-grid .trust-badges-row      { order: 3; display: flex; flex-direction: row; gap: 10px; margin: 0; }
+  .room-detail-grid .h2-internal           { order: 4; margin-bottom: 0; }
+  .room-detail-grid .services-list         { order: 5; margin: 0; }
+  .room-detail-grid .policy-box            { order: 6; margin: 0 0 24px; }
+  .room-detail-grid .trust-card { flex: 1 1 0; min-width: 0; width: auto; margin: 0; }
+  .room-detail-grid .room-slider { height: 300px; aspect-ratio: auto; margin: 0; touch-action: pan-y; }
+  .room-detail-grid .services-list { padding: 20px 16px; }
+  .room-detail-grid .services-list ul { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 8px; }
+  .room-detail-grid .services-list li { font-size: .8rem; line-height: 1.25; gap: 8px; overflow-wrap: anywhere; hyphens: auto; }
+
+  /* Testata bassa: la foto vera è subito sotto. */
+  .hero.page-hero:has(.room-hero-meta) { height: 320px; min-height: 0; }
+  .hero.page-hero:has(.room-hero-meta) + .section-padding { padding-top: 24px; }
+  .page-hero:has(.room-hero-meta) .hero-content { padding-top: 56px; }
+  .page-hero:has(.room-hero-meta) .subtitle-type { display: none; }
+  .page-hero:has(.room-hero-meta) .subtitle-location { letter-spacing: 1.5px; }
+  .page-hero:has(.room-hero-meta) h1 { margin: 8px 0; }
+  .page-hero .room-hero-meta { gap: 8px; }
+}
+
+/* Lo sconto nelle schede della home */
+.bw-camera-prezzo { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+.bw-camera-promo { flex: 1 0 100%; margin: 0; }
+@media (min-width: 901px) {
+  .booking-widget-home .bw-camera-prezzo { flex-direction: row; align-items: baseline; gap: 8px; }
+  .booking-widget-home .bw-camera-promo { flex: 0 0 auto; width: 100%; }
+}
+
+/* ============================================================
+   Menu: lingua sempre in vista, logo che porta alla home
+   ============================================================ */
+.logo { text-decoration: none; }
+.hamburger { background: none; border: 0; padding: 0; color: inherit; font-family: inherit; }
+.nav-links { margin-left: auto; }
+.nav-extras { margin-left: 22px; flex: 0 0 auto; }
+@media (max-width: 900px) {
+  #navbar.scrolled { padding: 12px 20px; }
+  .nav-extras { margin-left: 0; gap: 6px; }
+  .hamburger { min-width: 44px; min-height: 44px; }
+  #language-selector { min-height: 40px; padding: 6px 8px; font-size: .8rem; }
+  .nav-links { margin: 0; flex-wrap: nowrap; justify-content: safe center; gap: 24px; padding: 84px 20px 32px; overflow-y: auto; height: 100dvh; box-sizing: border-box; }
+  .nav-links a { padding-block: 6px; }
+  /* Sopra il menu aperto, che è scuro, tutto torna chiaro. */
+  body.nav-open #navbar .logo,
+  body.nav-open #navbar .hamburger,
+  body.nav-open #navbar #language-selector { color: #fff; border-color: rgba(255, 255, 255, .5); }
+}
+/* Una riga sola anche nelle lingue con le voci più lunghe. */
+@media (min-width: 901px) { .logo { white-space: nowrap; } }
+@media (min-width: 1441px) { .nav-links { gap: 26px; } .nav-links a { letter-spacing: 1px; } }
+@media (min-width: 1181px) and (max-width: 1440px) {
+  .nav-links { gap: 20px; }
+  .nav-links a { font-size: .78rem; letter-spacing: .8px; }
+}
+@media (min-width: 1181px) and (max-width: 1260px) { .nav-links { gap: 14px; } .nav-links a { font-size: .74rem; letter-spacing: .4px; } }
+@media (min-width: 901px) and (max-width: 1180px) {
+  .nav-links { gap: 10px; }
+  .nav-links a { font-size: .68rem; letter-spacing: .2px; }
+  #navbar .nav-links a.nav-book { padding: 7px 11px; }
+  .logo { font-size: 1.1rem; }
+  .nav-extras { margin-left: 12px; }
+}
+@media (max-width: 900px) {
+  /* Con i prezzi davanti la descrizione l'ha già letta. */
+  .bw-camere.con-date .bw-camera-diff { display: none; }
+}
+@media (min-width: 901px) and (max-width: 980px) { .nav-links { gap: 7px; } .nav-links a { font-size: .64rem; letter-spacing: 0; } }

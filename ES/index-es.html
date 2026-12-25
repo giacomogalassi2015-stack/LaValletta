@@ -43,7 +43,7 @@
     <link rel="preload" href="https://res.cloudinary.com/dkg0jfady/image/upload/f_auto,q_auto/v1771038943/Affittacamere-CA-DELLA-VALLETTA-Riomaggiore-camera-2-_m7h0fz.jpg" as="image" media="(min-width: 901px)">
 
     <link rel="stylesheet" href="/vendor/flatpickr.min.css">
-    <link rel="stylesheet" href="/style.css?v=20261225-1">
+    <link rel="stylesheet" href="/min/style.css?v=84eecd31">
 
     <script>
     /* Umami vede il percorso e i soli parametri delle campagne. in, out, g,
@@ -91,9 +91,9 @@
       "checkinTime": "14:00",
       "checkoutTime": "11:00",
       "image": [
-        "https://res.cloudinary.com/dkg0jfady/image/upload/v1771038943/Affittacamere-CA-DELLA-VALLETTA-Riomaggiore-camera-2-_m7h0fz.jpg",
+        "https://res.cloudinary.com/dkg0jfady/image/upload/f_auto,q_auto/v1771038943/Affittacamere-CA-DELLA-VALLETTA-Riomaggiore-camera-2-_m7h0fz.jpg",
         "https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037765/3_m93t3i.jpg",
-        "https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037765/d3_zaoyrv.jpg"
+        "https://res.cloudinary.com/dkg0jfady/image/upload/e_gamma:45/w_800,c_limit,f_auto,q_auto/v1774054371/WhatsApp_Image_2026-03-21_at_01.40.46_2_zny3qg.jpg"
       ],
       "address": {
         "@type": "PostalAddress",
@@ -126,12 +126,12 @@
 
 <nav id="navbar">
     <div class="nav-container">
-        <div class="logo">
+        <a class="logo" href="/ES/index-es">
             <span class="logo-text">
                 Ca' della Valletta
                 <span class="sub-logo">CINQUE TERRE</span>
             </span>
-        </div>
+        </a>
         <ul class="nav-links">
             <li><a href="index-es">Inicio</a></li>
             <li><a href="camera-king-es">Habitación King</a></li>
@@ -141,21 +141,17 @@
             <li><a href="faq-es">F.A.Q.</a></li>
             <li><a href="#contatti">Contacto</a></li>
             <li class="nav-wa-item"><a href="https://wa.me/393489617894?text=Hola%2C%20tengo%20una%20pregunta%20sobre%20Ca%27%20della%20Valletta%3A%20" data-umami-event="contatto_whatsapp" rel="noopener">WhatsApp</a></li>
-            <li class="lang-item">
-                <select id="language-selector" name="language" aria-label="Seleccionar idioma" data-page="index">
+            <li class="nav-book-item"><a href="#prezzi" class="nav-book" data-cta="menu" aria-label="Reservar: elige las fechas y mira los precios">Reservar</a></li>
+        </ul>
+        <div class="nav-extras">
+            <select id="language-selector" name="language" aria-label="Seleccionar idioma" data-page="index">
                     <option value="it">🇮🇹 IT</option>
                     <option value="en">🇬🇧 EN</option>
                     <option value="fr">🇫🇷 FR</option>
                     <option value="de">🇩🇪 DE</option>
                     <option value="es" selected>🇪🇸 ES</option>
                 </select>
-            </li>
-            <li class="nav-book-item"><a href="#prezzi" class="nav-book" data-cta="menu" aria-label="Reservar: elige las fechas y mira los precios">Reservar</a></li>
-        </ul>
-        <div class="nav-extras">
-            <div class="hamburger">
-                <i class="fas fa-bars"></i>
-            </div>
+                <button type="button" class="hamburger" aria-label="Menú" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
         </div>
     </div>
 </nav>
@@ -169,26 +165,31 @@
         </div>
         <div class="hero-overlay"></div>
         <div class="hero-content">
-            <span class="hero-subtitle hero-prezzo" data-prezzo-da></span>
             <h1 class="hero-h1">Habitaciones en Riomaggiore,<br>Cinque Terre</h1>
-            <p class="hero-claim">Dos habitaciones en el centro del pueblo,<br>a 100 m de la estación</p>
-            <a href="#camere" class="btn-outline">Descubrir Habitaciones</a>
+            <p class="hero-claim">Duerme en el pueblo, a dos pasos del mar</p>
+            <a href="#prezzi" class="btn-outline hero-cta">Habitaciones y precios</a>
         </div>
     </header>
 
     <section id="prezzi" class="section-padding bg-paper-2">
         <div class="container">
             <div class="section-head text-center">
-                <span class="section-kicker">Precios y disponibilidad</span>
+                <span class="section-kicker">Nuestras dos habitaciones</span>
                 <h2 class="section-title">Consulta tus fechas</h2>
             </div>
+            <span id="camere"></span>
             <div class="booking-widget booking-widget-home" id="preventivo-box"
                  data-confronto
                  data-camera-1="king"   data-camera-1-nome="Habitación King"   data-camera-1-url="camera-king-es"
-                 data-camera-2="deluxe" data-camera-2-nome="Habitación Deluxe" data-camera-2-url="camera-deluxe-es">
+                 data-camera-1-nota="Vigas de madera y piedra vista"
+                 data-camera-1-foto="https://res.cloudinary.com/dkg0jfady/image/upload/c_fill,g_center,w_720,h_405,f_auto,q_auto/v1771037765/3_m93t3i.jpg"
+                 data-camera-2="deluxe" data-camera-2-nome="Habitación Deluxe" data-camera-2-url="camera-deluxe-es"
+                 data-camera-2-nota="La más amplia de las dos"
+                 data-camera-2-foto="https://res.cloudinary.com/dkg0jfady/image/upload/e_gamma:45/c_fill,g_center,w_720,h_405,f_auto,q_auto/v1774054371/WhatsApp_Image_2026-03-21_at_01.40.46_2_zny3qg.jpg">
                 <div class="bw-root"></div>
+                <noscript><p class="bw-noscript">Para ver las habitaciones y reservar: <a href="camera-king-es">Habitación King</a> · <a href="camera-deluxe-es">Habitación Deluxe</a> · <a href="#contatti">Contacto</a></p></noscript>
             </div>
-            <p class="book-direct-note"><i class="fas fa-check" aria-hidden="true"></i> Reserva directa: mejor precio, sin gastos de reserva</p>
+            <p class="book-direct-note"><i class="fas fa-check" aria-hidden="true"></i> Reserva directa con el propietario, sin gastos de reserva</p>
             <div class="guest-reviews" data-more="Leer más" data-less="Ver menos">
                 <p class="guest-reviews-head">Lo que dicen nuestros huéspedes</p>
             <div class="trust-badges-row">
@@ -216,63 +217,6 @@
                         <blockquote>Ubicación céntrica, habitación nueva, baño nuevo, todo muy limpio. Propietario amabilísimo y atento.</blockquote>
                         <figcaption><strong>Vasco</strong> · Italia · mayo de 2026<span class="guest-review-tr">Traducida del italiano</span></figcaption>
                     </figure>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="camere" class="section-padding">
-        <div class="container">
-            <div class="section-head text-center">
-                <span class="section-kicker">Nuestro Alojamiento</span>
-                <h2 class="section-title">Nuestras Habitaciones</h2>
-            </div>
-
-            <div class="room-showcase">
-                <div class="room-row">
-                    <div class="slider-container">
-                        <div class="slides-wrapper">
-                            <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037765/3_m93t3i.jpg" alt="Habitación King en Riomaggiore" class="slide active" loading="lazy" width="800" height="600">
-                            <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037766/2_mgkhpb.jpg" alt="Cama Habitación King Cinque Terre" class="slide" loading="lazy" width="800" height="600">
-                            <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037767/1_qturjg.jpg" alt="Baño Habitación King" class="slide" loading="lazy" width="800" height="600">
-                        </div>
-                        <button class="slider-btn prev-btn" aria-label="Imagen anterior"><i class="fas fa-chevron-left"></i></button>
-                        <button class="slider-btn next-btn" aria-label="Imagen siguiente"><i class="fas fa-chevron-right"></i></button>
-                        <h3 class="mobile-room-title">Habitación King</h3>
-                        <a href="camera-king-es" class="room-overlay-btn" aria-label="Información y reserva Habitación King">Info &amp; Reservar</a>
-                    </div>
-                    <div class="room-text">
-                        <span class="room-num">01 — Habitación King</span>
-                        <h3>Habitación King</h3>
-                        <p class="description">Cama king size, baño privado con ducha de lluvia, aire acondicionado independiente, insonorización y WiFi gratis. Para 1–2 huéspedes, con hervidor para té y café.</p>
-                        <div class="room-cta-row">
-                            <a href="camera-king-es" class="btn-gold-solid" aria-label="Descubrir detalles de la Habitación King">Saber más</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="room-showcase">
-                <div class="room-row reverse">
-                    <div class="slider-container">
-                        <div class="slides-wrapper">
-                            <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037765/d3_zaoyrv.jpg" alt="Habitación Deluxe en Riomaggiore" class="slide active" loading="lazy" width="800" height="600">
-                            <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037766/d1_c26ire.jpg" alt="Cama Habitación Deluxe Cinque Terre" class="slide" loading="lazy" width="800" height="600">
-                            <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037764/d2_lnozpv.jpg" alt="Baño Habitación Deluxe" class="slide" loading="lazy" width="800" height="600">
-                        </div>
-                        <button class="slider-btn prev-btn" aria-label="Imagen anterior"><i class="fas fa-chevron-left"></i></button>
-                        <button class="slider-btn next-btn" aria-label="Imagen siguiente"><i class="fas fa-chevron-right"></i></button>
-                        <h3 class="mobile-room-title">Habitación Deluxe</h3>
-                        <a href="camera-deluxe-es" class="room-overlay-btn" aria-label="Información y reserva Habitación Deluxe">Info &amp; Reservar</a>
-                    </div>
-                    <div class="room-text">
-                        <span class="room-num">02 — Habitación Deluxe</span>
-                        <h3>Habitación Deluxe</h3>
-                        <p class="description">La más amplia de las dos, con cama king size, baño privado con ducha de lluvia, aire acondicionado independiente, insonorización y WiFi gratis. Para 1–2 huéspedes, con hervidor para té y café.</p>
-                        <div class="room-cta-row">
-                            <a href="camera-deluxe-es" class="btn-gold-solid" aria-label="Descubrir detalles de la Habitación Deluxe">Saber más</a>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
@@ -382,10 +326,10 @@
         </div>
     </footer>
 
-    <script src="/script.js?v=20261225-1" defer></script>
+    <script src="/min/script.js?v=db8452ff" defer></script>
     <script src="/vendor/flatpickr.min.js" defer></script>
     <script src="/vendor/flatpickr-es.js" defer></script>
-    <script src="/booking.js?v=20261225-1" defer></script>
+    <script src="/min/booking.js?v=a56a7640" defer></script>
 
 </body>
 </html>

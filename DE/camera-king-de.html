@@ -46,7 +46,7 @@
 
 <link rel="stylesheet" href="/vendor/flatpickr.min.css">
 
-        <link rel="stylesheet" href="/style.css?v=20261225-1">
+        <link rel="stylesheet" href="/min/style.css?v=84eecd31">
 
     <script>
     /* Umami vede il percorso e i soli parametri delle campagne. in, out, g,
@@ -131,12 +131,12 @@
 
     <nav id="navbar">
         <div class="nav-container">
-            <div class="logo">
+            <a class="logo" href="/DE/index-de">
                 <span class="logo-text">
                     Ca' della Valletta
                     <span class="sub-logo">CINQUE TERRE</span>
                 </span>
-            </div>
+            </a>
             <ul class="nav-links">
                 <li><a href="index-de">Startseite</a></li>
                 <li><a href="camera-deluxe-de">Deluxe-Zimmer</a></li>
@@ -145,19 +145,17 @@
                 <li><a href="faq-de">F.A.Q.</a></li>
                 <li><a href="#contatti">Kontakt</a></li>
                 <li class="nav-wa-item"><a href="https://wa.me/393489617894?text=Hallo%2C%20ich%20habe%20eine%20Frage%20zu%20Ca%27%20della%20Valletta%3A%20" data-umami-event="contatto_whatsapp" rel="noopener">WhatsApp</a></li>
-                <li class="lang-item">
-                    <select id="language-selector" name="language" aria-label="Sprache auswählen" data-page="camera-king">
+                <li class="nav-book-item"><a href="#preventivo-box" class="nav-book" data-cta="menu" aria-label="Buchen: Daten wählen und Preise sehen">Buchen</a></li>
+            </ul>
+            <div class="nav-extras">
+                <select id="language-selector" name="language" aria-label="Sprache auswählen" data-page="camera-king">
                         <option value="it">🇮🇹 IT</option>
                         <option value="en">🇬🇧 EN</option>
                         <option value="fr">🇫🇷 FR</option>
                         <option value="de" selected>🇩🇪 DE</option>
                         <option value="es">🇪🇸 ES</option>
                     </select>
-                </li>
-                <li class="nav-book-item"><a href="#preventivo-box" class="nav-book" data-cta="menu" aria-label="Buchen: Daten wählen und Preise sehen">Buchen</a></li>
-            </ul>
-            <div class="nav-extras">
-                <div class="hamburger"><i class="fas fa-bars"></i></div>
+                <button type="button" class="hamburger" aria-label="Menü" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
             </div>
         </div>
     </nav>
@@ -220,11 +218,16 @@
                             <i class="fas fa-stairs"></i>
                             <span><strong>Zugang</strong><br>10 Stufen am Eingang, dann steile Innentreppen. Wir helfen Ihnen gern mit dem Gepäck.</span>
                         </div>
+                        <div class="policy-item">
+                            <i class="fas fa-mug-hot"></i>
+                            <span><strong>Frühstück</strong><br>Wird nicht angeboten. Wasserkocher für Tee und Kaffee in jedem Zimmer.</span>
+                        </div>
+                        <div class="policy-item">
+                            <i class="fas fa-calendar-days"></i>
+                            <span><strong>Stornierung</strong><br>Kostenlos bis 14 Tage vor Anreise mit dem flexiblen Tarif. Beim nicht erstattbaren Tarif, falls Sie ihn wählen, gibt es keine Erstattung.</span>
+                        </div>
                     </div>
 
-                    <p style="margin-bottom: 10px; font-size: 0.9rem; color: #666;"><strong>Frühstück:</strong> Wird nicht angeboten. Wasserkocher für Tee und Kaffee in jedem Zimmer.</p>
-                    <p style="margin-bottom: 10px; font-size: 0.9rem; color: #666;"><strong>Stornierung:</strong> kostenlos bis 14 Tage vor Anreise mit dem flexiblen Tarif. Beim nicht erstattbaren Tarif, falls Sie ihn wählen, gibt es keine Erstattung.</p>
-                    <p style="margin-bottom: 0; font-size: 0.9rem; color: #666;"><strong>Terrasse:</strong> Zugang zur Gemeinschaftsterrasse.</p>
                 </div>
 
                 <div class="right-column-wrapper">
@@ -253,8 +256,8 @@
                             <li><i class="fas fa-wifi"></i> Kostenloses WiFi</li>
                             <li><i class="fas fa-bed"></i> Bettwäsche &amp; Handtücher</li>
                             <li><i class="fas fa-pump-soap"></i> Pflegeset</li>
-                            <li><i class="fas fa-sun"></i> Sonnenterrasse</li>
-                            <li><i class="fas fa-volume-mute"></i> Schallisolierung</li>
+                            <li><i class="fas fa-sun"></i> Gemeinsame Sonnen&shy;terrasse</li>
+                            <li><i class="fas fa-volume-mute"></i> Schallschutz</li>
                             <li><i class="fas fa-mug-hot"></i> Wasserkocher Tee &amp; Kaffee</li>
                             <li><i class="fas fa-wind"></i> Haartrockner</li>
                         </ul>
@@ -323,10 +326,10 @@
         </div>
     </footer>
 
-    <script src="/script.js?v=20261225-1" defer></script>
+    <script src="/min/script.js?v=db8452ff" defer></script>
     <script src="/vendor/flatpickr.min.js"></script>
     <script src="/vendor/flatpickr-de.js"></script>
-    <script src="/booking.js?v=20261225-1"></script>
+    <script src="/min/booking.js?v=a56a7640"></script>
 
 </body>
 </html>
