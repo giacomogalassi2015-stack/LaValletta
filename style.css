@@ -489,13 +489,12 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   font-size: 0.8rem;
   letter-spacing: 1px;
   border-radius: 3px;
-  transition: background 0.3s var(--ease), transform .3s var(--ease), box-shadow .3s var(--ease);
+  transition: background 0.3s var(--ease);
   width: 100%;
   display: block;
   text-align: center;
-  box-shadow: 0 10px 24px rgba(197,160,89,.25);
 }
-.btn-gold-solid:hover { background: var(--primary); color: white; transform: translateY(-2px); box-shadow: 0 14px 28px rgba(10,25,47,.22); }
+.btn-gold-solid:hover { background: #a98443; color: white; }
 
 .btn-ghost-dark {
   display: inline-block;
@@ -810,7 +809,11 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   border-color: var(--gold);
 }
 
-.trust-logo  { height: 24px; width: auto; object-fit: contain; margin-bottom: 12px; filter: grayscale(10%); }
+/* I due marchi pesano uguale: quello di Google ha molto bianco
+   intorno, quindi il file va più alto. Lo spazio occupato è lo
+   stesso, così voti e stelle restano allineati. */
+.trust-logo  { height: 20px; width: auto; object-fit: contain; margin: 6px 0 12px; filter: grayscale(10%); }
+.trust-logo-google { height: 32px; margin: 0 0 6px; }
 .bg-dark .trust-logo { filter: grayscale(10%) brightness(0) invert(1); opacity: .9; }
 
 .trust-score       { font-family: var(--font-body); color: #111; margin-bottom: 5px; }
@@ -1065,17 +1068,7 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
    dentro la scheda, accanto al nome: un prezzo che galleggia fuori
    da una scheda è un prezzo che prima o poi qualcuno attribuisce
    alla camera sbagliata. */
-/* Le due colonne della home. Sul telefono non sono colonne: sono
-   due contenitori impilati che devono tenere la stessa distanza fra
-   i pezzi che avevano prima, altrimenti ospiti e camere si
-   appiccicano al calendario. */
-.bw-col-cal, .bw-col-info {
-  display: flex; flex-direction: column; gap: var(--sp-md);
-}
 .bw-quote-home { gap: 10px; }
-.bw-camere-invito {
-  margin: 0; font-size: .82rem; color: var(--ink-soft);
-}
 .bw-camere { display: flex; flex-direction: column; gap: 10px; }
 .bw-camera {
   display: flex; align-items: center; justify-content: space-between;
@@ -1127,18 +1120,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
    due schede accanto vorrebbe dire due prezzi da 11 pixel. */
 @media (min-width: 901px) {
   .booking-widget-home { max-width: 1000px; }
-  .booking-widget-home .bw-root {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 36px;
-  }
-  .booking-widget-home .bw-col-cal  { flex: 0 0 340px; }
-  .booking-widget-home .bw-col-info {
-    flex: 1 1 auto; min-width: 0;
-    display: flex; flex-direction: column; gap: 14px;
-  }
-
   .booking-widget-home .bw-camere { flex-direction: row; }
   .booking-widget-home .bw-camera {
     flex: 1 1 0;
@@ -2197,10 +2178,6 @@ footer::after {
 .why-stay-link:hover { color: var(--gold); }
 .why-stay-link i { display: inline-block; margin-left: .45em; }
 
-/* Riga "prenota direttamente" sotto il calendario della home */
-.book-direct-note { max-width: 460px; margin: var(--sp-md, 1rem) auto 0; text-align: center; font-size: .95rem; color: var(--ink-soft); }
-.book-direct-note i { color: var(--gold); margin-right: .35em; }
-
 /* ============================================================
    PRENOTA — pillola nel menu e barra fissa sul telefono
    ============================================================ */
@@ -2344,7 +2321,6 @@ body.nav-open .bw-sticky { display: none !important; }
   border: 3px solid rgba(197, 160, 89, .25); border-top-color: var(--gold);
   animation: bw-attesa .9s linear 22;
 }
-@media (min-width: 901px) { .cdv-js .booking-widget-home .bw-root:empty { min-height: 370px; } }
 @keyframes bw-attesa { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .cdv-js .booking-widget .bw-root:empty::after { animation: none; } }
 
@@ -2440,8 +2416,6 @@ body.nav-open .bw-sticky { display: none !important; }
 /* ============================================================
    Home: foto delle camere nel calendario
    ============================================================ */
-/* Sul telefono l'azione è la barra in basso. */
-@media (max-width: 900px) { .hero-cta { display: none; } }
 
 .bw-sticky .bw-sticky-cta--full { flex-direction: column; gap: 2px; line-height: 1.2; }
 .bw-sticky-cta--full small { font-size: .74rem; font-weight: 400; opacity: .85; }
@@ -2548,3 +2522,243 @@ body.nav-open .bw-sticky { display: none !important; }
   .bw-camere.con-date .bw-camera-diff { display: none; }
 }
 @media (min-width: 901px) and (max-width: 980px) { .nav-links { gap: 7px; } .nav-links a { font-size: .64rem; letter-spacing: 0; } }
+
+/* ============================================================
+   Home: la fascia delle date e la finestra del calendario
+   ============================================================ */
+.booking-widget-home { position: relative; top: auto; padding: 0; background: none; border: 0; box-shadow: none; }
+.booking-widget-home::before { content: none; }
+.booking-widget-home .bw-quote-home { padding: 0; border: 0; background: none; box-shadow: none; }
+.booking-widget-home .bw-camera { background: #fff; }
+
+.bw-fascia {
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--line); border-top: 3px solid var(--gold);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+.bw-fascia-date {
+  display: flex; padding: 4px 0; border: 0; background: none;
+  color: var(--ink); font-family: var(--font-body); text-align: left; cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.bw-fascia-date:hover .bw-fd-num { color: #8a6a2c; }
+.bw-fd { flex: 1 1 0; display: grid; grid-template-columns: auto 1fr; column-gap: 9px; align-items: center; }
+.bw-fd + .bw-fd { border-left: 1px solid var(--line); padding-left: 18px; }
+.bw-fd-lab { grid-column: 1 / -1; font-size: .74rem; color: var(--ink-soft); }
+.bw-fd-num {
+  font-family: var(--font-heading); font-size: 2.9rem; line-height: 1.1; font-weight: 700;
+  font-variant-numeric: lining-nums; transition: color .2s;
+}
+.bw-fd-lato { display: flex; flex-direction: column; font-size: .88rem; line-height: 1.3; }
+.bw-fd-lato > * { text-transform: capitalize; }
+.bw-fascia .bw-guests { margin: 0; }
+.bw-fascia-vai {
+  min-height: 50px; padding: 0 26px; border: 0; border-radius: var(--radius-sm);
+  background: var(--ink); color: #fff; cursor: pointer;
+  font-family: var(--font-body); font-size: .95rem; font-weight: 600; white-space: nowrap;
+}
+.bw-fascia-vai:hover { background: #000; }
+
+@media (min-width: 901px) {
+  .bw-fascia { flex-direction: row; align-items: center; gap: 28px; padding: 16px 24px; }
+  .bw-fascia-date { flex: 1 1 auto; }
+  .bw-fd { flex: 0 0 auto; padding-right: 24px; }
+  .bw-fd + .bw-fd { padding-left: 24px; }
+  .bw-fascia .bw-guests { flex: 0 0 auto; }
+  .bw-fascia .bw-guests-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+.bw-finestra {
+  position: fixed; inset: 0; margin: auto; padding: 0;
+  width: min(760px, calc(100vw - 24px)); max-width: none;
+  height: fit-content; max-height: calc(100dvh - 24px);
+  border: 0; border-radius: var(--radius-md);
+  background: #fff; color: var(--ink);
+  box-shadow: var(--shadow-lg); z-index: 99998;
+}
+.bw-finestra[open] { display: flex; flex-direction: column; }
+.bw-finestra::backdrop { background: rgba(8, 18, 33, .6); }
+.bw-finestra-aperta { overflow: hidden; }
+.bw-finestra-testa {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: center; position: relative;
+  min-height: 54px; border-bottom: 1px solid var(--line);
+}
+.bw-finestra-x {
+  position: absolute; right: 6px; top: 5px; width: 44px; height: 44px;
+  border: 0; background: none; color: var(--ink); font-size: 1.7rem; line-height: 1; cursor: pointer;
+}
+.bw-finestra-corpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 6px 20px 12px; }
+.bw-mesi { position: relative; display: flex; overflow-x: auto; scrollbar-width: none; margin-bottom: 8px; }
+.bw-mesi::-webkit-scrollbar { display: none; }
+.bw-mese {
+  flex: 1 0 68px; display: flex; flex-direction: column; align-items: center;
+  padding: 9px 4px; border: 0; border-bottom: 2px solid var(--line); background: none;
+  font-family: var(--font-body); font-size: .78rem; font-weight: 600; line-height: 1.4;
+  color: var(--ink-soft); cursor: pointer;
+}
+.bw-mese > span:first-child { text-transform: capitalize; }
+.bw-mese:hover { color: var(--ink); }
+.bw-mese.is-on { color: var(--ink); border-bottom-color: var(--ink); }
+
+/* Lo stesso calendario delle camere, senza la testata scura. */
+/* flatpickr misura la griglia a finestra chiusa e scrive larghezza
+   zero: qui comanda la finestra. */
+.bw-finestra .bw-calendar .flatpickr-calendar.inline { width: 100% !important; border: 0; box-shadow: none; border-radius: 0; }
+.bw-finestra .flatpickr-months { background: none; }
+.bw-finestra .flatpickr-current-month,
+.bw-finestra .flatpickr-current-month input.cur-year { color: var(--ink); opacity: 1; font-weight: 700; }
+.bw-finestra .flatpickr-current-month .cur-month { font-weight: 700; }
+.bw-finestra .flatpickr-prev-month,
+.bw-finestra .flatpickr-next-month { background: var(--paper-2); }
+.bw-finestra .bw-calendar .flatpickr-months svg,
+.bw-finestra .bw-calendar .flatpickr-months svg path { fill: var(--ink) !important; }
+.bw-finestra .flatpickr-weekdays { gap: 28px; }
+.bw-finestra .flatpickr-weekdaycontainer { flex: 1 1 0; }
+.bw-finestra .flatpickr-days { gap: 28px; padding-inline: 0; }
+.bw-finestra .dayContainer + .dayContainer { box-shadow: none; }
+.bw-finestra .bw-calendar .flatpickr-day.selected,
+.bw-finestra .bw-calendar .flatpickr-day.startRange,
+.bw-finestra .bw-calendar .flatpickr-day.endRange { background: var(--ink) !important; }
+
+.bw-finestra-piede {
+  flex: 0 0 auto; display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+  padding: 12px 20px; border-top: 1px solid var(--line);
+}
+.bw-finestra-conto { flex: 1 1 200px; font-size: .88rem; font-weight: 600; min-height: 1.4em; }
+.bw-finestra-ok, .bw-finestra-no {
+  min-height: 46px; padding: 0 26px; border-radius: var(--radius-sm); cursor: pointer;
+  border: 1px solid var(--ink); font-family: var(--font-body); font-size: .92rem; font-weight: 600;
+}
+.bw-finestra-ok { background: var(--ink); color: #fff; }
+.bw-finestra-ok:disabled { opacity: .4; cursor: default; }
+.bw-finestra-no { background: #fff; color: var(--ink); }
+.bw-fascia button:focus-visible, .bw-finestra button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .bw-finestra-corpo { padding-inline: 12px; }
+  .bw-finestra-piede { padding: 10px 12px; }
+  .bw-finestra-conto { flex-basis: 100%; }
+  .bw-finestra-ok, .bw-finestra-no { flex: 1 1 0; }
+}
+
+/* ============================================================
+   Home: l'apertura. Niente foto a tutto schermo: titolo, date e
+   le due camere sono la prima cosa che si vede.
+   ============================================================ */
+.apertura { padding: 92px 0 40px; }
+.apertura .container { max-width: 1320px; }
+.apertura-testa { margin: 6px 0 2px; }
+.apertura-testa h1 {
+  margin: 0; font-family: var(--font-heading); color: var(--ink);
+  font-size: clamp(1.75rem, 1.2rem + 2.3vw, 2.9rem); line-height: 1.12; letter-spacing: -.01em; text-wrap: balance;
+}
+.apertura-testa p { margin: 8px 0 0; font-size: 1.08rem; color: var(--ink-soft); text-wrap: balance; }
+.apertura .booking-widget-home { max-width: none; margin-block: 0; }
+.bw-fascia .bw-fd-num { font-size: 3.4rem; min-height: 1.1em; }
+.bw-fascia .bw-fd-lato { font-size: 1rem; }
+.bw-fascia-vai { min-height: 56px; font-size: 1.02rem; display: flex; align-items: center; justify-content: center; }
+.bw-fascia.is-attesa { pointer-events: none; }
+.bw-fascia.is-attesa .bw-fd-num { width: 1.9em; border-radius: var(--radius-sm); background: var(--paper-2); }
+.apertura .bw-camera-nome { font-family: var(--font-heading); font-size: 1.2rem; }
+@media (min-width: 901px) {
+  .apertura { padding: 104px 0 56px; }
+  .bw-fascia { padding: 20px 32px; }
+  .bw-fascia .bw-fd { padding-right: 38px; }
+  .bw-fascia .bw-fd + .bw-fd { padding-left: 38px; }
+  .bw-fascia .bw-fd-lab { font-size: .84rem; }
+  .bw-fascia .bw-fd-num { font-size: 4.4rem; }
+  .bw-fascia .bw-fd-lato { font-size: 1.15rem; }
+  .bw-fascia-vai { min-height: 62px; padding-inline: 38px; font-size: 1.1rem; }
+  .apertura .bw-camere { gap: 20px; }
+  .apertura .bw-camera-nome { font-size: 1.45rem; }
+  .apertura .bw-camera-diff { font-size: .95rem; }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .bw-fascia { gap: 16px; padding: 16px 20px; }
+  .bw-fascia .bw-fd { padding-right: 18px; }
+  .bw-fascia .bw-fd + .bw-fd { padding-left: 18px; }
+  .bw-fascia .bw-fd-num { font-size: 3.4rem; }
+  .bw-fascia-vai { padding-inline: 22px; }
+}
+
+@media (min-width: 901px) {
+  .apertura:has(.con-date) .apertura-testa h1 { font-size: 1.7rem; }
+}
+/* Con i prezzi davanti la frase sotto il titolo lascia il posto. */
+.apertura:has(.con-date) .apertura-testa p { display: none; }
+
+/* "Da sapere": centrato, con una prima frase che si fa leggere. */
+.why-stay { max-width: 720px; margin-inline: auto; text-align: center; }
+.why-stay p { font-size: 1.16rem; line-height: 1.65; color: var(--ink); font-weight: 500; text-wrap: balance; }
+.why-stay p.why-stay-lead { font-family: var(--font-heading); font-weight: 700; font-size: clamp(1.4rem, 1.15rem + 1vw, 1.9rem); line-height: 1.3; margin-bottom: .8em; }
+
+/* Menu e fascia delle date sono un blocco solo: bianco, a tutta
+   larghezza, senza stacco né ombre in mezzo. L'ombra larga dipinge i
+   lati fino al bordo dello schermo e il ritaglio la ferma sopra e sotto. */
+body.senza-testata:not(.nav-open) #navbar {
+  background: #fff; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+/* Il menu è alto 61-69px secondo lo schermo: la fascia comincia
+   sotto di lui, così non resta mai una riga scoperta. */
+.apertura { padding-top: 58px; }
+.apertura .bw-fascia { padding-top: 28px; }
+@media (min-width: 901px) { .apertura .bw-fascia { padding-top: 30px; } }
+.apertura .bw-fascia {
+  padding-inline: 0; border: 0; border-radius: 0;
+  box-shadow: 0 0 0 100vmax #fff; clip-path: inset(0 -100vmax);
+}
+.apertura-testa { margin-top: 14px; }
+/* Logo e lingua sulla stessa riga verticale di date e camere. */
+@media (min-width: 901px) {
+  body.senza-testata #navbar { padding-inline: 25px; }
+  body.senza-testata .nav-container { max-width: 1270px; }
+}
+
+/* Ospiti in home: una tendina, ferma su due. */
+.bw-tendina {
+  appearance: none; -webkit-appearance: none; box-sizing: border-box;
+  min-height: 48px; padding: 0 42px 0 16px; display: inline-flex; align-items: center;
+  border: 1px solid rgba(10, 25, 47, .3); border-radius: var(--radius-sm);
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%230A192F' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center;
+  color: var(--ink); font-family: var(--font-body); font-size: 1rem; font-weight: 600; cursor: pointer;
+}
+.bw-tendina:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+@media (min-width: 901px) { .bw-tendina { min-height: 62px; min-width: 164px; } }
+
+/* Tre o quattro ospiti: le due camere insieme, o l'unica rimasta. */
+.bw-gruppo { display: flex; flex-direction: column; gap: 14px; padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.bw-gruppo.is-una { border-color: var(--gold); }
+.bw-gruppo-testo { margin: 0; line-height: 1.5; color: var(--ink); }
+.bw-gruppo-azioni { display: flex; flex-direction: column; gap: 10px; }
+@media (min-width: 901px) {
+  .bw-gruppo { flex-direction: row; align-items: center; justify-content: space-between; gap: 32px; padding: 16px 20px; margin-bottom: 8px; }
+  .bw-gruppo-testo { flex: 0 1 auto; }
+  .bw-gruppo-azioni { flex: 0 0 auto; flex-direction: row; }
+  .bw-gruppo-azioni .bw-cta { width: auto; padding-inline: 20px; white-space: nowrap; }
+}
+
+/* Con le date scelte ogni scheda porta il suo preventivo: foto e nome
+   in testa, piccoli, poi il conto come nella pagina della camera. */
+.booking-widget-home .bw-camere.con-date { align-items: stretch; }
+.booking-widget-home .bw-camera.is-conto { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 12px; }
+.bw-camera.is-conto:hover { background: #fff; border-color: rgba(10, 25, 47, .12); }
+.bw-camera-testa { display: flex; align-items: center; gap: 14px; color: inherit; text-decoration: none; }
+.booking-widget-home .bw-camera.is-conto .bw-camera-foto,
+.booking-widget-home .con-date .is-presa .bw-camera-foto { flex: 0 0 auto; width: 76px; height: 76px; max-height: none; aspect-ratio: auto; }
+.bw-camera.is-conto .bw-camera-vai { flex: 0 0 auto; margin-top: auto; text-decoration: none; }
+.bw-camera.is-conto .bw-camera-vai:hover { background: #000; }
+.bw-camera-parte { font-family: var(--font-heading); font-size: 1.35rem; }
+.bw-camera .bw-detail-toggle, .bw-gruppo .bw-detail-toggle { margin-block: -6px; }
+.bw-gruppo-conto { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.bw-gruppo-titolo { font-family: var(--font-heading); font-size: 1.2rem; }
+.bw-gruppo-azioni .bw-cta-note { text-align: left; }
+@media (min-width: 901px) {
+  .booking-widget-home .bw-camera.is-conto { padding: 16px 18px; }
+  .booking-widget-home .bw-camera.is-conto .bw-camera-foto { width: 190px; height: 112px; }
+  .booking-widget-home .con-date .is-presa { flex-direction: row; align-items: flex-start; justify-content: flex-start; gap: 14px; padding: 16px 18px; }
+  .booking-widget-home .con-date .is-presa .bw-camera-foto { width: 190px; height: 112px; }
+  .bw-gruppo:has(.bw-gruppo-conto) { display: grid; grid-template-columns: 1.15fr 1fr; align-items: start; gap: 36px; padding: 20px 24px; }
+  .bw-gruppo:has(.bw-gruppo-conto) .bw-gruppo-azioni { flex-direction: column; }
+}

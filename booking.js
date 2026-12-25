@@ -105,12 +105,23 @@ var I18N = {
         errOrder:    'La partenza deve venire dopo l\'arrivo',
         pickDates:   'Scegli le date',
         pickMonth:   'Scegli il mese',
+        fatto:       'Fatto',
+        annulla:     'Annulla',
+        vediPrezzi:  'Vedi i prezzi',
         clearAll:    'Svuota',
         checkIn:     'Arrivo',
         checkOut:    'Partenza',
         guests:      'Ospiti',
         guest1:      '1 ospite',
         guest2:      '2 ospiti',
+        guestN:      '{n} ospiti',
+        grServono:   'Per {n} ospiti servono tutte e due le camere, da 2 persone ciascuna.',
+        grTitolo:    'Le due camere insieme, per {n} ospiti',
+        grUna:       'In queste date è libera solo la {room}, per 2 persone. Scrivici lo stesso: vediamo insieme come sistemare anche gli altri.',
+        grZero:      'In queste date non ci sono camere libere. Prova a cambiare date.',
+        msgDue:      'Ciao, vorrei prenotare tutte e due le camere.',
+        msgDueAsk:   'Potete confermarmi se sono disponibili? Grazie!',
+        msgUna:      'Ciao, siamo in {n} e vorremmo dormire a Riomaggiore. Sul sito vedo libera solo la {room}. Potete aiutarci a trovare una soluzione? Grazie!',
         night:       'notte',
         nights:      'notti',
         total:       'Totale',
@@ -138,7 +149,6 @@ var I18N = {
         emptyHint:   'Scegli le date per vedere il prezzo',
         compareOpen: 'Vedi e richiedi',
         priceAsk:    'Te lo confermiamo nella risposta',
-        stickyPick:  'Prenota – scegli le date',
         stickySend:  'Invia richiesta',
         sending:     'Apro…',
         msgGreet:    'Ciao, vorrei prenotare la',
@@ -172,12 +182,23 @@ var I18N = {
         errOrder:    'Check-out must be after check-in',
         pickDates:   'Choose your dates',
         pickMonth:   'Choose month',
+        fatto:       'Done',
+        annulla:     'Cancel',
+        vediPrezzi:  'See prices',
         clearAll:    'Clear',
         checkIn:     'Check-in',
         checkOut:    'Check-out',
         guests:      'Guests',
         guest1:      '1 guest',
         guest2:      '2 guests',
+        guestN:      '{n} guests',
+        grServono:   '{n} guests need both rooms, which sleep 2 people each.',
+        grTitolo:    'Both rooms together, for {n} guests',
+        grUna:       'Only the {room} is free on these dates, and it sleeps 2. Write to us anyway: we\'ll see together what we can do for the others.',
+        grZero:      'There are no free rooms on these dates. Try changing your dates.',
+        msgDue:      'Hello, I would like to book both rooms.',
+        msgDueAsk:   'Could you confirm they are available? Thank you!',
+        msgUna:      'Hello, there are {n} of us and we would like to stay in Riomaggiore. Your website shows only the {room} free. Could you help us find a solution? Thank you!',
         night:       'night',
         nights:      'nights',
         total:       'Total',
@@ -205,7 +226,6 @@ var I18N = {
         emptyHint:   'Choose your dates to see the price',
         compareOpen: 'View and request',
         priceAsk:    'We confirm it in our reply',
-        stickyPick:  'Book – choose your dates',
         stickySend:  'Send request',
         sending:     'Opening…',
         msgGreet:    'Hello, I would like to book the',
@@ -239,12 +259,23 @@ var I18N = {
         errOrder:    'Le départ doit suivre l\'arrivée',
         pickDates:   'Choisissez vos dates',
         pickMonth:   'Choisir le mois',
+        fatto:       'Valider',
+        annulla:     'Annuler',
+        vediPrezzi:  'Voir les prix',
         clearAll:    'Effacer',
         checkIn:     'Arrivée',
         checkOut:    'Départ',
         guests:      'Personnes',
         guest1:      '1 personne',
         guest2:      '2 personnes',
+        guestN:      '{n} personnes',
+        grServono:   'Pour {n} personnes, il faut les deux chambres, de 2 personnes chacune.',
+        grTitolo:    'Les deux chambres ensemble, pour {n} personnes',
+        grUna:       'À ces dates, une seule chambre est libre : {room}, pour 2 personnes. Écrivez-nous quand même : nous verrons ensemble comment loger les autres.',
+        grZero:      'Aucune chambre n\'est libre à ces dates. Essayez d\'autres dates.',
+        msgDue:      'Bonjour, je souhaite réserver les deux chambres.',
+        msgDueAsk:   'Pouvez-vous me confirmer leur disponibilité ? Merci !',
+        msgUna:      'Bonjour, nous sommes {n} et nous aimerions dormir à Riomaggiore. Sur votre site, une seule chambre est libre : {room}. Pouvez-vous nous aider à trouver une solution ? Merci !',
         night:       'nuit',
         nights:      'nuits',
         total:       'Total',
@@ -272,7 +303,6 @@ var I18N = {
         emptyHint:   'Choisissez vos dates pour voir le prix',
         compareOpen: 'Voir et demander',
         priceAsk:    'Nous le confirmons dans notre réponse',
-        stickyPick:  'Réserver – choisir les dates',
         stickySend:  'Envoyer la demande',
         sending:     'Ouverture…',
         msgGreet:    'Bonjour, je voudrais réserver la',
@@ -306,12 +336,23 @@ var I18N = {
         errOrder:    'Die Abreise muss nach der Anreise liegen',
         pickDates:   'Wählen Sie Ihre Daten',
         pickMonth:   'Monat wählen',
+        fatto:       'Fertig',
+        annulla:     'Abbrechen',
+        vediPrezzi:  'Preise ansehen',
         clearAll:    'Löschen',
         checkIn:     'Anreise',
         checkOut:    'Abreise',
         guests:      'Gäste',
         guest1:      '1 Gast',
         guest2:      '2 Gäste',
+        guestN:      '{n} Gäste',
+        grServono:   'Für {n} Gäste brauchen Sie beide Zimmer, jeweils für 2 Personen.',
+        grTitolo:    'Beide Zimmer zusammen, für {n} Gäste',
+        grUna:       'An diesen Daten ist nur ein Zimmer frei: {room}, für 2 Personen. Schreiben Sie uns trotzdem: Wir überlegen gemeinsam, wie wir die anderen unterbringen.',
+        grZero:      'An diesen Daten ist kein Zimmer frei. Versuchen Sie es mit anderen Daten.',
+        msgDue:      'Hallo, ich möchte gern beide Zimmer buchen.',
+        msgDueAsk:   'Können Sie mir bestätigen, ob sie frei sind? Vielen Dank!',
+        msgUna:      'Hallo, wir sind {n} Personen und möchten in Riomaggiore übernachten. Auf Ihrer Website ist nur ein Zimmer frei: {room}. Können Sie uns helfen, eine Lösung zu finden? Vielen Dank!',
         night:       'Nacht',
         nights:      'Nächte',
         total:       'Gesamt',
@@ -339,7 +380,6 @@ var I18N = {
         emptyHint:   'Wählen Sie Ihre Daten, um den Preis zu sehen',
         compareOpen: 'Ansehen und anfragen',
         priceAsk:    'Wir bestätigen ihn in unserer Antwort',
-        stickyPick:  'Buchen – Daten wählen',
         stickySend:  'Anfrage senden',
         sending:     'Wird geöffnet…',
         msgGreet:    'Hallo, ich möchte gerne buchen:',
@@ -373,12 +413,23 @@ var I18N = {
         errOrder:    'La salida debe ser posterior a la entrada',
         pickDates:   'Elige tus fechas',
         pickMonth:   'Elegir el mes',
+        fatto:       'Listo',
+        annulla:     'Cancelar',
+        vediPrezzi:  'Ver precios',
         clearAll:    'Borrar',
         checkIn:     'Entrada',
         checkOut:    'Salida',
         guests:      'Huéspedes',
         guest1:      '1 huésped',
         guest2:      '2 huéspedes',
+        guestN:      '{n} huéspedes',
+        grServono:   'Para {n} huéspedes hacen falta las dos habitaciones, de 2 personas cada una.',
+        grTitolo:    'Las dos habitaciones juntas, para {n} huéspedes',
+        grUna:       'En estas fechas solo está libre la {room}, para 2 personas. Escríbenos igualmente: vemos juntos cómo alojar a los demás.',
+        grZero:      'En estas fechas no hay habitaciones libres. Prueba a cambiar las fechas.',
+        msgDue:      'Hola, me gustaría reservar las dos habitaciones.',
+        msgDueAsk:   '¿Podéis confirmarme si están disponibles? ¡Gracias!',
+        msgUna:      'Hola, somos {n} y nos gustaría dormir en Riomaggiore. En la web veo libre solo la {room}. ¿Podéis ayudarnos a encontrar una solución? ¡Gracias!',
         night:       'noche',
         nights:      'noches',
         total:       'Total',
@@ -406,7 +457,6 @@ var I18N = {
         emptyHint:   'Elige tus fechas para ver el precio',
         compareOpen: 'Ver y solicitar',
         priceAsk:    'Te lo confirmamos en nuestra respuesta',
-        stickyPick:  'Reservar – elige las fechas',
         stickySend:  'Enviar solicitud',
         sending:     'Abriendo…',
         msgGreet:    'Hola, me gustaría reservar la',
@@ -435,9 +485,9 @@ var S = {
     guests: 2,
     fp: null,
     quote: null,
-    detailOpen: false,
+    dettagli: {},             /* quali dettagli per notte sono aperti */
     box: null, root: null, sticky: null,
-    vedeBox: true, vedeAzioni: true,   /* cosa c'è sullo schermo, per la barra fissa */
+    vedeAzioni: true,   /* cosa c'è sullo schermo, per la barra fissa */
     inIn: null, inOut: null, manualTouched: false, applying: false,
     primaScelta: null,        /* il giorno cliccato per primo sul calendario */
     piano: null,              /* id della tariffa scelta; null = quella predefinita */
@@ -495,6 +545,9 @@ function dateFull(d) {
             day: 'numeric', month: 'long', year: 'numeric'
         }).format(d);
     } catch (e) { return d.toLocaleDateString(); }
+}
+function contaOspiti(n) {
+    return n === 1 ? S.t.guest1 : n === 2 ? S.t.guest2 : S.t.guestN.replace('{n}', n);
 }
 function nightWord(n) { return n === 1 ? S.t.night : S.t.nights; }
 
@@ -1145,7 +1198,12 @@ function statoDi(room, d) {
     return (m && m[key(midnight(d))]) || 'libera';
 }
 function statoNotte(d) { return statoDi(S.room, d); }
-function occupata(d) { return statoNotte(d) !== 'libera'; }
+/* In home è occupata solo la notte presa in tutte e due le camere:
+   vale per il calendario e per le date che arrivano da un link. */
+function occupata(d) {
+    if (!S.confronto) return statoNotte(d) !== 'libera';
+    return S.confronto.every(function (c) { return statoDi(c.room, d) !== 'libera'; });
+}
 
 /* Non prenotabile: o siamo chiusi, o quella notte è di qualcun
    altro. Per il calendario è la stessa cosa — lì non ci si dorme —
@@ -1159,10 +1217,7 @@ function occupata(d) { return statoNotte(d) !== 'libera'; }
    sotto, che è il posto giusto per dirlo. */
 function nonPrenotabile(d) {
     if (fuoriStagione(d)) return true;
-    if (!S.confronto) return occupata(d);
-    return S.confronto.every(function (c) {
-        return statoDi(c.room, d) !== 'libera';
-    });
+    return occupata(d);
 }
 
 /* Prezzo di una notte dopo il punto 2: periodo più festivo o
@@ -1349,10 +1404,70 @@ var ICONE = {
 /* Quando una notte in più fa scattare — o allargare — uno sconto,
    vale la pena dirlo. Si guarda solo una o due notti avanti: oltre
    non è un suggerimento, è insistenza. */
+/* Rifà un preventivo con un'altra partenza o un'altra tariffa,
+   sapendo se è di una camera sola o di quelle della home. */
+function rifai(q, checkOut, piano) {
+    return q.camere ? quoteCamere(q.camere, q.checkIn, checkOut, piano)
+                    : quoteFor(q.checkIn, checkOut, q.guests, piano);
+}
+
+/* Il preventivo di una o più camere della home. Una camera per
+   volta, con lo stesso motore; poi si sommano le cifre già
+   arrotondate, così il totale è la somma di quello che si legge
+   nelle schede. null se in quelle date una camera è presa. */
+function quoteCamere(camere, checkIn, checkOut, piano) {
+    var mia = S.room, tutti = [], ok = true;
+    camere.forEach(function (c) {
+        S.room = c.room;
+        for (var d = new Date(checkIn); key(d) < key(checkOut); d = addDays(d, 1)) {
+            if (statoDi(c.room, d) !== 'libera') { ok = false; break; }
+        }
+        if (ok) tutti.push(quoteFor(checkIn, checkOut, ospitiIn(c), piano));
+    });
+    S.room = mia;
+    if (!ok || !tutti.length || tutti.indexOf(null) !== -1) return null;
+
+    var r = {}, k;
+    for (k in tutti[0]) r[k] = tutti[0][k];
+    r.camere = camere;
+    r.singoli = tutti;
+    if (tutti.length === 1) return r;
+
+    r.guests = S.guests;
+    if (tutti.some(function (x) { return x.total === null; })) {
+        r.total = r.room = r.cityTax = null;
+        r.promo = null; r.piano = null; r.perNight = [];
+        return r;
+    }
+    function somma(f) { return tutti.reduce(function (a, x) { return a + f(x); }, 0); }
+    r.room       = somma(function (x) { return x.room; });
+    r.cityTax    = somma(function (x) { return x.cityTax; });
+    r.total      = r.room + r.cityTax;
+    r.risparmio  = somma(function (x) { return x.risparmio; });
+    r.pianoExtra = somma(function (x) { return x.pianoExtra; });
+    r.perNight = tutti[0].perNight.map(function (n, i) {
+        return { date: n.date,
+                 price: somma(function (x) { return x.perNight[i].price; }),
+                 scontata: tutti.some(function (x) { return x.perNight[i].scontata; }) };
+    });
+    var nomi = [], conPromo = tutti.filter(function (x) { return x.promo; });
+    conPromo.forEach(function (x) {
+        var n = x.promo.etichetta || x.promo.nome;
+        if (nomi.indexOf(n) === -1) nomi.push(n);
+    });
+    r.promo = conPromo.length ? { etichetta: nomi.join(' + '), icona: conPromo[0].promo.icona } : null;
+    r.pienoSenzaPromo = r.promo ? r.room + r.risparmio : null;
+    if (tutti.some(function (x) { return (x.piano && x.piano.id) !== (r.piano && r.piano.id); })) r.piano = null;
+    return r;
+}
+
 function suggerimentoPiuNotti(q) {
     if (!q || q.total === null) return null;
     for (var k = 1; k <= 2; k++) {
-        var q2 = quoteFor(q.checkIn, addDays(q.checkOut, k), q.guests);
+        /* La notte in più dev'essere libera, o si offre uno sconto
+           su una camera già presa. */
+        if (!q.camere && occupata(addDays(q.checkOut, k - 1))) break;
+        var q2 = rifai(q, addDays(q.checkOut, k));
         if (!q2 || q2.total === null) break;            /* oltre non si prenota */
         if (q2.risparmio > q.risparmio) {
             /* Si dice lo sconto che si otterrebbe, non la
@@ -1521,7 +1636,7 @@ function buildMessage(q) {
         '',
         t.checkIn  + ': ' + dateLong(q.checkIn),
         t.checkOut + ': ' + dateLong(q.checkOut),
-        q.nights + ' ' + nightWord(q.nights) + ' · ' + (q.guests === 1 ? t.guest1 : t.guest2),
+        q.nights + ' ' + nightWord(q.nights) + ' · ' + contaOspiti(q.guests),
         '',
         /* Senza listino la riga del totale sparisce: meglio una riga
            in meno che una cifra campata in aria. */
@@ -1548,7 +1663,7 @@ function buildMessage(q) {
 function buildSubject(q) {
     return S.t.msgSubject + ' · ' + S.roomName + ' · ' +
            dateShort(q.checkIn) + ' – ' + dateShort(q.checkOut) + ' · ' +
-           (q.guests === 1 ? S.t.guest1 : S.t.guest2);
+           contaOspiti(q.guests);
 }
 
 /* Registra la richiesta lato server, se configurato. Non blocca
@@ -1600,6 +1715,8 @@ function disableRule(date) {
     return false;
 }
 
+var dueMesi = window.matchMedia('(min-width: 760px)');
+
 function buildCalendar(host) {
     var input = el('input', 'bw-fp-input');
     input.type = 'text';
@@ -1619,7 +1736,10 @@ function buildCalendar(host) {
            del mese dopo sembra appartenere a quello prima — e
            flatpickr vi applica regole diverse. Meglio un mese ben
            leggibile, più il salto rapido dal nome del mese. */
-        showMonths: 1,
+        /* In home il calendario sta in una finestra larga, con due
+           mesi: lì flatpickr nasconde da solo i giorni del mese
+           vicino e la confusione non c'è. Sul telefono resta uno. */
+        showMonths: S.confronto && dueMesi.matches ? 2 : 1,
         monthSelectorType: 'static',
         /* Scelta la partenza, flatpickr "chiude" il calendario e
            per farlo rimette il fuoco sul suo campo nascosto, che
@@ -1676,13 +1796,16 @@ function buildCalendar(host) {
             }
 
         },
-        onChange: onDatesChange
+        onChange: onDatesChange,
+        onMonthChange: segnaMese,
+        onYearChange: segnaMese
     });
 
     /* Si apre sul primo mese con date prenotabili */
     S.fp.jumpToDate(firstBookableDate(), true);
 
-    buildMonthJump(host);
+    /* In home i mesi stanno già in fila sopra il calendario. */
+    if (!S.confronto) buildMonthJump(host);
 
     host.addEventListener('click', function onFirst() {
         track('calendar_touch');
@@ -2292,6 +2415,7 @@ function syncManualFields(fromCalendar) {
    l'unico momento in cui serve. Dice cosa manca, fin dove si può
    andare quando c'è un limite, e offre la via d'uscita. */
 function renderPasso() {
+    renderFinestraConto();
     var box = document.getElementById('bw-passo');
     if (!box) return;
     var sel = (S.fp && S.fp.selectedDates) || [];
@@ -2468,29 +2592,20 @@ function buildManualEntry(root) {
    ============================================================ */
 function buildShell() {
     var t = S.t, root = S.root;
+    /* In home il titolo della pagina sta fra la fascia e le camere:
+       è scritto nell'HTML e si conserva. */
+    var titolo = S.confronto && root.querySelector('.apertura-testa');
     root.innerHTML = '';
+    if (S.confronto) { buildShellHome(titolo); return; }
 
     /* La rassicurazione resta solo in fondo, attaccata al pulsante:
        lì serve, in cima era un cartello da saltare. */
-
-    /* In home le parti stanno in due colonne, che su schermo largo
-       si affiancano e sul telefono si impilano. Due contenitori
-       veri invece di una griglia sui figli sparsi: così le due
-       colonne possono allinearsi al centro l'una con l'altra, e il
-       calendario alto non lascia un buco sotto le camere. */
-    var colCal = root, colInfo = root;
-    if (S.confronto) {
-        colCal  = el('div', 'bw-col-cal');
-        colInfo = el('div', 'bw-col-info');
-        root.appendChild(colCal);
-        root.appendChild(colInfo);
-    }
 
     /* Calendario */
     var calWrap = el('div', 'bw-calendar');
     calWrap.setAttribute('role', 'group');
     calWrap.setAttribute('aria-label', t.pickDates);
-    colCal.appendChild(calWrap);
+    root.appendChild(calWrap);
     buildCalendar(calWrap);
 
     /* Scelto l'arrivo, il calendario cambia mestiere senza dirlo:
@@ -2501,15 +2616,45 @@ function buildShell() {
     var passo = el('div', 'bw-passo');
     passo.id = 'bw-passo';
     passo.hidden = true;
-    colCal.appendChild(passo);
+    root.appendChild(passo);
 
-    /* Scrittura diretta delle date, per chi le sa già. In home no:
-       lì si guarda, non si compila. Chi ha già le date in testa le
-       scrive nella pagina della camera, dove la richiesta parte
-       davvero. */
-    if (!S.confronto) buildManualEntry(root);
+    /* Scrittura diretta delle date, per chi le sa già */
+    buildManualEntry(root);
 
-    /* Ospiti */
+    root.appendChild(buildGuests());
+
+    /* Preventivo */
+    var quote = el('div', 'bw-quote');
+    quote.id = 'bw-quote';
+    quote.setAttribute('aria-live', 'polite');
+    root.appendChild(quote);
+
+    /* Azioni */
+    var actions = el('div', 'bw-actions');
+    actions.id = 'bw-actions';
+    root.appendChild(actions);
+
+    renderQuote();
+}
+
+function buildGuests() {
+    var t = S.t;
+    /* In home una tendina ferma su due: chi è in tre o quattro la
+       apre e trova la richiesta per tutte e due le camere. */
+    if (S.confronto) {
+        var riga = el('label', 'bw-guests');
+        riga.appendChild(el('span', 'bw-guests-label', t.guests));
+        var tendina = el('select', 'bw-tendina');
+        for (var k = 1; k <= 2 * S.confronto.length; k++) {
+            var o = el('option', null, contaOspiti(k));
+            o.value = k;
+            tendina.appendChild(o);
+        }
+        tendina.value = S.guests;
+        tendina.addEventListener('change', function () { setGuests(+tendina.value); });
+        riga.appendChild(tendina);
+        return riga;
+    }
     var guestsRow = el('div', 'bw-guests');
     var gLabel = el('span', 'bw-guests-label', t.guests);
     gLabel.id = 'bw-guests-label';
@@ -2528,32 +2673,252 @@ function buildShell() {
         group.appendChild(b);
     });
     guestsRow.appendChild(group);
-    colInfo.appendChild(guestsRow);
+    return guestsRow;
+}
 
-    /* Preventivo */
+/* ---- la home: una fascia, e il calendario in una finestra ----
+
+   Nella fascia ci sono le date in grande, gli ospiti e un pulsante.
+   Appena si arriva la fascia propone il primo soggiorno possibile:
+   è solo una proposta, il prezzo compare quando l'ospite preme
+   "Vedi i prezzi" o sceglie date sue. Il calendario è lo stesso
+   delle pagine camera, con le stesse regole. */
+function propostaDate() {
+    var a = firstBookableDate();
+    return [a, addDays(a, minNottiPer(a))];
+}
+
+function buildShellHome(titolo) {
+    var t = S.t, root = S.root;
+
+    var fascia = el('div', 'bw-fascia');
+    var date = el('button', 'bw-fascia-date');
+    date.type = 'button';
+    date.id = 'bw-fascia-date';
+    date.setAttribute('aria-haspopup', 'dialog');
+    date.addEventListener('click', apriFinestra);
+    fascia.appendChild(date);
+    fascia.appendChild(buildGuests());
+
+    var vai = el('button', 'bw-fascia-vai', t.vediPrezzi);
+    vai.type = 'button';
+    vai.addEventListener('click', function () {
+        if (!S.quote) {
+            var p = propostaDate();
+            mettiDate(p[0], p[1]);
+            onDatesChange([p[0], p[1]]);
+        }
+        mostraCamere();
+    });
+    fascia.appendChild(vai);
+    root.appendChild(fascia);
+    if (titolo) root.appendChild(titolo);
+
     var quote = el('div', 'bw-quote');
     quote.id = 'bw-quote';
     quote.setAttribute('aria-live', 'polite');
-    colInfo.appendChild(quote);
+    root.appendChild(quote);
 
-    /* Azioni. In home non ce ne sono: una richiesta ha bisogno di
-       una camera, e qui le camere sono due. Il pulsante che manda
-       su WhatsApp senza aver scelto quale costringerebbe Giacomo a
-       richiedere il dato che il sito aveva già. Le due schede sono
-       l'azione: si tocca quella giusta e la richiesta parte di là,
-       con le date già addosso. */
-    if (!S.confronto) {
-        var actions = el('div', 'bw-actions');
-        actions.id = 'bw-actions';
-        root.appendChild(actions);
-    }
-
+    buildFinestra();
     renderQuote();
+}
+
+/* Una data come su un foglio di calendario: numero grande, mese e
+   giorno della settimana accanto. */
+function pezzoData(d, etichetta) {
+    function parte(o) {
+        return new Intl.DateTimeFormat(S.locale, o).format(d).replace('.', '');
+    }
+    var box = el('span', 'bw-fd');
+    box.appendChild(el('span', 'bw-fd-lab', etichetta));
+    box.appendChild(el('span', 'bw-fd-num', String(d.getDate())));
+    var lato = el('span', 'bw-fd-lato');
+    lato.appendChild(el('strong', null, parte({ month: 'short' })));
+    lato.appendChild(el('span', null, parte({ weekday: 'short' })));
+    box.appendChild(lato);
+    return box;
+}
+
+function renderFascia() {
+    var b = document.getElementById('bw-fascia-date');
+    if (!b) return;
+    var p = S.quote ? [S.quote.checkIn, S.quote.checkOut] : propostaDate();
+    b.innerHTML = '';
+    b.appendChild(pezzoData(p[0], S.t.checkIn));
+    b.appendChild(pezzoData(p[1], S.t.checkOut));
+    b.setAttribute('aria-label', S.t.pickDates + ': ' + dateLong(p[0]) + ' – ' + dateLong(p[1]));
+}
+
+/* Porta sul calendario un periodo già controllato, senza far
+   partire il conto. */
+function mettiDate(a, b) {
+    S.applying = true;
+    allowRange(a, b);
+    S.primaScelta = a;
+    S.fp.setDate([a, b], false);
+    S.fp.jumpToDate(a, true);
+    uncapRange();
+    S.applying = false;
+}
+
+function mostraCamere() {
+    var c = document.getElementById('bw-quote');
+    if (!c) return;
+    var r = c.getBoundingClientRect();
+    if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+    var calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    S.box.scrollIntoView({ behavior: calmo ? 'auto' : 'smooth', block: 'start' });
+}
+
+function buildFinestra() {
+    var t = S.t;
+    var f = el('dialog', 'bw-finestra');
+    f.setAttribute('aria-labelledby', 'bw-finestra-titolo');
+
+    var testa = el('div', 'bw-finestra-testa');
+    var h = el('strong', null, t.pickDates);
+    h.id = 'bw-finestra-titolo';
+    testa.appendChild(h);
+    var x = el('button', 'bw-finestra-x', '×');
+    x.type = 'button';
+    x.setAttribute('aria-label', t.annulla);
+    x.addEventListener('click', annullaFinestra);
+    testa.appendChild(x);
+    f.appendChild(testa);
+
+    var corpo = el('div', 'bw-finestra-corpo');
+    var mesi = el('div', 'bw-mesi');
+    mesi.setAttribute('role', 'group');
+    mesi.setAttribute('aria-label', t.pickMonth);
+    mesiPrenotabili().forEach(function (m) {
+        var b = el('button', 'bw-mese');
+        b.type = 'button';
+        b.setAttribute('data-mese', m.getFullYear() + '-' + m.getMonth());
+        b.appendChild(el('span', null,
+            new Intl.DateTimeFormat(S.locale, { month: 'short' }).format(m).replace('.', '')));
+        b.appendChild(el('span', null, String(m.getFullYear())));
+        b.addEventListener('click', function () {
+            S.fp.jumpToDate(m, true);
+            segnaMese();
+            track('month_jump');
+        });
+        mesi.appendChild(b);
+    });
+    corpo.appendChild(mesi);
+
+    var cal = el('div', 'bw-calendar');
+    cal.setAttribute('role', 'group');
+    cal.setAttribute('aria-label', t.pickDates);
+    corpo.appendChild(cal);
+    var passo = el('div', 'bw-passo');
+    passo.id = 'bw-passo';
+    passo.hidden = true;
+    corpo.appendChild(passo);
+    f.appendChild(corpo);
+
+    var piede = el('div', 'bw-finestra-piede');
+    var conto = el('span', 'bw-finestra-conto');
+    conto.setAttribute('aria-live', 'polite');
+    piede.appendChild(conto);
+    var no = el('button', 'bw-finestra-no', t.annulla);
+    no.type = 'button';
+    no.addEventListener('click', annullaFinestra);
+    piede.appendChild(no);
+    var ok = el('button', 'bw-finestra-ok', t.fatto);
+    ok.type = 'button';
+    ok.addEventListener('click', function () {
+        var sel = S.fp.selectedDates;
+        if (sel.length !== 2) return;
+        /* Confermata la proposta così com'era: il conto parte ora. */
+        if (!S.quote) onDatesChange([sel[0], sel[1]]);
+        chiudiFinestra();
+        mostraCamere();
+    });
+    piede.appendChild(ok);
+    f.appendChild(piede);
+
+    /* Esc e il tocco fuori valgono "Annulla". */
+    f.addEventListener('cancel', function (e) { e.preventDefault(); annullaFinestra(); });
+    f.addEventListener('mousedown', function (e) { if (e.target === f) annullaFinestra(); });
+
+    S.box.appendChild(f);
+    S.finestra = f;
+    S.finestraConto = conto;
+    S.finestraOk = ok;
+    buildCalendar(cal);
+
+    var cambia = function () {
+        tenendoIlMese(function () { S.fp.set('showMonths', dueMesi.matches ? 2 : 1); });
+    };
+    if (dueMesi.addEventListener) dueMesi.addEventListener('change', cambia);
+}
+
+function apriFinestra() {
+    var f = S.finestra, q = S.quote;
+    S.dateDiPrima = q ? [q.checkIn, q.checkOut] : null;
+    var p = S.dateDiPrima || propostaDate();
+    mettiDate(p[0], p[1]);
+    renderPasso();
+    /* I browser più vecchi non hanno showModal: si apre lo stesso,
+       lo stile la tiene ferma al centro. */
+    if (f.showModal) f.showModal(); else f.setAttribute('open', '');
+    document.documentElement.classList.add('bw-finestra-aperta');
+    segnaMese();
+    track('finestra_date');
+}
+
+function chiudiFinestra() {
+    var f = S.finestra;
+    if (f.close) f.close(); else f.removeAttribute('open');
+    document.documentElement.classList.remove('bw-finestra-aperta');
+    var b = document.getElementById('bw-fascia-date');
+    if (b) b.focus({ preventScroll: true });
+}
+
+/* Annullare rimette le date che c'erano prima di aprire. */
+function annullaFinestra() {
+    var p = S.dateDiPrima;
+    if (p) {
+        mettiDate(p[0], p[1]);
+        S.quote = quoteFor(p[0], p[1], S.guests);
+    } else {
+        S.quote = null;
+    }
+    renderQuote();
+    chiudiFinestra();
+}
+
+/* La fila dei mesi segue il calendario, frecce comprese. */
+function segnaMese() {
+    if (!S.finestra || !S.fp) return;
+    var k = S.fp.currentYear + '-' + S.fp.currentMonth;
+    var fila = S.finestra.querySelector('.bw-mesi');
+    Array.prototype.forEach.call(fila.children, function (b) {
+        var on = b.getAttribute('data-mese') === k;
+        b.classList.toggle('is-on', on);
+        if (on) {
+            b.setAttribute('aria-current', 'true');
+            fila.scrollLeft = b.offsetLeft - (fila.clientWidth - b.offsetWidth) / 2;
+        } else {
+            b.removeAttribute('aria-current');
+        }
+    });
+}
+
+function renderFinestraConto() {
+    if (!S.finestra) return;
+    var sel = (S.fp && S.fp.selectedDates) || [];
+    S.finestraOk.disabled = sel.length !== 2;
+    var n = sel.length === 2 ? nightsBetween(midnight(sel[0]), midnight(sel[1])) : 0;
+    S.finestraConto.textContent = n
+        ? dateShort(sel[0]) + ' – ' + dateShort(sel[1]) + ' · ' + n + ' ' + nightWord(n) : '';
 }
 
 function setGuests(n) {
     if (S.guests === n) return;
     S.guests = n;
+    var tendina = S.root.querySelector('.bw-tendina');
+    if (tendina) tendina.value = n;
     var btns = S.root.querySelectorAll('.bw-seg-btn');
     for (var i = 0; i < btns.length; i++) {
         var on = (i === n - 1);
@@ -2563,7 +2928,7 @@ function setGuests(n) {
     if (S.quote) {
         S.quote = quoteFor(S.quote.checkIn, S.quote.checkOut, n);
         renderQuote();
-    }
+    } else if (S.confronto) renderQuote();
     track('guests', { guests: n });
 }
 
@@ -2595,12 +2960,24 @@ function renderQuote() {
        quello che fa "Svuota" accanto ai campi, due centimetri
        sopra. */
 
+    corpoPreventivo(box, q, 'camera');
+    renderActions();
+    renderSticky();
+}
+
+/* Il preventivo com'è scritto ovunque: nella pagina della camera,
+   nelle schede della home e per le due camere insieme. Un codice
+   solo, così le cifre non possono raccontare due storie. "chiave"
+   distingue i preventivi che stanno nella stessa pagina. */
+function corpoPreventivo(box, q, chiave) {
+    var t = S.t;
+
     /* Totale */
     var totalRow = el('div', 'bw-total');
     var left = el('div', 'bw-total-left');
     left.appendChild(el('span', 'bw-total-label', t.total));
     left.appendChild(el('span', 'bw-total-meta',
-        q.nights + ' ' + nightWord(q.nights) + ' · ' + (q.guests === 1 ? t.guest1 : t.guest2)));
+        q.nights + ' ' + nightWord(q.nights) + ' · ' + contaOspiti(q.guests)));
     totalRow.appendChild(left);
     if (q.total === null) {
         totalRow.appendChild(el('span', 'bw-total-ask', t.priceAsk));
@@ -2647,7 +3024,7 @@ function renderQuote() {
     }
 
     /* Le tariffe fra cui scegliere, con il prezzo di ciascuna. */
-    renderPiani(box, q);
+    renderPiani(box, q, chiave);
 
     /* Una notte in più che fa scattare uno sconto si dice una
        volta sola, senza spingere. */
@@ -2668,21 +3045,19 @@ function renderQuote() {
     /* Senza listino non c'è niente da dettagliare: restano le date
        e i pulsanti, che bastano a far partire la richiesta. */
     if (q.total === null) {
-        renderActions();
-        renderSticky();
         return;
     }
 
     /* Dettaglio apribile */
-    var toggle = el('button', 'bw-detail-toggle', S.detailOpen ? t.hideDetail : t.showDetail);
+    var toggle = el('button', 'bw-detail-toggle', S.dettagli[chiave] ? t.hideDetail : t.showDetail);
     toggle.type = 'button';
-    toggle.setAttribute('aria-expanded', String(S.detailOpen));
-    toggle.setAttribute('aria-controls', 'bw-detail');
+    toggle.setAttribute('aria-expanded', String(S.dettagli[chiave]));
+    toggle.setAttribute('aria-controls', 'bw-detail-' + chiave);
     box.appendChild(toggle);
 
     var detail = el('div', 'bw-detail');
-    detail.id = 'bw-detail';
-    if (!S.detailOpen) detail.hidden = true;
+    detail.id = 'bw-detail-' + chiave;
+    if (!S.dettagli[chiave]) detail.hidden = true;
     q.perNight.forEach(function (n) {
         /* Solo la data e il prezzo finale: maggiorazioni e feste
            restano nei conti, non in faccia al cliente. */
@@ -2708,15 +3083,86 @@ function renderQuote() {
     box.appendChild(detail);
 
     toggle.addEventListener('click', function () {
-        S.detailOpen = !S.detailOpen;
-        detail.hidden = !S.detailOpen;
-        toggle.textContent = S.detailOpen ? t.hideDetail : t.showDetail;
-        toggle.setAttribute('aria-expanded', String(S.detailOpen));
-        if (S.detailOpen) track('detail_open');
+        S.dettagli[chiave] = !S.dettagli[chiave];
+        detail.hidden = !S.dettagli[chiave];
+        toggle.textContent = S.dettagli[chiave] ? t.hideDetail : t.showDetail;
+        toggle.setAttribute('aria-expanded', String(S.dettagli[chiave]));
+        if (S.dettagli[chiave]) track('detail_open');
     });
 
-    renderActions();
-    renderSticky();
+}
+
+/* Più di due ospiti: due nella camera più grande, che nell'HTML è
+   l'ultima, gli altri nella prima. */
+function ospitiIn(c) {
+    if (S.guests <= 2) return S.guests;
+    return c === S.confronto[S.confronto.length - 1] ? 2 : S.guests - 2;
+}
+
+/* Tre o quattro ospiti: servono tutte e due le camere. Se ci sono,
+   un totale solo e una richiesta sola. Se ne è rimasta una non si
+   lascia andare nessuno: lo si dice e si offre di scrivere. */
+function buildGruppo(q, libere) {
+    var t = S.t, n = S.guests;
+    function riempi(s, room) { return s.replace('{n}', n).replace('{room}', room || ''); }
+    var box = el('div', 'bw-gruppo');
+    if (!q) { box.appendChild(el('p', 'bw-gruppo-testo', riempi(t.grServono))); return box; }
+    if (!libere.length) { box.appendChild(el('p', 'bw-gruppo-testo', t.grZero)); return box; }
+
+    var date = [t.checkIn + ': ' + dateLong(q.checkIn), t.checkOut + ': ' + dateLong(q.checkOut),
+                q.nights + ' ' + nightWord(q.nights) + ' · ' + contaOspiti(n)];
+    var msg, tutte = libere.length === S.confronto.length;
+
+    if (tutte) {
+        var due = quoteCamere(libere, q.checkIn, q.checkOut);
+        var conto = el('div', 'bw-gruppo-conto');
+        conto.appendChild(el('strong', 'bw-gruppo-titolo', riempi(t.grTitolo)));
+        corpoPreventivo(conto, due, 'due');
+        box.appendChild(conto);
+
+        msg = [t.msgDue, ''].concat(date, '', libere.map(function (c, i) {
+            var x = due.singoli[i];
+            return c.name + ': ' + contaOspiti(x.guests) + (x.total === null ? '' : ', ' + money(x.room));
+        }));
+        if (due.total !== null) {
+            msg.push(t.total + ': ' + money(due.room));
+            if (due.cityTax) msg.push(t.taxOut + ': ' + money(due.cityTax));
+            if (due.promo) msg.push(t.msgOffer + ': ' + due.promo.etichetta);
+            if (due.piano && !due.piano.predefinito) msg.push(t.msgPlan + ': ' + nomePiano(due.piano));
+        }
+        msg.push('', t.msgDueAsk);
+    } else {
+        box.className += ' is-una';
+        box.appendChild(el('p', 'bw-gruppo-testo', riempi(t.grUna, libere[0].name)));
+        msg = [riempi(t.msgUna, libere[0].name), ''].concat(date);
+    }
+    msg = msg.join('\n');
+    var oggetto = t.msgSubject + ' · ' + dateShort(q.checkIn) + ' – ' + dateShort(q.checkOut) + ' · ' + contaOspiti(n);
+
+    var azioni = el('div', 'bw-gruppo-azioni');
+    [['whatsapp', 'bw-cta-primary', 'fab fa-whatsapp', t.ctaWhatsapp,
+      'https://wa.me/' + CONFIG.phone + '?text=' + encodeURIComponent(msg)],
+     ['email', 'bw-cta-email', 'fas fa-envelope', t.ctaEmail,
+      'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent(oggetto) + '&body=' + encodeURIComponent(msg)]
+    ].forEach(function (x) {
+        var a = el('a', 'bw-cta ' + x[1]);
+        a.href = x[4];
+        a.rel = 'noopener';
+        a.appendChild(el('i', x[2]));
+        a.appendChild(el('span', 'bw-cta-text', x[3]));
+        a.addEventListener('click', function () {
+            track('submit', { channel: x[0], from: 'home', nights: q.nights, guests: n,
+                              room: tutte ? 'entrambe' : 'solo_' + libere[0].room });
+            ricadutaContatti();
+        });
+        azioni.appendChild(a);
+    });
+    if (tutte) {
+        azioni.appendChild(el('p', 'bw-cta-note', t.ctaRisposta + '. ' + t.ctaNote));
+        azioni.appendChild(buildPatti(due));
+    }
+    box.appendChild(azioni);
+    return box;
 }
 
 /* ---- la home: un calendario, due camere ----
@@ -2734,94 +3180,67 @@ function renderQuote() {
    anche gli ospiti e la tariffa scelta. */
 function renderConfronto(box) {
     var t = S.t, q = S.quote;
-    var mia = S.room;
-
+    var gruppo = S.guests > 2;
     var lista = el('div', 'bw-camere' + (q ? ' con-date' : ''));
 
+    var libere = q ? S.confronto.filter(function (c) {
+        return quoteCamere([c], q.checkIn, q.checkOut);
+    }) : [];
+    var tutte = gruppo && libere.length === S.confronto.length;
+
     S.confronto.forEach(function (c) {
-        S.room = c.room;
+        var suo = libere.indexOf(c) !== -1 ? quoteCamere([c], q.checkIn, q.checkOut) : null;
+        var url = linkCamera(c, suo || q, !!suo);
+        function conta() { track('home_camera', { room: c.room, nights: q ? q.nights : 0 }); }
 
-        var libera = true, prezzo = null;
-        if (q) {
-            var cur = new Date(q.checkIn);
-            while (key(cur) < key(q.checkOut)) {
-                if (statoDi(c.room, cur) !== 'libera') { libera = false; break; }
-                cur = addDays(cur, 1);
-            }
-            if (libera) {
-                var suo = quoteFor(q.checkIn, q.checkOut, q.guests);
-                prezzo = (suo && suo.total !== null) ? suo : null;
-                if (!prezzo) libera = false;   /* senza prezzo non la si vende */
-            }
+        /* Senza preventivo la scheda intera è un link. Con il
+           preventivo dentro ci sono pulsanti (tariffa, dettaglio), e
+           un pulsante in un link non ci può stare: sono link la
+           testa della scheda e "Scegli questa camera". */
+        var card = el(suo ? 'div' : 'a', 'bw-camera' + (q && !suo ? ' is-presa' : '') + (suo ? ' is-conto' : ''));
+        var testa = card;
+        if (suo) {
+            testa = el('a', 'bw-camera-testa');
+            card.appendChild(testa);
         }
+        testa.href = url;
+        testa.addEventListener('click', conta);
 
-        var card = el('a', 'bw-camera' + (q && !libera ? ' is-presa' : ''));
-        card.href = linkCamera(c, q, libera);
-
-        /* Le foto delle camere in home stanno solo qui. Grandi finché
-           si guarda; scelte le date diventano miniature (via CSS), così
-           i due prezzi si confrontano in una schermata. */
         if (c.foto) {
             var foto = el('img', 'bw-camera-foto');
-            foto.loading = 'lazy';
-            foto.width = 720; foto.height = 405;
+            foto.width = 1000; foto.height = 563;
             foto.alt = c.name;
             foto.src = c.foto;
-            card.appendChild(foto);
+            testa.appendChild(foto);
         }
 
         var sx = el('span', 'bw-camera-testo');
         sx.appendChild(el('span', 'bw-camera-nome', c.name));
         /* Cosa cambia fra le due, dove si confrontano i prezzi. */
         if (c.nota) sx.appendChild(el('span', 'bw-camera-diff', c.nota));
-        if (q) {
-            sx.appendChild(el('span', 'bw-camera-nota',
-                libera ? (q.nights + ' ' + nightWord(q.nights) + ' · ' +
-                          (q.guests === 1 ? t.guest1 : t.guest2))
-                       : t.otherBusy));
-        } else {
-            sx.appendChild(el('span', 'bw-camera-nota', t.compareOpen));
-        }
-        card.appendChild(sx);
+        if (!suo) sx.appendChild(el('span', 'bw-camera-nota', q ? t.otherBusy : t.compareOpen));
+        testa.appendChild(sx);
 
-        if (prezzo) {
-            var dx = el('span', 'bw-camera-prezzo');
-            /* Come nella pagina della camera: pieno barrato, prezzo vero
-               e il nome dello sconto. Solo se lo sconto c'è davvero. */
-            var scontato = prezzo.promo && prezzo.risparmio > 0;
-            if (scontato && prezzo.pienoSenzaPromo > prezzo.room) {
-                var pieno = el('s', 'bw-total-full', money(prezzo.pienoSenzaPromo));
-                pieno.setAttribute('aria-label', t.fullPrice + ' ' + money(prezzo.pienoSenzaPromo));
-                dx.appendChild(pieno);
-            }
-            dx.appendChild(el('strong', null, money(prezzo.room)));
-            card.appendChild(dx);
-            if (scontato) {
-                var pr = el('span', 'bw-promo-hit bw-camera-promo');
-                pr.appendChild(el('span', 'bw-promo-name', prezzo.promo.etichetta || prezzo.promo.nome));
-                pr.appendChild(el('strong', 'bw-promo-save',
-                    t.youSave.replace('{amount}', money(prezzo.risparmio))));
-                card.appendChild(pr);
-            }
-
-            /* Con il prezzo davanti la scheda deve sembrare quello
-               che è: il pulsante che porta avanti la richiesta. */
-            var vai = el('span', 'bw-camera-vai', t.ctaCamera);
+        if (suo && tutte) {
+            /* Il conto completo è quello delle due camere, qui sopra:
+               nella scheda basta quanto pesa questa. */
+            var riga = el('div', 'bw-total');
+            riga.appendChild(el('span', 'bw-total-meta', contaOspiti(suo.guests)));
+            riga.appendChild(el('strong', 'bw-camera-parte', suo.total === null ? '' : money(suo.room)));
+            card.appendChild(riga);
+        } else if (suo) {
+            corpoPreventivo(card, suo, c.room);
+            var vai = el('a', 'bw-camera-vai', t.ctaCamera);
+            vai.href = url;
+            vai.addEventListener('click', conta);
             card.appendChild(vai);
         }
-
-        card.addEventListener('click', function () {
-            track('home_camera', { room: c.room, nights: q ? q.nights : 0 });
-        });
-
         lista.appendChild(card);
-        S.room = mia;
     });
 
-    S.room = mia;
-
-    if (!q) box.appendChild(el('p', 'bw-camere-invito', t.emptyHint));
+    if (gruppo) box.appendChild(buildGruppo(q, libere));
     box.appendChild(lista);
+    renderFascia();
     box.className = 'bw-quote bw-quote-home';
 }
 
@@ -2833,7 +3252,7 @@ function linkCamera(c, q, libera) {
     if (!q || !libera) return c.url;
     var piano = (q.piano && !q.piano.predefinito) ? ('&p=' + encodeURIComponent(q.piano.id)) : '';
     return c.url + '?in=' + fmtISO(q.checkIn) + '&out=' + fmtISO(q.checkOut) +
-           '&g=' + q.guests + piano;
+           '&g=' + ospitiIn(c) + piano;
 }
 
 /* ---- la scelta della tariffa ----
@@ -2849,7 +3268,7 @@ function linkCamera(c, q, libera) {
    applicata a mano. Il prezzo è quello della camera, tassa esclusa,
    come il totale lì sopra — due basi diverse una sotto l'altra
    sarebbero solo un modo per non farsi credere. */
-function renderPiani(box, q) {
+function renderPiani(box, q, chiave) {
     if (q.total === null) return;
 
     var ammessi = pianiPer(q.checkIn, q.nights, !!q.promo);
@@ -2859,9 +3278,10 @@ function renderPiani(box, q) {
     var gruppo = el('div', 'bw-piani');
     gruppo.setAttribute('role', 'radiogroup');
     gruppo.setAttribute('aria-label', S.t.planGroup);
+    gruppo.setAttribute('data-chiave', chiave);
 
     ammessi.forEach(function (p) {
-        var suo = quoteFor(q.checkIn, q.checkOut, q.guests, p);
+        var suo = rifai(q, q.checkOut, p);
         if (!suo || suo.total === null) return;
 
         var on = !!(scelto && p.id === scelto.id);
@@ -2891,7 +3311,7 @@ function renderPiani(box, q) {
         b.addEventListener('click', function () {
             if (on) return;
             S.piano = p.id;
-            S.quote = quoteFor(q.checkIn, q.checkOut, q.guests);
+            S.quote = quoteFor(q.checkIn, q.checkOut, S.guests);
             renderQuote();
             /* "piano" è lo stesso id, con il nome che Umami si aspetta:
                l'unica tariffa che esce da qui è quella scelta. */
@@ -2899,7 +3319,7 @@ function renderPiani(box, q) {
             /* Il riquadro viene ricostruito da capo: senza questo,
                chi naviga da tastiera si ritroverebbe il fuoco
                all'inizio della pagina dopo ogni scelta. */
-            var nuovo = document.querySelector('.bw-piano.is-on');
+            var nuovo = document.querySelector('[data-chiave="' + chiave + '"] .is-on');
             if (nuovo) { try { nuovo.focus({ preventScroll: true }); } catch (e) { nuovo.focus(); } }
         });
 
@@ -2979,7 +3399,7 @@ function dateDaLink() {
     if (dayProblem(a) || rangeProblem(a, b)) return;
 
     var g = parseInt(p.get('g'), 10);
-    if (g === 1 || g === 2) setGuests(g);
+    if (g >= 1) setGuests(Math.min(g, S.confronto ? 2 * S.confronto.length : 2));
 
     /* La tariffa si accetta solo se esiste ed è davvero ammessa su
        queste date: un link vecchio, o ritoccato a mano, non deve
@@ -3276,22 +3696,13 @@ function buildSticky() {
     S.sticky = bar;
     renderSticky();
 
-    /* Lo spazio sotto la pagina c'è sempre, anche quando la barra
-       si nasconde: così il piè di pagina non salta su e giù, e i
-       contatti non finiscono mai sotto la barra. */
-    document.body.classList.add('bw-has-sticky');
+    if (!('IntersectionObserver' in window)) return;
 
-    if (!('IntersectionObserver' in window)) { bar.hidden = false; return; }
-
-    /* La barra serve quando quello che offre NON si vede già. Prima
-       delle date offre il calendario, quindi guarda il riquadro.
-       Dopo offre prezzo e invio, quindi guarda i pulsanti veri: con
-       il riquadro sullo schermo ma il pulsante ancora più in basso,
-       il prezzo e l'invio devono restare sotto il pollice. */
+    /* La barra porta prezzo e invio, e serve quando i pulsanti veri
+       non si vedono. Il riquadro si guarda solo per contare chi ci
+       arriva. */
     new IntersectionObserver(function (e) {
-        S.vedeBox = e[e.length - 1].isIntersecting;
-        aggiornaBarra();
-        if (S.vedeBox) track('view');
+        if (e[e.length - 1].isIntersecting) track('view');
     }, { threshold: 0 }).observe(S.box);
 
     /* Il margine è l'altezza della barra: un pulsante che ci sta
@@ -3304,8 +3715,9 @@ function buildSticky() {
 }
 
 function aggiornaBarra() {
-    if (!S.sticky || !('IntersectionObserver' in window)) return;
-    S.sticky.hidden = S.quote ? S.vedeAzioni : S.vedeBox;
+    if (!S.sticky) return;
+    if (!('IntersectionObserver' in window)) { S.sticky.hidden = !S.quote; return; }
+    S.sticky.hidden = !S.quote || S.vedeAzioni;
 }
 
 function renderSticky() {
@@ -3315,18 +3727,10 @@ function renderSticky() {
     bar.innerHTML = '';
     aggiornaBarra();
 
-    /* Prima delle date la barra è un pulsante solo: porta al
-       calendario e non manda niente. data-cta lo fa contare a
-       script.js come bw_cta, posizione barra. */
-    if (!q) {
-        var hint = el('button', 'bw-sticky-cta bw-sticky-cta--full', t.stickyPick);
-        hint.type = 'button';
-        hint.appendChild(el('small', null, t.tagline));
-        hint.setAttribute('data-cta', 'barra');
-        hint.addEventListener('click', focusCalendar);
-        bar.appendChild(hint);
-        return;
-    }
+    /* Prima delle date la barra non c'è: il calendario è già nella
+       pagina e un pulsante che insegue chi legge dà fastidio. */
+    document.body.classList.toggle('bw-has-sticky', !!q);
+    if (!q) return;
 
     /* Senza prezzo restano solo le notti. La frase per esteso sta
        nel riquadro sopra: qui verrebbe tagliata a metà, e un
@@ -3426,6 +3830,12 @@ function boot() {
     /* Senza il calendario restano i contatti, che è quello che
        conta davvero: la richiesta deve poter partire comunque. */
     if (typeof window.flatpickr !== 'function') {
+        /* In home le schede delle camere sono già nella pagina. */
+        if (S.confronto) {
+            var f0 = root.querySelector('.bw-fascia');
+            if (f0) f0.remove();
+            return;
+        }
         root.innerHTML = '';
         root.appendChild(el('p', 'bw-noscript', S.t.noscript));
         return;

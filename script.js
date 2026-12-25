@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const navbar = document.getElementById('navbar');
     function handleScroll() {
         if (!navbar) return; 
-        if (window.scrollY > 50) {
+        if (window.scrollY > 50 || document.body.classList.contains('senza-testata')) {
             navbar.classList.add('scrolled');
         } else {
             navbar.classList.remove('scrolled');

@@ -39,11 +39,9 @@
     <meta property="og:image" content="https://res.cloudinary.com/dkg0jfady/image/upload/w_1200,h_630,c_fill,f_auto,q_auto:best/v1771038943/Affittacamere-CA-DELLA-VALLETTA-Riomaggiore-camera-2-_m7h0fz.jpg">
 
     <link rel="preload" href="/font/subset-Playfair9pt-Bold.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="https://res.cloudinary.com/dkg0jfady/image/upload/c_fill,g_center,w_800,h_1600,f_auto,q_auto/v1771038943/Affittacamere-CA-DELLA-VALLETTA-Riomaggiore-camera-2-_m7h0fz.jpg" as="image" media="(max-width: 900px)" fetchpriority="high">
-    <link rel="preload" href="https://res.cloudinary.com/dkg0jfady/image/upload/f_auto,q_auto/v1771038943/Affittacamere-CA-DELLA-VALLETTA-Riomaggiore-camera-2-_m7h0fz.jpg" as="image" media="(min-width: 901px)">
 
     <link rel="stylesheet" href="/vendor/flatpickr.min.css">
-    <link rel="stylesheet" href="/min/style.css?v=84eecd31">
+    <link rel="stylesheet" href="/min/style.css?v=0b0933a3">
 
     <script>
     /* Umami vede il percorso e i soli parametri delle campagne. in, out, g,
@@ -122,9 +120,9 @@
     <link rel="alternate" hreflang="es" href="https://cadellavalletta.it/ES/index-es" />
     <link rel="alternate" hreflang="x-default" href="https://cadellavalletta.it/" />
 </head>
-<body>
+<body class="senza-testata">
 
-<nav id="navbar">
+<nav id="navbar" class="scrolled">
     <div class="nav-container">
         <a class="logo" href="/DE/index-de">
             <span class="logo-text">
@@ -133,7 +131,6 @@
             </span>
         </a>
         <ul class="nav-links">
-            <li><a href="index-de">Startseite</a></li>
             <li><a href="camera-king-de">King-Zimmer</a></li>
             <li><a href="camera-deluxe-de">Deluxe-Zimmer</a></li>
             <li><a href="galleria-de">Galerie</a></li>
@@ -141,7 +138,6 @@
             <li><a href="faq-de">F.A.Q.</a></li>
             <li><a href="#contatti">Kontakt</a></li>
             <li class="nav-wa-item"><a href="https://wa.me/393489617894?text=Hallo%2C%20ich%20habe%20eine%20Frage%20zu%20Ca%27%20della%20Valletta%3A%20" data-umami-event="contatto_whatsapp" rel="noopener">WhatsApp</a></li>
-            <li class="nav-book-item"><a href="#prezzi" class="nav-book" data-cta="menu" aria-label="Buchen: Daten wählen und Preise sehen">Buchen</a></li>
         </ul>
         <div class="nav-extras">
             <select id="language-selector" name="language" aria-label="Sprache auswählen" data-page="index">
@@ -156,40 +152,41 @@
     </div>
 </nav>
 
-    <header id="home" class="hero">
-        <div class="video-wrapper">
-            <picture><source media="(max-width: 900px)" srcset="https://res.cloudinary.com/dkg0jfady/image/upload/c_fill,g_center,w_800,h_1600,f_auto,q_auto/v1771038943/Affittacamere-CA-DELLA-VALLETTA-Riomaggiore-camera-2-_m7h0fz.jpg"><img src="https://res.cloudinary.com/dkg0jfady/image/upload/f_auto,q_auto/v1771038943/Affittacamere-CA-DELLA-VALLETTA-Riomaggiore-camera-2-_m7h0fz.jpg"
-                 alt="Zimmer im Ca' della Valletta in Riomaggiore"
-                 width="1920" height="1080"
-                 class="hero-bg" fetchpriority="high"></picture>
-        </div>
-        <div class="hero-overlay"></div>
-        <div class="hero-content">
-            <h1 class="hero-h1">Gästezimmer in Riomaggiore,<br>Cinque Terre</h1>
-            <p class="hero-claim">Schlafen im alten Ortskern, wenige Schritte vom Meer</p>
-            <a href="#prezzi" class="btn-outline hero-cta">Zimmer und Preise</a>
-        </div>
-    </header>
-
-    <section id="prezzi" class="section-padding bg-paper-2">
+    <section id="prezzi" class="apertura bg-paper-2">
         <div class="container">
-            <div class="section-head text-center">
-                <span class="section-kicker">Unsere zwei Zimmer</span>
-                <h2 class="section-title">Prüfen Sie Ihre Daten</h2>
-            </div>
             <span id="camere"></span>
             <div class="booking-widget booking-widget-home" id="preventivo-box"
                  data-confronto
                  data-camera-1="king"   data-camera-1-nome="King-Zimmer"   data-camera-1-url="camera-king-de"
                  data-camera-1-nota="Holzbalken und Natursteinwände"
-                 data-camera-1-foto="https://res.cloudinary.com/dkg0jfady/image/upload/c_fill,g_center,w_720,h_405,f_auto,q_auto/v1771037765/3_m93t3i.jpg"
+                 data-camera-1-foto="https://res.cloudinary.com/dkg0jfady/image/upload/c_fill,g_center,w_1000,h_563,f_auto,q_auto/v1771037765/3_m93t3i.jpg"
                  data-camera-2="deluxe" data-camera-2-nome="Deluxe-Zimmer" data-camera-2-url="camera-deluxe-de"
                  data-camera-2-nota="Das geräumigere der beiden"
-                 data-camera-2-foto="https://res.cloudinary.com/dkg0jfady/image/upload/e_gamma:45/c_fill,g_center,w_720,h_405,f_auto,q_auto/v1774054371/WhatsApp_Image_2026-03-21_at_01.40.46_2_zny3qg.jpg">
-                <div class="bw-root"></div>
+                 data-camera-2-foto="https://res.cloudinary.com/dkg0jfady/image/upload/e_gamma:45/c_fill,g_center,w_1000,h_563,f_auto,q_auto/v1774054371/WhatsApp_Image_2026-03-21_at_01.40.46_2_zny3qg.jpg">
+                <div class="bw-root">
+                    <!-- Si vede subito; booking.js lo sostituisce appena arriva il listino. -->
+                    <div class="bw-fascia is-attesa" aria-hidden="true">
+                        <span class="bw-fascia-date"><span class="bw-fd"><span class="bw-fd-lab">Anreise</span><span class="bw-fd-num">&nbsp;</span></span><span class="bw-fd"><span class="bw-fd-lab">Abreise</span><span class="bw-fd-num">&nbsp;</span></span></span>
+                        <span class="bw-guests"><span class="bw-guests-label">Gäste</span><span class="bw-tendina">2 Gäste</span></span>
+                        <span class="bw-fascia-vai">Preise ansehen</span>
+                    </div>
+                    <div class="apertura-testa text-center" id="home">
+                        <h1>Gästezimmer in Riomaggiore, Cinque Terre</h1>
+                        <p>Schlafen im alten Ortskern, wenige Schritte vom Meer</p>
+                    </div>
+                    <div class="bw-quote bw-quote-home"><div class="bw-camere">
+                        <a class="bw-camera" href="camera-king-de">
+                            <img class="bw-camera-foto" src="https://res.cloudinary.com/dkg0jfady/image/upload/c_fill,g_center,w_1000,h_563,f_auto,q_auto/v1771037765/3_m93t3i.jpg" alt="King-Zimmer" width="1000" height="563" fetchpriority="high">
+                            <span class="bw-camera-testo"><span class="bw-camera-nome">King-Zimmer</span><span class="bw-camera-diff">Holzbalken und Natursteinwände</span><span class="bw-camera-nota">Ansehen und anfragen</span></span>
+                        </a>
+                        <a class="bw-camera" href="camera-deluxe-de">
+                            <img class="bw-camera-foto" src="https://res.cloudinary.com/dkg0jfady/image/upload/e_gamma:45/c_fill,g_center,w_1000,h_563,f_auto,q_auto/v1774054371/WhatsApp_Image_2026-03-21_at_01.40.46_2_zny3qg.jpg" alt="Deluxe-Zimmer" width="1000" height="563" fetchpriority="high">
+                            <span class="bw-camera-testo"><span class="bw-camera-nome">Deluxe-Zimmer</span><span class="bw-camera-diff">Das geräumigere der beiden</span><span class="bw-camera-nota">Ansehen und anfragen</span></span>
+                        </a>
+                    </div></div>
+                </div>
                 <noscript><p class="bw-noscript">Zimmer ansehen und buchen: <a href="camera-king-de">King-Zimmer</a> · <a href="camera-deluxe-de">Deluxe-Zimmer</a> · <a href="#contatti">Kontakt</a></p></noscript>
             </div>
-            <p class="book-direct-note"><i class="fas fa-check" aria-hidden="true"></i> Direkt beim Eigentümer buchen, keine Buchungsgebühren</p>
             <div class="guest-reviews" data-more="Weiterlesen" data-less="Weniger">
                 <p class="guest-reviews-head">Was unsere Gäste sagen</p>
             <div class="trust-badges-row">
@@ -199,7 +196,7 @@
                     <div class="trust-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
                 </div>
                 <div class="trust-card">
-                    <img src="/img/google.svg" alt="Google" class="trust-logo" style="height: 20px;">
+                    <img src="/img/google.svg" alt="Google" class="trust-logo trust-logo-google">
                     <div class="trust-score"><span>5.0</span> <small>/ 5</small></div>
                     <div class="trust-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
                 </div>
@@ -226,13 +223,13 @@
         <div class="container small-container">
             <div class="section-head text-center">
                 <span class="section-kicker">Gut zu wissen</span>
-                <h2 class="section-title">Warum in Riomaggiore übernachten</h2>
+                <h2 class="section-title">Übernachten in Riomaggiore</h2>
             </div>
             <div class="why-stay">
-                <p>Ca' della Valletta liegt 100 m vom Bahnhof Riomaggiore entfernt, auf ebenem Weg, und 80 m vom kleinen Hafen. La Spezia erreichen Sie in 8 Minuten mit dem Zug. Am Eingang gibt es 10 Stufen und innen steile Treppen: Wir helfen Ihnen gern mit dem Gepäck.</p>
-                <p>In der Hochsaison fährt der Cinque Terre Express alle 15–20 Minuten und verbindet alle Orte der Cinque Terre.</p>
-                <p>Tagesbesucher sind vor allem zwischen 10 und 17 Uhr im Ort. Wer in Riomaggiore übernachtet, genießt den Ort am Abend und am frühen Morgen, wenn die meisten Tagesbesucher schon abgereist oder noch nicht angekommen sind.</p>
-                <p><a href="faq-de" class="why-stay-link">Antworten auf die häufigsten Fragen finden Sie in unseren FAQ</a></p>
+                <p class="why-stay-lead">Im unteren Teil des Dorfes, nahe am Bahnhof und am kleinen Hafen.</p>
+                <p>Vom Zug kommen Sie zu Fuß auf ebenem Weg hierher. Das Haus ist alt und hat Charakter, mit ein paar Stufen und der Innentreppe, die für die Cinque Terre typisch ist.</p>
+                <p>Ein Auto brauchen Sie nicht: Die anderen Dörfer sind nur ein paar Zugstationen entfernt.</p>
+                <p><a href="faq-de" class="why-stay-link">Züge, Parken, Zugang zum Haus: Alles Weitere steht in den FAQ</a></p>
             </div>
         </div>
     </section>
@@ -326,10 +323,10 @@
         </div>
     </footer>
 
-    <script src="/min/script.js?v=db8452ff" defer></script>
+    <script src="/min/script.js?v=edea9af3" defer></script>
     <script src="/vendor/flatpickr.min.js" defer></script>
     <script src="/vendor/flatpickr-de.js" defer></script>
-    <script src="/min/booking.js?v=a56a7640" defer></script>
+    <script src="/min/booking.js?v=8c2e63cb" defer></script>
 
 </body>
 </html>
