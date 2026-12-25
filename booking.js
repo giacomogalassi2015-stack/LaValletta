@@ -115,7 +115,6 @@ var I18N = {
         guest1:      '1 ospite',
         guest2:      '2 ospiti',
         guestN:      '{n} ospiti',
-        grServono:   'Per {n} ospiti servono tutte e due le camere, da 2 persone ciascuna.',
         grTitolo:    'Le due camere insieme, per {n} ospiti',
         grUna:       'In queste date è libera solo la {room}, per 2 persone. Scrivici lo stesso: vediamo insieme come sistemare anche gli altri.',
         grZero:      'In queste date non ci sono camere libere. Prova a cambiare date.',
@@ -126,17 +125,17 @@ var I18N = {
         nights:      'notti',
         total:       'Totale',
         cityTax:     'Tassa di soggiorno',
-        taxOut:      'Tassa di soggiorno esclusa',
+        taxLoco:     'si paga sul posto',
+        prezzo:      'Prezzo camera',
+        prezzoDue:   'Prezzo delle due camere',
         showDetail:  'Dettaglio per notte',
         hideDetail:  'Nascondi dettaglio',
         ctaWhatsapp: 'Invia richiesta su WhatsApp',
         ctaEmail:    'Invia per email',
         ctaCall:     'Chiama',
         ctaRisposta: 'Di solito rispondiamo subito',
-        ctaCopia:    'Copia messaggio',
-        copiato:     'Messaggio copiato. Invialo a:',
         ctaNote:     'Il messaggio è già scritto: puoi modificarlo prima di inviarlo.',
-        ctaCamera:   'Scegli questa camera',
+        ctaVedi:     'Vedi la camera',
         cambiaDate:  'Cambia date',
         pattoPaga:   'Nessun pagamento ora, e il prezzo che vedi non cambia',
         pattoCaparra: 'Per confermare la prenotazione: caparra del {n}%, saldo all\'arrivo',
@@ -192,7 +191,6 @@ var I18N = {
         guest1:      '1 guest',
         guest2:      '2 guests',
         guestN:      '{n} guests',
-        grServono:   '{n} guests need both rooms, which sleep 2 people each.',
         grTitolo:    'Both rooms together, for {n} guests',
         grUna:       'Only the {room} is free on these dates, and it sleeps 2. Write to us anyway: we\'ll see together what we can do for the others.',
         grZero:      'There are no free rooms on these dates. Try changing your dates.',
@@ -203,17 +201,17 @@ var I18N = {
         nights:      'nights',
         total:       'Total',
         cityTax:     'City tax',
-        taxOut:      'City tax not included',
+        taxLoco:     'paid on site',
+        prezzo:      'Room price',
+        prezzoDue:   'Price for both rooms',
         showDetail:  'Price per night',
         hideDetail:  'Hide details',
         ctaWhatsapp: 'Send request on WhatsApp',
         ctaEmail:    'Send by email',
         ctaCall:     'Call us',
         ctaRisposta: 'We usually reply right away',
-        ctaCopia:    'Copy message',
-        copiato:     'Message copied. Send it to:',
         ctaNote:     'The message is already written: you can edit it before sending.',
-        ctaCamera:   'Choose this room',
+        ctaVedi:     'View the room',
         cambiaDate:  'Change dates',
         pattoPaga:   'No payment now, and the price you see stays the same',
         pattoCaparra: 'To confirm the booking: {n}% deposit, balance on arrival',
@@ -269,7 +267,6 @@ var I18N = {
         guest1:      '1 personne',
         guest2:      '2 personnes',
         guestN:      '{n} personnes',
-        grServono:   'Pour {n} personnes, il faut les deux chambres, de 2 personnes chacune.',
         grTitolo:    'Les deux chambres ensemble, pour {n} personnes',
         grUna:       'À ces dates, une seule chambre est libre : {room}, pour 2 personnes. Écrivez-nous quand même : nous verrons ensemble comment loger les autres.',
         grZero:      'Aucune chambre n\'est libre à ces dates. Essayez d\'autres dates.',
@@ -280,17 +277,17 @@ var I18N = {
         nights:      'nuits',
         total:       'Total',
         cityTax:     'Taxe de séjour',
-        taxOut:      'Taxe de séjour non comprise',
+        taxLoco:     'à régler sur place',
+        prezzo:      'Prix de la chambre',
+        prezzoDue:   'Prix des deux chambres',
         showDetail:  'Détail par nuit',
         hideDetail:  'Masquer le détail',
         ctaWhatsapp: 'Envoyer la demande sur WhatsApp',
         ctaEmail:    'Envoyer par email',
         ctaCall:     'Appeler',
         ctaRisposta: 'Nous répondons généralement tout de suite',
-        ctaCopia:    'Copier le message',
-        copiato:     'Message copié. Envoyez-le à :',
         ctaNote:     'Le message est déjà rédigé : vous pouvez le modifier avant de l\'envoyer.',
-        ctaCamera:   'Choisir cette chambre',
+        ctaVedi:     'Voir la chambre',
         cambiaDate:  'Changer les dates',
         pattoPaga:   'Aucun paiement maintenant, et le prix affiché ne change pas',
         pattoCaparra: 'Pour confirmer la réservation : {n} % d\'arrhes, le solde à l\'arrivée',
@@ -346,7 +343,6 @@ var I18N = {
         guest1:      '1 Gast',
         guest2:      '2 Gäste',
         guestN:      '{n} Gäste',
-        grServono:   'Für {n} Gäste brauchen Sie beide Zimmer, jeweils für 2 Personen.',
         grTitolo:    'Beide Zimmer zusammen, für {n} Gäste',
         grUna:       'An diesen Daten ist nur ein Zimmer frei: {room}, für 2 Personen. Schreiben Sie uns trotzdem: Wir überlegen gemeinsam, wie wir die anderen unterbringen.',
         grZero:      'An diesen Daten ist kein Zimmer frei. Versuchen Sie es mit anderen Daten.',
@@ -357,17 +353,17 @@ var I18N = {
         nights:      'Nächte',
         total:       'Gesamt',
         cityTax:     'Kurtaxe',
-        taxOut:      'Kurtaxe nicht inbegriffen',
+        taxLoco:     'vor Ort zu zahlen',
+        prezzo:      'Zimmerpreis',
+        prezzoDue:   'Preis für beide Zimmer',
         showDetail:  'Preis pro Nacht',
         hideDetail:  'Details ausblenden',
         ctaWhatsapp: 'Anfrage über WhatsApp senden',
         ctaEmail:    'Per E-Mail senden',
         ctaCall:     'Anrufen',
         ctaRisposta: 'Wir antworten in der Regel sofort',
-        ctaCopia:    'Nachricht kopieren',
-        copiato:     'Nachricht kopiert. Senden Sie sie an:',
         ctaNote:     'Die Nachricht ist schon geschrieben: Sie können sie vor dem Senden ändern.',
-        ctaCamera:   'Zimmer auswählen',
+        ctaVedi:     'Zimmer ansehen',
         cambiaDate:  'Daten ändern',
         pattoPaga:   'Jetzt keine Zahlung, und der angezeigte Preis bleibt gleich',
         pattoCaparra: 'Zur Bestätigung der Buchung: {n} % Anzahlung, Rest bei Anreise',
@@ -423,7 +419,6 @@ var I18N = {
         guest1:      '1 huésped',
         guest2:      '2 huéspedes',
         guestN:      '{n} huéspedes',
-        grServono:   'Para {n} huéspedes hacen falta las dos habitaciones, de 2 personas cada una.',
         grTitolo:    'Las dos habitaciones juntas, para {n} huéspedes',
         grUna:       'En estas fechas solo está libre la {room}, para 2 personas. Escríbenos igualmente: vemos juntos cómo alojar a los demás.',
         grZero:      'En estas fechas no hay habitaciones libres. Prueba a cambiar las fechas.',
@@ -434,17 +429,17 @@ var I18N = {
         nights:      'noches',
         total:       'Total',
         cityTax:     'Tasa turística',
-        taxOut:      'Tasa turística no incluida',
+        taxLoco:     'se paga en el alojamiento',
+        prezzo:      'Precio de la habitación',
+        prezzoDue:   'Precio de las dos habitaciones',
         showDetail:  'Detalle por noche',
         hideDetail:  'Ocultar detalle',
         ctaWhatsapp: 'Enviar solicitud por WhatsApp',
         ctaEmail:    'Enviar por email',
         ctaCall:     'Llamar',
         ctaRisposta: 'Solemos responder enseguida',
-        ctaCopia:    'Copiar mensaje',
-        copiato:     'Mensaje copiado. Envíalo a:',
         ctaNote:     'El mensaje ya está escrito: puedes modificarlo antes de enviarlo.',
-        ctaCamera:   'Elegir esta habitación',
+        ctaVedi:     'Ver la habitación',
         cambiaDate:  'Cambiar fechas',
         pattoPaga:   'Sin pago ahora, y el precio que ves no cambia',
         pattoCaparra: 'Para confirmar la reserva: señal del {n} % y el resto a la llegada',
@@ -565,7 +560,7 @@ window.CDV_FUNNEL = FUNNEL;
    non parte — nemmeno se domani qualcuno aggiunge un campo a track(). */
 var UMAMI_EVENTI = [
     'dates', 'quote', 'piano', 'altra_camera',
-    'home_camera', 'ricaduta_contatti', 'submit', 'copia'
+    'home_camera', 'ricaduta_contatti', 'submit'
 ];
 var UMAMI_CAMPI = ['room', 'lang', 'channel', 'from', 'nights', 'guests', 'piano'];
 
@@ -1473,7 +1468,7 @@ function suggerimentoPiuNotti(q) {
             /* Si dice lo sconto che si otterrebbe, non la
                differenza: "risparmi tot" accanto a un totale più
                alto si legge male, e sarebbe una mezza bugia. */
-            return { notti: k, sconto: q2.risparmio, totale: q2.room };
+            return { notti: k, sconto: q2.risparmio, totale: q2.total };
         }
     }
     return null;
@@ -1640,12 +1635,7 @@ function buildMessage(q) {
         '',
         /* Senza listino la riga del totale sparisce: meglio una riga
            in meno che una cifra campata in aria. */
-        /* Le due cifre separate, come le vede il cliente sullo
-           schermo: se nel messaggio arrivasse un totale solo,
-           Giacomo risponderebbe con un numero diverso da quello
-           che l'ospite ha letto. */
-        q.total === null ? null : (t.total + ': ' + money(q.room)),
-        q.total === null || !q.cityTax ? null : (t.taxOut + ': ' + money(q.cityTax)),
+        righeConto(q).join('\n') || null,
         /* L'offerta va scritta: Giacomo deve sapere quale prezzo
            ha visto il cliente, o risponderebbe con un altro. */
         q.promo ? (t.msgOffer + ': ' + (q.promo.etichetta || q.promo.nome)) : null,
@@ -2969,43 +2959,70 @@ function renderQuote() {
    nelle schede della home e per le due camere insieme. Un codice
    solo, così le cifre non possono raccontare due storie. "chiave"
    distingue i preventivi che stanno nella stessa pagina. */
-function corpoPreventivo(box, q, chiave) {
-    var t = S.t;
+function etichettaPrezzo(q) {
+    return q.camere && q.camere.length > 1 ? S.t.prezzoDue : S.t.prezzo;
+}
 
-    /* Totale */
-    var totalRow = el('div', 'bw-total');
-    var left = el('div', 'bw-total-left');
-    left.appendChild(el('span', 'bw-total-label', t.total));
-    left.appendChild(el('span', 'bw-total-meta',
-        q.nights + ' ' + nightWord(q.nights) + ' · ' + contaOspiti(q.guests)));
-    totalRow.appendChild(left);
+/* Il conto: prezzo, tassa di soggiorno, totale. La tassa non è della
+   struttura e si paga sul posto: ha la sua riga e lo dice, ma il
+   totale la comprende, così nessuno la scopre all'arrivo. */
+function renderConto(box, q) {
+    var t = S.t, conto = el('div', 'bw-conto');
+    function riga(classe, nome, cifra, nota) {
+        var x = el('div', classe), sx = el('span', classe === 'bw-total' ? 'bw-total-label' : null, nome);
+        if (nota) sx.appendChild(el('span', 'bw-conto-nota', ' (' + nota + ')'));
+        x.appendChild(sx);
+        x.appendChild(cifra);
+        conto.appendChild(x);
+    }
     if (q.total === null) {
-        totalRow.appendChild(el('span', 'bw-total-ask', t.priceAsk));
-    } else {
-        var right = el('div', 'bw-total-right');
-        /* Il prezzo pieno barrato va sopra, piccolo: si legge il
-           totale vero per primo, lo sconto si capisce dopo. */
+        riga('bw-total', t.total, el('span', 'bw-total-ask', t.priceAsk));
+        box.appendChild(conto);
+        return;
+    }
+    /* Il prezzo pieno barrato sta accanto al prezzo che ha scontato. */
+    function conPieno(classe, n) {
+        var dx = el('span', 'bw-conto-cifra');
         if (q.promo && q.pienoSenzaPromo > q.room) {
             var pieno = el('s', 'bw-total-full', money(q.pienoSenzaPromo));
             pieno.setAttribute('aria-label', t.fullPrice + ' ' + money(q.pienoSenzaPromo));
-            right.appendChild(pieno);
+            dx.appendChild(pieno);
         }
-        right.appendChild(el('span', 'bw-total-value', money(q.room)));
-        totalRow.appendChild(right);
+        dx.appendChild(el('span', classe, money(n)));
+        return dx;
     }
-    box.appendChild(totalRow);
+    if (q.cityTax > 0) {
+        riga('bw-conto-riga', etichettaPrezzo(q), conPieno('bw-conto-prezzo', q.room));
+        riga('bw-conto-riga', t.cityTax, el('span', 'bw-conto-cifra', money(q.cityTax)), t.taxLoco);
+        riga('bw-total', t.total, el('span', 'bw-total-value', money(q.total)));
+    } else {
+        riga('bw-total', t.total, conPieno('bw-total-value', q.total));
+    }
+    box.appendChild(conto);
+}
 
-    /* La tassa di soggiorno sta fuori dal totale, come la chiede
-       il comune: si paga qui, non è parte del prezzo della
-       camera. Dentro faceva sembrare la camera più cara di
-       quanto sia. Fuori sì, ma sempre a vista: una riga sotto la
-       cifra, non nascosta nel dettaglio da aprire. */
-    if (q.total !== null && q.cityTax > 0) {
-        var tax = el('div', 'bw-tax-out');
-        tax.appendChild(el('span', null, t.taxOut));
-        tax.appendChild(el('span', 'bw-tax-out-value', money(q.cityTax)));
-        box.appendChild(tax);
-    }
+/* Le stesse righe, per i messaggi: Giacomo deve leggere le cifre che
+   ha visto l'ospite. */
+function righeConto(q) {
+    var t = S.t;
+    if (q.total === null) return [];
+    var r = [t.total + ': ' + money(q.total)];
+    if (q.cityTax) r.unshift(etichettaPrezzo(q) + ': ' + money(q.room),
+                             t.cityTax + ' (' + t.taxLoco + '): ' + money(q.cityTax));
+    return r;
+}
+
+function corpoPreventivo(box, q, chiave) {
+    var t = S.t;
+
+    box.appendChild(el('span', 'bw-total-meta',
+        q.nights + ' ' + nightWord(q.nights) + ' · ' + contaOspiti(q.guests)));
+
+    /* Prima la tariffa, poi il conto: il prezzo della tariffa scelta
+       è la prima riga del conto, e il totale lo chiude. Con il totale
+       sopra, due cifre diverse una sull'altra sembravano un errore. */
+    renderPiani(box, q, chiave);
+    renderConto(box, q);
 
     /* L'offerta che si è applicata, con il risparmio in euro: la
        percentuale non dice niente, i soldi sì. */
@@ -3022,9 +3039,6 @@ function corpoPreventivo(box, q, chiave) {
             t.youSave.replace('{amount}', money(q.risparmio))));
         box.appendChild(pr);
     }
-
-    /* Le tariffe fra cui scegliere, con il prezzo di ciascuna. */
-    renderPiani(box, q, chiave);
 
     /* Una notte in più che fa scattare uno sconto si dice una
        volta sola, senza spingere. */
@@ -3076,10 +3090,7 @@ function corpoPreventivo(box, q, chiave) {
         ex.appendChild(el('span', null, money(q.pianoExtra)));
         detail.appendChild(ex);
     }
-    /* La tassa non sta più qui dentro: è scritta sopra, fuori dal
-       totale. Lasciarla anche nel dettaglio vorrebbe dire che le
-       righe sommate non fanno la cifra grande, e chi controlla i
-       conti a mano — c'è sempre qualcuno — penserebbe a un errore. */
+    /* Le righe sommate fanno il prezzo della camera: la tassa è nel conto. */
     box.appendChild(detail);
 
     toggle.addEventListener('click', function () {
@@ -3099,6 +3110,60 @@ function ospitiIn(c) {
     return c === S.confronto[S.confronto.length - 1] ? 2 : S.guests - 2;
 }
 
+/* I contatti, uguali in home e nelle pagine camera. WhatsApp, email e SMS partono con il
+   messaggio già scritto; su iPhone il link sms: apre Messaggi, che
+   usa iMessage da sé. "?&body=" è la forma che capiscono sia iPhone
+   sia Android. */
+function pulsantiInvio(msg, oggetto, alTocco) {
+    var t = S.t, azioni = el('div', 'bw-gruppo-azioni');
+    var riga = el('div', 'bw-cta-row');
+    [['whatsapp', 'bw-cta-primary', 'fab fa-whatsapp', t.ctaWhatsapp,
+      'https://wa.me/' + CONFIG.phone + '?text=' + encodeURIComponent(msg), azioni],
+     ['email', 'bw-cta-email', 'fas fa-envelope', t.ctaEmail,
+      'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent(oggetto) + '&body=' + encodeURIComponent(msg), azioni],
+     ['phone', 'bw-cta-second', 'fas fa-phone', t.ctaCall, 'tel:+' + CONFIG.phone, riga],
+     ['sms', 'bw-cta-second', 'bw-ico-sms', 'iMessage / SMS',
+      'sms:+' + CONFIG.phone + '?&body=' + encodeURIComponent(msg), riga]
+    ].forEach(function (x) {
+        var a = el('a', 'bw-cta ' + x[1]);
+        a.href = x[4];
+        a.rel = 'noopener';
+        a.appendChild(el('i', x[2]));
+        a.appendChild(el('span', 'bw-cta-text', x[3]));
+        a.addEventListener('click', function () {
+            alTocco(x[0]);
+            ricadutaContatti();
+        });
+        x[5].appendChild(a);
+    });
+    azioni.appendChild(riga);
+    return azioni;
+}
+
+function dallaHome(nights, guests, room) {
+    return function (canale) {
+        track('submit', { channel: canale, from: 'home', nights: nights, guests: guests, room: room });
+    };
+}
+
+/* In fondo alla scheda si scrive o si chiama subito, con lo stesso
+   messaggio e le stesse condizioni della pagina camera. */
+function buildInvio(c, q) {
+    var t = S.t;
+    /* Il messaggio prende il nome della camera da S.roomName. */
+    var nome = S.roomName;
+    S.roomName = c.name;
+    var msg = buildMessage(q), oggetto = buildSubject(q);
+    S.roomName = nome;
+
+    var box = pulsantiInvio(msg, oggetto, dallaHome(q.nights, q.guests, c.room));
+    box.className += ' bw-invio';
+    box.id = 'bw-invio-' + c.room;
+    box.appendChild(el('p', 'bw-cta-note', t.ctaRisposta + '. ' + t.ctaNote));
+    box.appendChild(buildPatti(q));
+    return box;
+}
+
 /* Tre o quattro ospiti: servono tutte e due le camere. Se ci sono,
    un totale solo e una richiesta sola. Se ne è rimasta una non si
    lascia andare nessuno: lo si dice e si offre di scrivere. */
@@ -3106,7 +3171,6 @@ function buildGruppo(q, libere) {
     var t = S.t, n = S.guests;
     function riempi(s, room) { return s.replace('{n}', n).replace('{room}', room || ''); }
     var box = el('div', 'bw-gruppo');
-    if (!q) { box.appendChild(el('p', 'bw-gruppo-testo', riempi(t.grServono))); return box; }
     if (!libere.length) { box.appendChild(el('p', 'bw-gruppo-testo', t.grZero)); return box; }
 
     var date = [t.checkIn + ': ' + dateLong(q.checkIn), t.checkOut + ': ' + dateLong(q.checkOut),
@@ -3125,8 +3189,7 @@ function buildGruppo(q, libere) {
             return c.name + ': ' + contaOspiti(x.guests) + (x.total === null ? '' : ', ' + money(x.room));
         }));
         if (due.total !== null) {
-            msg.push(t.total + ': ' + money(due.room));
-            if (due.cityTax) msg.push(t.taxOut + ': ' + money(due.cityTax));
+            msg = msg.concat(righeConto(due));
             if (due.promo) msg.push(t.msgOffer + ': ' + due.promo.etichetta);
             if (due.piano && !due.piano.predefinito) msg.push(t.msgPlan + ': ' + nomePiano(due.piano));
         }
@@ -3139,24 +3202,8 @@ function buildGruppo(q, libere) {
     msg = msg.join('\n');
     var oggetto = t.msgSubject + ' · ' + dateShort(q.checkIn) + ' – ' + dateShort(q.checkOut) + ' · ' + contaOspiti(n);
 
-    var azioni = el('div', 'bw-gruppo-azioni');
-    [['whatsapp', 'bw-cta-primary', 'fab fa-whatsapp', t.ctaWhatsapp,
-      'https://wa.me/' + CONFIG.phone + '?text=' + encodeURIComponent(msg)],
-     ['email', 'bw-cta-email', 'fas fa-envelope', t.ctaEmail,
-      'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent(oggetto) + '&body=' + encodeURIComponent(msg)]
-    ].forEach(function (x) {
-        var a = el('a', 'bw-cta ' + x[1]);
-        a.href = x[4];
-        a.rel = 'noopener';
-        a.appendChild(el('i', x[2]));
-        a.appendChild(el('span', 'bw-cta-text', x[3]));
-        a.addEventListener('click', function () {
-            track('submit', { channel: x[0], from: 'home', nights: q.nights, guests: n,
-                              room: tutte ? 'entrambe' : 'solo_' + libere[0].room });
-            ricadutaContatti();
-        });
-        azioni.appendChild(a);
-    });
+    var azioni = pulsantiInvio(msg, oggetto,
+        dallaHome(q.nights, n, tutte ? 'entrambe' : 'solo_' + libere[0].room));
     if (tutte) {
         azioni.appendChild(el('p', 'bw-cta-note', t.ctaRisposta + '. ' + t.ctaNote));
         azioni.appendChild(buildPatti(due));
@@ -3195,8 +3242,8 @@ function renderConfronto(box) {
 
         /* Senza preventivo la scheda intera è un link. Con il
            preventivo dentro ci sono pulsanti (tariffa, dettaglio), e
-           un pulsante in un link non ci può stare: sono link la
-           testa della scheda e "Scegli questa camera". */
+           un pulsante in un link non ci può stare: è link la testa
+           della scheda, che porta scritto "Vedi la camera". */
         var card = el(suo ? 'div' : 'a', 'bw-camera' + (q && !suo ? ' is-presa' : '') + (suo ? ' is-conto' : ''));
         var testa = card;
         if (suo) {
@@ -3219,26 +3266,24 @@ function renderConfronto(box) {
         /* Cosa cambia fra le due, dove si confrontano i prezzi. */
         if (c.nota) sx.appendChild(el('span', 'bw-camera-diff', c.nota));
         if (!suo) sx.appendChild(el('span', 'bw-camera-nota', q ? t.otherBusy : t.compareOpen));
+        if (suo) sx.appendChild(el('span', 'bw-camera-vedi', t.ctaVedi));
         testa.appendChild(sx);
 
         if (suo && tutte) {
             /* Il conto completo è quello delle due camere, qui sopra:
                nella scheda basta quanto pesa questa. */
             var riga = el('div', 'bw-total');
-            riga.appendChild(el('span', 'bw-total-meta', contaOspiti(suo.guests)));
+            riga.appendChild(el('span', 'bw-total-meta', t.prezzo + ' · ' + contaOspiti(suo.guests)));
             riga.appendChild(el('strong', 'bw-camera-parte', suo.total === null ? '' : money(suo.room)));
             card.appendChild(riga);
         } else if (suo) {
             corpoPreventivo(card, suo, c.room);
-            var vai = el('a', 'bw-camera-vai', t.ctaCamera);
-            vai.href = url;
-            vai.addEventListener('click', conta);
-            card.appendChild(vai);
+            card.appendChild(buildInvio(c, suo));
         }
         lista.appendChild(card);
     });
 
-    if (gruppo) box.appendChild(buildGruppo(q, libere));
+    if (gruppo && q) box.appendChild(buildGruppo(q, libere));
     box.appendChild(lista);
     renderFascia();
     box.className = 'bw-quote bw-quote-home';
@@ -3266,8 +3311,8 @@ function linkCamera(c, q, libera) {
    Ogni riga porta il suo prezzo, calcolato dallo stesso motore
    della cifra grande: nessun conto a parte, nessuna percentuale
    applicata a mano. Il prezzo è quello della camera, tassa esclusa,
-   come il totale lì sopra — due basi diverse una sotto l'altra
-   sarebbero solo un modo per non farsi credere. */
+   come la prima riga del conto lì sotto. Le condizioni si leggono
+   solo nella tariffa scelta. */
 function renderPiani(box, q, chiave) {
     if (q.total === null) return;
 
@@ -3303,7 +3348,7 @@ function renderPiani(box, q, chiave) {
         testo.appendChild(riga);
 
         var cond = condizioniPiano(p);
-        if (cond) testo.appendChild(el('span', 'bw-piano-cond', cond));
+        if (cond && on) testo.appendChild(el('span', 'bw-piano-cond', cond));
         b.appendChild(testo);
 
         b.appendChild(el('span', 'bw-piano-prezzo', money(suo.room)));
@@ -3442,7 +3487,7 @@ function renderAltraCamera(box, q) {
 
     if (alt.libera) {
         var dx = el('span', 'bw-altra-prezzo');
-        dx.appendChild(el('strong', null, money(alt.quote.room)));
+        dx.appendChild(el('strong', null, money(alt.quote.total)));
         var diff = alt.quote.room - q.room;
         if (diff !== 0) {
             dx.appendChild(el('span', 'bw-altra-diff',
@@ -3456,32 +3501,6 @@ function renderAltraCamera(box, q) {
 
 function waHref(q) {
     return 'https://wa.me/' + CONFIG.phone + '?text=' + encodeURIComponent(buildMessage(q));
-}
-function mailHref(q) {
-    return 'mailto:' + CONFIG.email +
-           '?subject=' + encodeURIComponent(buildSubject(q)) +
-           '&body='    + encodeURIComponent(buildMessage(q));
-}
-
-function copiaTesto(testo) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        /* I browser dentro le app a volte la rifiutano: secondo tentativo. */
-        return navigator.clipboard.writeText(testo).catch(function () { return copiaVecchia(testo); });
-    }
-    return copiaVecchia(testo);
-}
-function copiaVecchia(testo) {
-    return new Promise(function (ok, no) {
-        var a = el('textarea');
-        a.value = testo;
-        a.style.cssText = 'position:fixed;top:0;opacity:0';
-        document.body.appendChild(a);
-        a.select();
-        var fatto = false;
-        try { fatto = document.execCommand('copy'); } catch (e) {}
-        a.remove();
-        if (fatto) ok(); else no();
-    });
 }
 
 function renderActions() {
@@ -3500,65 +3519,14 @@ function renderActions() {
 
     /* Canali reali: elementi <a>, non window.open. Funzionano
        anche nei browser interni di Instagram e Facebook. */
-    var wa = el('a', 'bw-cta bw-cta-primary');
-    wa.href = waHref(q);
-    wa.rel = 'noopener';
-    wa.appendChild(el('i', 'fab fa-whatsapp'));
-    wa.appendChild(el('span', 'bw-cta-text', t.ctaWhatsapp));
-    wa.addEventListener('click', function () {
-        recordRequest('whatsapp', q);
-        track('submit', { channel: 'whatsapp', value: q.total, nights: q.nights });
-        ricadutaContatti();
+    var contatti = pulsantiInvio(buildMessage(q), buildSubject(q), function (canale) {
+        recordRequest(canale, q);
+        track('submit', { channel: canale, value: q.total, nights: q.nights });
     });
-    box.appendChild(wa);
-
-    /* L'email pesa quanto WhatsApp: molti ospiti stranieri,
-       americani soprattutto, WhatsApp non ce l'hanno. */
-    var mail = el('a', 'bw-cta bw-cta-email');
-    mail.href = mailHref(q);
-    mail.appendChild(el('i', 'fas fa-envelope'));
-    mail.appendChild(el('span', 'bw-cta-text', t.ctaEmail));
-    mail.addEventListener('click', function () {
-        recordRequest('email', q);
-        track('submit', { channel: 'email', value: q.total, nights: q.nights });
-        ricadutaContatti();
-    });
-    box.appendChild(mail);
+    while (contatti.firstChild) box.appendChild(contatti.firstChild);
 
     box.appendChild(el('p', 'bw-cta-note', t.ctaRisposta + '. ' + t.ctaNote));
     box.appendChild(buildPatti(q));
-
-    var row = el('div', 'bw-cta-row');
-
-
-    var call = el('a', 'bw-cta bw-cta-second');
-    call.href = 'tel:+' + CONFIG.phone;
-    call.appendChild(el('i', 'fas fa-phone'));
-    call.appendChild(el('span', 'bw-cta-text', t.ctaCall));
-    call.addEventListener('click', function () {
-        recordRequest('phone', q);
-        track('submit', { channel: 'phone', value: q.total, nights: q.nights });
-        ricadutaContatti();
-    });
-    row.appendChild(call);
-
-    /* Per chi usa un'altra app o la posta dal browser: il messaggio
-       si copia e si incolla dove si vuole. Tutto resta qui. */
-    var esito = el('p', 'bw-copiato');
-    esito.setAttribute('role', 'status');
-    var copia = el('button', 'bw-cta bw-cta-second bw-cta-copia');
-    copia.type = 'button';
-    copia.appendChild(el('span', 'bw-cta-text', t.ctaCopia));
-    copia.addEventListener('click', function () {
-        copiaTesto(buildMessage(q)).then(function () {
-            esito.textContent = t.copiato + ' ' + CONFIG.email + ' · ' + CONFIG.phonePretty;
-            track('copia', { nights: q.nights });
-        }, portaAiContatti);
-    });
-    row.insertBefore(copia, call);
-
-    box.appendChild(row);
-    box.appendChild(esito);
 
     /* L'altra camera viene dopo l'invio: sopra, spingeva pulsante e
        condizioni fuori dallo schermo del telefono. */
@@ -3740,9 +3708,9 @@ function renderSticky() {
     if (q.total === null) {
         info.appendChild(el('strong', null, nights));
     } else {
-        /* La stessa cifra del riquadro sopra, tassa esclusa: due
+        /* Lo stesso totale del riquadro sopra, tassa compresa: due
            numeri diversi sulla stessa pagina sembrano un trucco. */
-        info.appendChild(el('strong', null, money(q.room)));
+        info.appendChild(el('strong', null, money(q.total)));
         info.appendChild(el('span', null, nights));
     }
     bar.appendChild(info);
