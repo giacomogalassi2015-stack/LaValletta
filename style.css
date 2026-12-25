@@ -253,38 +253,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 /* ============================================================
    MARQUEE TICKER — decorative, pure CSS loop
    ============================================================ */
-.marquee {
-  overflow: hidden;
-  background: var(--ink);
-  border-top: 1px solid rgba(255,255,255,.08);
-  border-bottom: 1px solid rgba(255,255,255,.08);
-  padding: 14px 0;
-  white-space: nowrap;
-}
-.marquee__track {
-  display: inline-flex;
-  width: max-content;
-  animation: marquee-scroll 32s linear infinite;
-}
-.marquee__item {
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--font-heading);
-  font-size: 0.95rem;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: var(--gold-soft);
-  padding: 0 1.75rem;
-}
-.marquee__item i { color: var(--gold); margin-right: 1.75rem; font-size: 0.6rem; }
-@keyframes marquee-scroll {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .marquee__track { animation: none; }
-}
-
 /* ============================================================
    NAVBAR
    ============================================================ */
@@ -1146,6 +1114,19 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   flex: 0 0 auto; white-space: nowrap;
   font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700;
 }
+/* Il pulsante dentro la scheda, a tutta larghezza sotto il prezzo.
+   La scheda intera è già il link: questo lo fa vedere. */
+.bw-camera { flex-wrap: wrap; }
+.bw-camera-testo { flex: 1 1 0; }
+.bw-camera-vai {
+  flex: 1 0 100%;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 0 12px;
+  border-radius: var(--radius-sm);
+  background: var(--ink); color: #fff;
+  font-size: .86rem; font-weight: 600; text-align: center;
+}
+.bw-camera:hover .bw-camera-vai { background: #000; }
 /* Presa in quelle date: resta aperta, perché chi vuole vedere la
    camera deve poterci entrare lo stesso, ma non promette un prezzo
    che non c'è. */
@@ -1188,6 +1169,9 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
     min-height: 104px;
   }
   .booking-widget-home .bw-camera-prezzo { font-size: 1.45rem; }
+  .booking-widget-home .bw-camera { flex-wrap: nowrap; }
+  .booking-widget-home .bw-camera-testo { flex: 0 0 auto; }
+  .booking-widget-home .bw-camera-vai { flex: 0 0 auto; width: 100%; margin-top: auto; }
 }
 
 /* L'altra camera, sulle stesse date. Sta in fondo al preventivo,
@@ -1588,6 +1572,34 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .bw-cta-ghost:hover { border-color: var(--gold); color: var(--ink); }
 .bw-cta-row { display: flex; gap: 10px; }
 .bw-cta-note { margin: 0; text-align: center; font-size: .76rem; color: var(--ink-soft); }
+
+/* Cosa succede dopo l'invio, sotto il pulsante */
+.bw-patti {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: 6px;
+  font-size: .82rem; line-height: 1.4; color: var(--ink);
+}
+.bw-patti li { position: relative; padding-left: 20px; }
+.bw-patti li::before {
+  content: '✓'; position: absolute; left: 0; top: 0;
+  color: var(--sage-deep); font-weight: 700;
+}
+
+/* Arrivo con le date già scelte: il calendario si ripiega in una riga */
+.bw-riepilogo {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--sp-sm);
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(197, 160, 89, .10);
+  font-size: .86rem; color: var(--ink);
+}
+.bw-riepilogo-testo { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bw-riepilogo .bw-passo-undo { min-height: 44px; }
+.is-ripiegato .bw-calendar,
+.is-ripiegato .bw-passo,
+.is-ripiegato .bw-manual,
+.is-ripiegato .bw-guests { display: none; }
 
 /* ---- Barra fissa mobile ---- */
 .bw-sticky {
@@ -2365,3 +2377,94 @@ body.nav-open .bw-sticky { display: none !important; }
 @media (min-width: 901px) { .cdv-js .booking-widget-home .bw-root:empty { min-height: 370px; } }
 @keyframes bw-attesa { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .cdv-js .booking-widget .bw-root:empty::after { animation: none; } }
+
+/* ============================================================
+   Prezzo in testata, contatto WhatsApp, voti accanto alle recensioni
+   ============================================================ */
+/* Lo spazio c'è già prima che arrivi il listino: il titolo non salta. */
+.hero-prezzo { display: block; min-height: 1.7em; color: #fff; letter-spacing: .06em; text-transform: none; font-size: 1.05rem; font-weight: 600; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+.ico-wa { flex: 0 0 16px; color: var(--gold); }
+.bw-camera-diff { font-size: .8rem; color: var(--ink); }
+.guest-reviews .trust-badges-row { margin: 0 0 var(--sp-md); }
+@media (min-width: 901px) { .nav-links .nav-wa-item { display: none; } }
+@media (max-width: 900px) {
+  .guest-reviews .trust-badges-row { display: flex; flex-direction: row; gap: 10px; }
+  .guest-reviews .trust-card { flex: 1 1 0; min-width: 0; width: auto; margin: 0; }
+}
+/* Sul telefono sotto ogni foto si legge cosa offre la camera. */
+@media (max-width: 900px) {
+  #camere .room-text { display: block; padding: 14px 4px 0; }
+  #camere .room-text .room-num, #camere .room-text h3, #camere .room-text .room-cta-row { display: none; }
+  #camere .room-text .description { margin-bottom: 28px; }
+  #camere .room-row .slider-container { margin-bottom: 0; }
+}
+
+/* ============================================================
+   Icone: solo quelle usate, servite da qui (Font Awesome Free 6.4,
+   caratteri SIL OFL 1.1). Un'icona nuova va aggiunta al file.
+   ============================================================ */
+@font-face { font-family: 'Font Awesome 6 Free'; font-weight: 900; font-display: block; src: url('/font/icone.woff2') format('woff2'); }
+@font-face { font-family: 'Font Awesome 6 Brands'; font-weight: 400; font-display: block; src: url('/font/icone-marchi.woff2') format('woff2'); }
+.fas, .fab { display: inline-block; font-style: normal; font-variant: normal; line-height: 1; text-rendering: auto; -webkit-font-smoothing: antialiased; }
+.fas { font-family: 'Font Awesome 6 Free'; font-weight: 900; }
+.fab { font-family: 'Font Awesome 6 Brands'; font-weight: 400; }
+.fa-arrow-right::before { content: '\f061'; }
+.fa-ban::before { content: '\f05e'; }
+.fa-bars::before { content: '\f0c9'; }
+.fa-bed::before { content: '\f236'; }
+.fa-bolt::before { content: '\f0e7'; }
+.fa-bus::before { content: '\f207'; }
+.fa-calendar-days::before { content: '\f073'; }
+.fa-check::before { content: '\f00c'; }
+.fa-chevron-left::before { content: '\f053'; }
+.fa-chevron-right::before { content: '\f054'; }
+.fa-clock::before { content: '\f017'; }
+.fa-compass::before { content: '\f14e'; }
+.fa-diamond::before { content: '\f219'; }
+.fa-envelope::before { content: '\f0e0'; }
+.fa-gift::before { content: '\f06b'; }
+.fa-heart::before { content: '\f004'; }
+.fa-hourglass-half::before { content: '\f252'; }
+.fa-info-circle::before { content: '\f05a'; }
+.fa-leaf::before { content: '\f06c'; }
+.fa-location-dot::before { content: '\f3c5'; }
+.fa-mobile-alt::before { content: '\f3cd'; }
+.fa-moon::before { content: '\f186'; }
+.fa-mug-hot::before { content: '\f7b6'; }
+.fa-percent::before { content: '\25'; }
+.fa-phone::before { content: '\f095'; }
+.fa-pump-soap::before { content: '\e06b'; }
+.fa-question-circle::before { content: '\f059'; }
+.fa-ship::before { content: '\f21a'; }
+.fa-snowflake::before { content: '\f2dc'; }
+.fa-stairs::before { content: '\e289'; }
+.fa-star::before { content: '\f005'; }
+.fa-star-half-alt::before { content: '\f5c0'; }
+.fa-sun::before { content: '\f185'; }
+.fa-th::before { content: '\f00a'; }
+.fa-times::before { content: '\f00d'; }
+.fa-train::before { content: '\f238'; }
+.fa-user::before { content: '\f007'; }
+.fa-volume-mute::before { content: '\f6a9'; }
+.fa-whatsapp::before { content: '\f232'; }
+.fa-wifi::before { content: '\f1eb'; }
+.fa-wind::before { content: '\f72e'; }
+
+/* Mappa: indirizzo leggibile su fondo pieno */
+.clickable-map-card::after { display: none; }
+.clickable-map-card .map-chip { left: 12px; right: 12px; bottom: 12px; padding: 12px 16px; border-radius: var(--radius-sm); background: var(--ink); }
+.map-chip span { letter-spacing: 0; text-transform: none; font-size: .86rem; opacity: 1; }
+
+/* Guida e link utili: due riquadri bassi invece di tre alti */
+.resources-grid { grid-template-columns: 1fr 1fr; }
+.resource-card { padding: var(--sp-md); justify-content: flex-start; }
+.resource-card h3 { font-size: 1.25rem; }
+.resource-card:hover { transform: none; }
+.useful-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.useful-links li, .useful-links li:last-child { margin: 0; padding: 0; border: 0; }
+.useful-links a { min-height: 44px; }
+.hero-claim { text-wrap: balance; }
+@media (max-width: 900px) {
+  .resources-grid { grid-template-columns: 1fr; gap: 14px; }
+  .clickable-map-image { height: 300px; }
+}

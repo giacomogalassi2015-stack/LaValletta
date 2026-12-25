@@ -38,6 +38,10 @@ var CONFIG = {
     phonePretty:'+39 348 96 17 894',
     email:      'info@cadellavalletta.it',
 
+    /* La caparra scritta nei Termini, punto 2.2. Se cambia là, va
+       cambiata anche qui: è la cifra che si legge accanto al pulsante. */
+    caparraPerc: 40,
+
     /* Le schede del listino. I numeri sono l'identificativo della
        scheda dentro il foglio: restano gli stessi anche se la
        scheda viene rinominata o spostata.
@@ -118,7 +122,15 @@ var I18N = {
         ctaEmail:    'Invia per email',
         ctaEmailShort: 'Email',
         ctaCall:     'Chiama',
-        ctaNote:     'Ti prepariamo il messaggio con date e prezzo: puoi modificarlo prima di inviarlo. Gratis e senza impegno.',
+        ctaNote:     'Il messaggio è già scritto: puoi modificarlo prima di inviarlo.',
+        ctaCamera:   'Scegli questa camera',
+        cambiaDate:  'Cambia date',
+        pattoPaga:   'Nessun pagamento ora, e il prezzo che vedi non cambia',
+        pattoCaparra: 'Per confermare la prenotazione: caparra del {n}%, saldo all\'arrivo',
+        pattoIntero:  'Per confermare la prenotazione: pagamento dell\'intero importo',
+        prezzoDa:    'Da {amount} a notte',
+        pattoCancella: 'Cancellazione gratuita fino a {n} giorni prima dell\'arrivo',
+        extendGia:   'Con {n} {nights} in più: {total} in tutto, sconto di {amount} invece di {now}',
         youSave:     'Risparmi {amount}',
         fullPrice:   'Prezzo pieno',
         extend:      'Con {n} {nights} in più hai {amount} di sconto',
@@ -176,7 +188,15 @@ var I18N = {
         ctaEmail:    'Send by email',
         ctaEmailShort: 'Email',
         ctaCall:     'Call us',
-        ctaNote:     'We prepare the message with your dates and price: you can edit it before sending. Free, no commitment.',
+        ctaNote:     'The message is already written: you can edit it before sending.',
+        ctaCamera:   'Choose this room',
+        cambiaDate:  'Change dates',
+        pattoPaga:   'No payment now, and the price you see stays the same',
+        pattoCaparra: 'To confirm the booking: {n}% deposit, balance on arrival',
+        pattoIntero:  'To confirm the booking: full payment',
+        prezzoDa:    'From {amount} per night',
+        pattoCancella: 'Free cancellation up to {n} days before arrival',
+        extendGia:   'Add {n} {nights}: {total} in total, {amount} off instead of {now}',
         youSave:     'You save {amount}',
         fullPrice:   'Full price',
         extend:      '{n} {nights} more gets you {amount} off',
@@ -234,7 +254,15 @@ var I18N = {
         ctaEmail:    'Envoyer par email',
         ctaEmailShort: 'Email',
         ctaCall:     'Appeler',
-        ctaNote:     'Nous préparons le message avec vos dates et le prix : vous pouvez le modifier avant de l\'envoyer. Gratuit et sans engagement.',
+        ctaNote:     'Le message est déjà rédigé : vous pouvez le modifier avant de l\'envoyer.',
+        ctaCamera:   'Choisir cette chambre',
+        cambiaDate:  'Changer les dates',
+        pattoPaga:   'Aucun paiement maintenant, et le prix affiché ne change pas',
+        pattoCaparra: 'Pour confirmer la réservation : {n} % d\'arrhes, le solde à l\'arrivée',
+        pattoIntero:  'Pour confirmer la réservation : paiement du montant total',
+        prezzoDa:    'Dès {amount} la nuit',
+        pattoCancella: 'Annulation gratuite jusqu\'à {n} jours avant l\'arrivée',
+        extendGia:   'Avec {n} {nights} de plus : {total} au total, {amount} de remise au lieu de {now}',
         youSave:     'Vous économisez {amount}',
         fullPrice:   'Prix plein',
         extend:      '{n} {nights} de plus et vous avez {amount} de remise',
@@ -292,7 +320,15 @@ var I18N = {
         ctaEmail:    'Per E-Mail senden',
         ctaEmailShort: 'E-Mail',
         ctaCall:     'Anrufen',
-        ctaNote:     'Wir bereiten die Nachricht mit Ihren Daten und dem Preis vor: Sie können sie vor dem Senden ändern. Kostenlos und unverbindlich.',
+        ctaNote:     'Die Nachricht ist schon geschrieben: Sie können sie vor dem Senden ändern.',
+        ctaCamera:   'Zimmer auswählen',
+        cambiaDate:  'Daten ändern',
+        pattoPaga:   'Jetzt keine Zahlung, und der angezeigte Preis bleibt gleich',
+        pattoCaparra: 'Zur Bestätigung der Buchung: {n} % Anzahlung, Rest bei Anreise',
+        pattoIntero:  'Zur Bestätigung der Buchung: Zahlung des Gesamtbetrags',
+        prezzoDa:    'Ab {amount} pro Nacht',
+        pattoCancella: 'Kostenlose Stornierung bis {n} Tage vor Anreise',
+        extendGia:   'Mit {n} {nights} mehr: insgesamt {total}, {amount} Rabatt statt {now}',
         youSave:     'Sie sparen {amount}',
         fullPrice:   'Normalpreis',
         extend:      '{n} {nights} mehr und Sie erhalten {amount} Rabatt',
@@ -350,7 +386,15 @@ var I18N = {
         ctaEmail:    'Enviar por email',
         ctaEmailShort: 'Email',
         ctaCall:     'Llamar',
-        ctaNote:     'Te preparamos el mensaje con tus fechas y el precio: puedes modificarlo antes de enviarlo. Gratis y sin compromiso.',
+        ctaNote:     'El mensaje ya está escrito: puedes modificarlo antes de enviarlo.',
+        ctaCamera:   'Elegir esta habitación',
+        cambiaDate:  'Cambiar fechas',
+        pattoPaga:   'Sin pago ahora, y el precio que ves no cambia',
+        pattoCaparra: 'Para confirmar la reserva: señal del {n} % y el resto a la llegada',
+        pattoIntero:  'Para confirmar la reserva: pago del importe total',
+        prezzoDa:    'Desde {amount} por noche',
+        pattoCancella: 'Cancelación gratuita hasta {n} días antes de la llegada',
+        extendGia:   'Con {n} {nights} más: {total} en total, {amount} de descuento en vez de {now}',
         youSave:     'Ahorras {amount}',
         fullPrice:   'Precio completo',
         extend:      '{n} {nights} más y tienes {amount} de descuento',
@@ -388,6 +432,7 @@ var S = {
     quote: null,
     detailOpen: false,
     box: null, root: null, sticky: null,
+    vedeBox: true, vedeAzioni: true,   /* cosa c'è sullo schermo, per la barra fissa */
     inIn: null, inOut: null, manualTouched: false, applying: false,
     primaScelta: null,        /* il giorno cliccato per primo sul calendario */
     piano: null,              /* id della tariffa scelta; null = quella predefinita */
@@ -1308,7 +1353,7 @@ function suggerimentoPiuNotti(q) {
             /* Si dice lo sconto che si otterrebbe, non la
                differenza: "risparmi tot" accanto a un totale più
                alto si legge male, e sarebbe una mezza bugia. */
-            return { notti: k, sconto: q2.risparmio };
+            return { notti: k, sconto: q2.risparmio, totale: q2.room };
         }
     }
     return null;
@@ -2597,8 +2642,14 @@ function renderQuote() {
        volta sola, senza spingere. */
     var piu = suggerimentoPiuNotti(q);
     if (piu) {
+        /* Chi ha già uno sconto deve leggere quanto cambia davvero:
+           "76 euro di sconto" a chi ne ha già 57 sembrerebbe un
+           regalo in più, e non lo è. */
         box.appendChild(el('p', 'bw-extend',
-            t.extend.replace('{n}', String(piu.notti))
+            (q.risparmio > 0 ? t.extendGia : t.extend)
+                    .replace('{total}', money(piu.totale))
+                    .replace('{now}', money(q.risparmio))
+                    .replace('{n}', String(piu.notti))
                     .replace('{nights}', nightWord(piu.notti))
                     .replace('{amount}', money(piu.sconto))));
     }
@@ -2644,7 +2695,6 @@ function renderQuote() {
        righe sommate non fanno la cifra grande, e chi controlla i
        conti a mano — c'è sempre qualcuno — penserebbe a un errore. */
     box.appendChild(detail);
-    renderAltraCamera(box, q);
 
     toggle.addEventListener('click', function () {
         S.detailOpen = !S.detailOpen;
@@ -2699,6 +2749,8 @@ function renderConfronto(box) {
 
         var sx = el('span', 'bw-camera-testo');
         sx.appendChild(el('span', 'bw-camera-nome', c.name));
+        /* Cosa cambia fra le due, dove si confrontano i prezzi. */
+        if (c.nota) sx.appendChild(el('span', 'bw-camera-diff', c.nota));
         if (q) {
             sx.appendChild(el('span', 'bw-camera-nota',
                 libera ? (q.nights + ' ' + nightWord(q.nights) + ' · ' +
@@ -2713,6 +2765,11 @@ function renderConfronto(box) {
             var dx = el('span', 'bw-camera-prezzo');
             dx.appendChild(el('strong', null, money(prezzo.room)));
             card.appendChild(dx);
+
+            /* Con il prezzo davanti la scheda deve sembrare quello
+               che è: il pulsante che porta avanti la richiesta. */
+            var vai = el('span', 'bw-camera-vai', t.ctaCamera);
+            card.appendChild(vai);
         }
 
         card.addEventListener('click', function () {
@@ -2896,6 +2953,7 @@ function dateDaLink() {
     S.applying = false;
     syncManualFields(true);
     track('date_dal_link', { nights: nightsBetween(a, b) });
+    apriSulPreventivo();
 }
 
 function renderAltraCamera(box, q) {
@@ -2966,8 +3024,8 @@ function renderActions() {
     });
     box.appendChild(wa);
 
-    var note = el('p', 'bw-cta-note', t.ctaNote);
-    box.appendChild(note);
+    box.appendChild(el('p', 'bw-cta-note', t.ctaNote));
+    box.appendChild(buildPatti(q));
 
     var row = el('div', 'bw-cta-row');
 
@@ -2995,6 +3053,65 @@ function renderActions() {
     row.appendChild(call);
 
     box.appendChild(row);
+
+    /* L'altra camera viene dopo l'invio: sopra, spingeva pulsante e
+       condizioni fuori dallo schermo del telefono. */
+    if (q.total !== null) renderAltraCamera(box, q);
+}
+
+/* Cosa succede dopo l'invio, detto prima dell'invio: niente si paga
+   ora, poi c'è la caparra, e come si cancella. L'ultima riga segue la
+   tariffa scelta, e la cancellazione gratuita si scrive solo se a
+   quelle date si può ancora avere. */
+function buildPatti(q) {
+    var t = S.t, p = q.piano;
+    /* Il prezzo si promette solo se è quello del foglio di oggi: senza
+       listino, o con la copia vecchia, resta la frase neutra. */
+    var righe = [(q.total === null || S.listinoVecchio) ? t.tagline : t.pattoPaga];
+    /* La non rimborsabile si paga tutta alla conferma (Termini, 2.2). */
+    righe.push((p && !p.rimborsabile) ? t.pattoIntero
+        : t.pattoCaparra.replace('{n}', String(CONFIG.caparraPerc)));
+    if (p && !p.rimborsabile) {
+        if (condizioniPiano(p)) righe.push(condizioniPiano(p));
+    } else if (p && p.giorniGratis && giorniAllArrivo(q.checkIn) >= p.giorniGratis) {
+        righe.push(t.pattoCancella.replace('{n}', String(p.giorniGratis)));
+    }
+    var ul = el('ul', 'bw-patti');
+    righe.forEach(function (r) { ul.appendChild(el('li', null, r)); });
+    return ul;
+}
+
+/* ---- arrivo con le date già scelte ----
+
+   Chi viene dalla home, o dall'altra camera, le date le ha già
+   toccate: rivedere la foto e un calendario da capo sembra un
+   ricominciare. Il calendario si ripiega in una riga e la pagina si
+   apre sul prezzo; "Cambia date" rimette tutto com'era. */
+function apriSulPreventivo() {
+    var q = S.quote;
+    if (S.confronto || !q) return;
+
+    var riga = el('div', 'bw-riepilogo');
+    var testo = el('div', 'bw-riepilogo-testo');
+    testo.appendChild(el('strong', null, S.roomName));
+    testo.appendChild(el('span', null, dateShort(q.checkIn) + ' – ' + dateShort(q.checkOut)));
+    riga.appendChild(testo);
+
+    var b = el('button', 'bw-passo-undo', S.t.cambiaDate);
+    b.type = 'button';
+    b.addEventListener('click', function () {
+        S.box.classList.remove('is-ripiegato');
+        riga.remove();
+        track('cambia_date');
+        focusCalendar();
+    });
+    riga.appendChild(b);
+    S.root.insertBefore(riga, S.root.firstChild);
+    S.box.classList.add('is-ripiegato');
+
+    /* Chi ha già cominciato a scorrere, o torna indietro da un'altra
+       pagina, resta dov'era. */
+    if (window.scrollY < 50) S.box.scrollIntoView({ behavior: 'auto', block: 'start' });
 }
 
 function focusCalendar() {
@@ -3080,15 +3197,29 @@ function buildSticky() {
 
     if (!('IntersectionObserver' in window)) { bar.hidden = false; return; }
 
-    /* La barra serve quando il riquadro NON si vede: sopra, prima
-       di arrivarci, e sotto, dopo averlo superato. Quando il
-       riquadro (calendario o pulsanti veri) è sullo schermo, i
-       pulsanti ci sono già e la barra sparisce. Prima era al
-       contrario: compariva sopra e spariva sotto. */
+    /* La barra serve quando quello che offre NON si vede già. Prima
+       delle date offre il calendario, quindi guarda il riquadro.
+       Dopo offre prezzo e invio, quindi guarda i pulsanti veri: con
+       il riquadro sullo schermo ma il pulsante ancora più in basso,
+       il prezzo e l'invio devono restare sotto il pollice. */
     new IntersectionObserver(function (e) {
-        bar.hidden = e[0].isIntersecting;
-        if (e[0].isIntersecting) track('view');
+        S.vedeBox = e[e.length - 1].isIntersecting;
+        aggiornaBarra();
+        if (S.vedeBox) track('view');
     }, { threshold: 0 }).observe(S.box);
+
+    /* Il margine è l'altezza della barra: un pulsante che ci sta
+       sotto non è un pulsante che si vede. */
+    var azioni = document.getElementById('bw-actions');
+    if (azioni) new IntersectionObserver(function (e) {
+        S.vedeAzioni = e[e.length - 1].isIntersecting;
+        aggiornaBarra();
+    }, { threshold: 0, rootMargin: '0px 0px -110px 0px' }).observe(azioni);
+}
+
+function aggiornaBarra() {
+    if (!S.sticky || !('IntersectionObserver' in window)) return;
+    S.sticky.hidden = S.quote ? S.vedeAzioni : S.vedeBox;
 }
 
 function renderSticky() {
@@ -3096,6 +3227,7 @@ function renderSticky() {
     if (!bar) return;
     var t = S.t, q = S.quote;
     bar.innerHTML = '';
+    aggiornaBarra();
 
     /* Prima delle date la barra è un pulsante solo: porta al
        calendario e non manda niente. data-cta lo fa contare a
@@ -3152,9 +3284,25 @@ function leggiCamereConfronto(box) {
         var nome = box.getAttribute('data-camera-' + i + '-nome');
         var url  = box.getAttribute('data-camera-' + i + '-url');
         if (!room || !nome || !url) continue;
-        out.push({ room: String(room).trim().toLowerCase(), name: nome, url: url });
+        out.push({ room: String(room).trim().toLowerCase(), name: nome, url: url,
+                   nota: box.getAttribute('data-camera-' + i + '-nota') || '' });
     }
     return out.length >= 2 ? out : null;
+}
+
+/* "Da X a notte" in testa alla home: la tariffa più bassa del foglio
+   fra quelle non ancora finite, mai una cifra scritta nella pagina. */
+function scriviPrezzoDa() {
+    var dove = document.querySelector('[data-prezzo-da]');
+    if (!dove || !haListino() || S.listinoVecchio) return;
+    var min = null, d = firstBookableDate();
+    for (var i = 0; d && i < 366; i++, d = addDays(d, 1)) {
+        ['king', 'deluxe'].forEach(function (r) {
+            var p = prezzoBase(d, r);
+            if (p > 0 && (min === null || p < min)) min = p;
+        });
+    }
+    if (min !== null) dove.textContent = S.t.prezzoDa.replace('{amount}', money(min));
 }
 
 function boot() {
@@ -3248,6 +3396,7 @@ function boot() {
        stagione, e quindi su quale mese aprire il calendario. */
     loadPricing().then(function () {
         buildShell();
+        scriviPrezzoDa();
         /* Niente barra fissa in home: manderebbe una richiesta senza
            sapere per quale camera. */
         if (!S.confronto) buildSticky();

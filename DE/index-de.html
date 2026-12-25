@@ -39,10 +39,11 @@
     <meta property="og:image" content="https://res.cloudinary.com/dkg0jfady/image/upload/w_1200,h_630,c_fill,f_auto,q_auto:best/v1771038943/Affittacamere-CA-DELLA-VALLETTA-Riomaggiore-camera-2-_m7h0fz.jpg">
 
     <link rel="preload" href="/font/subset-Playfair9pt-Bold.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="https://res.cloudinary.com/dkg0jfady/image/upload/f_auto,q_auto/v1771038943/Affittacamere-CA-DELLA-VALLETTA-Riomaggiore-camera-2-_m7h0fz.jpg" as="image">
+    <link rel="preload" href="https://res.cloudinary.com/dkg0jfady/image/upload/c_fill,g_center,w_800,h_1600,f_auto,q_auto/v1771038943/Affittacamere-CA-DELLA-VALLETTA-Riomaggiore-camera-2-_m7h0fz.jpg" as="image" media="(max-width: 900px)" fetchpriority="high">
+    <link rel="preload" href="https://res.cloudinary.com/dkg0jfady/image/upload/f_auto,q_auto/v1771038943/Affittacamere-CA-DELLA-VALLETTA-Riomaggiore-camera-2-_m7h0fz.jpg" as="image" media="(min-width: 901px)">
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
-    <link rel="stylesheet" href="/style.css?v=20261222-1">
+    <link rel="stylesheet" href="/vendor/flatpickr.min.css">
+    <link rel="stylesheet" href="/style.css?v=20261225-1">
 
     <script>
     /* Umami vede il percorso e i soli parametri delle campagne. in, out, g,
@@ -72,10 +73,7 @@
             data-before-send="cdvUmamiUrl"></script>
 
 
-    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
-    <link rel="preload" href="https://unpkg.com/aos@2.3.1/dist/aos.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css"></noscript>
+    <link rel="preload" href="/font/icone.woff2" as="font" type="font/woff2" crossorigin>
 
     <script type="application/ld+json">
     {
@@ -136,12 +134,13 @@
         </div>
         <ul class="nav-links">
             <li><a href="index-de">Startseite</a></li>
-            <li><a href="camera-king-de">King Zimmer</a></li>
-            <li><a href="camera-deluxe-de">Deluxe Zimmer</a></li>
+            <li><a href="camera-king-de">King-Zimmer</a></li>
+            <li><a href="camera-deluxe-de">Deluxe-Zimmer</a></li>
             <li><a href="galleria-de">Galerie</a></li>
             <li><a href="index-de#territorio">Erlebnis</a></li>
             <li><a href="faq-de">F.A.Q.</a></li>
             <li><a href="#contatti">Kontakt</a></li>
+            <li class="nav-wa-item"><a href="https://wa.me/393489617894?text=Hallo%2C%20ich%20habe%20eine%20Frage%20zu%20Ca%27%20della%20Valletta%3A%20" data-umami-event="contatto_whatsapp" rel="noopener">WhatsApp</a></li>
             <li class="lang-item">
                 <select id="language-selector" name="language" aria-label="Sprache auswählen" data-page="index">
                     <option value="it">🇮🇹 IT</option>
@@ -163,14 +162,14 @@
 
     <header id="home" class="hero">
         <div class="video-wrapper">
-            <img src="https://res.cloudinary.com/dkg0jfady/image/upload/f_auto,q_auto/v1771038943/Affittacamere-CA-DELLA-VALLETTA-Riomaggiore-camera-2-_m7h0fz.jpg"
+            <picture><source media="(max-width: 900px)" srcset="https://res.cloudinary.com/dkg0jfady/image/upload/c_fill,g_center,w_800,h_1600,f_auto,q_auto/v1771038943/Affittacamere-CA-DELLA-VALLETTA-Riomaggiore-camera-2-_m7h0fz.jpg"><img src="https://res.cloudinary.com/dkg0jfady/image/upload/f_auto,q_auto/v1771038943/Affittacamere-CA-DELLA-VALLETTA-Riomaggiore-camera-2-_m7h0fz.jpg"
                  alt="Zimmer im Ca' della Valletta in Riomaggiore"
                  width="1920" height="1080"
-                 class="hero-bg">
+                 class="hero-bg" fetchpriority="high"></picture>
         </div>
         <div class="hero-overlay"></div>
-        <div class="hero-content" data-aos="fade-up" data-aos-duration="1500">
-            <span class="hero-subtitle">Willkommen in Riomaggiore</span>
+        <div class="hero-content">
+            <span class="hero-subtitle hero-prezzo" data-prezzo-da></span>
             <h1 class="hero-h1">Gästezimmer in Riomaggiore,<br>Cinque Terre</h1>
             <p class="hero-claim">Zwei Zimmer im Ortskern,<br>100 m vom Bahnhof</p>
             <a href="#camere" class="btn-outline">Zimmer Entdecken</a>
@@ -179,19 +178,31 @@
 
     <section id="prezzi" class="section-padding bg-paper-2">
         <div class="container">
-            <div class="section-head text-center" data-aos="fade-up">
+            <div class="section-head text-center">
                 <span class="section-kicker">Preise und Verfügbarkeit</span>
                 <h2 class="section-title">Prüfen Sie Ihre Daten</h2>
             </div>
             <div class="booking-widget booking-widget-home" id="preventivo-box"
                  data-confronto
-                 data-camera-1="king"   data-camera-1-nome="King Zimmer"   data-camera-1-url="camera-king-de"
-                 data-camera-2="deluxe" data-camera-2-nome="Deluxe Zimmer" data-camera-2-url="camera-deluxe-de">
+                 data-camera-1="king"   data-camera-1-nome="King-Zimmer"   data-camera-1-url="camera-king-de"
+                 data-camera-2="deluxe" data-camera-2-nome="Deluxe-Zimmer" data-camera-2-url="camera-deluxe-de">
                 <div class="bw-root"></div>
             </div>
             <p class="book-direct-note"><i class="fas fa-check" aria-hidden="true"></i> Direkt buchen: bester Preis, keine Buchungsgebühren</p>
-            <div class="guest-reviews" data-aos="fade-up" data-more="Weiterlesen" data-less="Weniger">
+            <div class="guest-reviews" data-more="Weiterlesen" data-less="Weniger">
                 <p class="guest-reviews-head">Was unsere Gäste sagen</p>
+            <div class="trust-badges-row">
+                <div class="trust-card">
+                    <img src="/img/booking-com.svg" alt="Booking.com" class="trust-logo">
+                    <div class="trust-score"><span>9.5</span> <small>/ 10</small></div>
+                    <div class="trust-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
+                </div>
+                <div class="trust-card">
+                    <img src="/img/google.svg" alt="Google" class="trust-logo" style="height: 20px;">
+                    <div class="trust-score"><span>5.0</span> <small>/ 5</small></div>
+                    <div class="trust-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                </div>
+            </div>
                 <div class="guest-reviews-grid">
                     <figure class="guest-review">
                         <blockquote>Wunderschön eingerichtetes Zimmer mit hervorragender Ausstattung. Der Gastgeber war sehr kommunikativ und gab viele Tipps zur Gegend. Die Lage war nah am Bahnhof, am Hafen und an den Restaurants.</blockquote>
@@ -212,30 +223,30 @@
 
     <section id="camere" class="section-padding">
         <div class="container">
-            <div class="section-head text-center" data-aos="fade-up">
+            <div class="section-head text-center">
                 <span class="section-kicker">Unsere Unterkünfte</span>
                 <h2 class="section-title">Unsere Zimmer</h2>
             </div>
 
             <div class="room-showcase">
                 <div class="room-row">
-                    <div class="slider-container" data-aos="fade-right">
+                    <div class="slider-container">
                         <div class="slides-wrapper">
-                            <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037765/3_m93t3i.jpg" alt="King Zimmer in Riomaggiore" class="slide active" loading="lazy" width="800" height="600">
-                            <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037766/2_mgkhpb.jpg" alt="Bett King Zimmer Cinque Terre" class="slide" loading="lazy" width="800" height="600">
-                            <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037767/1_qturjg.jpg" alt="Bad King Zimmer" class="slide" loading="lazy" width="800" height="600">
+                            <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037765/3_m93t3i.jpg" alt="King-Zimmer in Riomaggiore" class="slide active" loading="lazy" width="800" height="600">
+                            <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037766/2_mgkhpb.jpg" alt="Bett King-Zimmer Cinque Terre" class="slide" loading="lazy" width="800" height="600">
+                            <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037767/1_qturjg.jpg" alt="Bad King-Zimmer" class="slide" loading="lazy" width="800" height="600">
                         </div>
                         <button class="slider-btn prev-btn" aria-label="Vorheriges Bild"><i class="fas fa-chevron-left"></i></button>
                         <button class="slider-btn next-btn" aria-label="Nächstes Bild"><i class="fas fa-chevron-right"></i></button>
-                        <h3 class="mobile-room-title">King Zimmer</h3>
-                        <a href="camera-king-de" class="room-overlay-btn" aria-label="Info und Buchung King Zimmer">Info &amp; Buchen</a>
+                        <h3 class="mobile-room-title">King-Zimmer</h3>
+                        <a href="camera-king-de" class="room-overlay-btn" aria-label="Info und Buchung King-Zimmer">Info &amp; Buchen</a>
                     </div>
-                    <div class="room-text" data-aos="fade-left">
-                        <span class="room-num">01 — King Zimmer</span>
-                        <h3>King Zimmer</h3>
+                    <div class="room-text">
+                        <span class="room-num">01 — King-Zimmer</span>
+                        <h3>King-Zimmer</h3>
                         <p class="description">Kingsize-Bett, eigenes Bad mit Regendusche, eigene Klimaanlage, Schallschutz und kostenloses WLAN. Für 1–2 Gäste, mit Wasserkocher für Tee und Kaffee.</p>
                         <div class="room-cta-row">
-                            <a href="camera-king-de" class="btn-gold-solid" aria-label="Details zum King Zimmer entdecken">Mehr erfahren</a>
+                            <a href="camera-king-de" class="btn-gold-solid" aria-label="Details zum King-Zimmer entdecken">Mehr erfahren</a>
                         </div>
                     </div>
                 </div>
@@ -243,23 +254,23 @@
 
             <div class="room-showcase">
                 <div class="room-row reverse">
-                    <div class="slider-container" data-aos="fade-left">
+                    <div class="slider-container">
                         <div class="slides-wrapper">
-                            <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037765/d3_zaoyrv.jpg" alt="King Deluxe Zimmer in Riomaggiore" class="slide active" loading="lazy" width="800" height="600">
-                            <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037766/d1_c26ire.jpg" alt="Bett Deluxe Zimmer Cinque Terre" class="slide" loading="lazy" width="800" height="600">
-                            <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037764/d2_lnozpv.jpg" alt="Bad Deluxe Zimmer" class="slide" loading="lazy" width="800" height="600">
+                            <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037765/d3_zaoyrv.jpg" alt="Deluxe-Zimmer in Riomaggiore" class="slide active" loading="lazy" width="800" height="600">
+                            <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037766/d1_c26ire.jpg" alt="Bett Deluxe-Zimmer Cinque Terre" class="slide" loading="lazy" width="800" height="600">
+                            <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_800,c_limit,f_auto,q_auto/v1771037764/d2_lnozpv.jpg" alt="Bad Deluxe-Zimmer" class="slide" loading="lazy" width="800" height="600">
                         </div>
                         <button class="slider-btn prev-btn" aria-label="Vorheriges Bild"><i class="fas fa-chevron-left"></i></button>
                         <button class="slider-btn next-btn" aria-label="Nächstes Bild"><i class="fas fa-chevron-right"></i></button>
-                        <h3 class="mobile-room-title">Deluxe Zimmer</h3>
-                        <a href="camera-deluxe-de" class="room-overlay-btn" aria-label="Info und Buchung Deluxe Zimmer">Info &amp; Buchen</a>
+                        <h3 class="mobile-room-title">Deluxe-Zimmer</h3>
+                        <a href="camera-deluxe-de" class="room-overlay-btn" aria-label="Info und Buchung Deluxe-Zimmer">Info &amp; Buchen</a>
                     </div>
-                    <div class="room-text" data-aos="fade-right">
-                        <span class="room-num">02 — Deluxe Zimmer</span>
-                        <h3>Deluxe Zimmer</h3>
-                        <p class="description">Kingsize-Bett, eigenes Bad mit Dusche, eigene Klimaanlage, Schallschutz und kostenloses WLAN. Für 1–2 Gäste, mit Wasserkocher für Tee und Kaffee.</p>
+                    <div class="room-text">
+                        <span class="room-num">02 — Deluxe-Zimmer</span>
+                        <h3>Deluxe-Zimmer</h3>
+                        <p class="description">Das geräumigere der beiden Zimmer, mit Kingsize-Bett, eigenes Bad mit Regendusche, eigene Klimaanlage, Schallschutz und kostenloses WLAN. Für 1–2 Gäste, mit Wasserkocher für Tee und Kaffee.</p>
                         <div class="room-cta-row">
-                            <a href="camera-deluxe-de" class="btn-gold-solid" aria-label="Details zum Deluxe Zimmer entdecken">Mehr erfahren</a>
+                            <a href="camera-deluxe-de" class="btn-gold-solid" aria-label="Details zum Deluxe-Zimmer entdecken">Mehr erfahren</a>
                         </div>
                     </div>
                 </div>
@@ -269,28 +280,27 @@
 
     <section id="perche-riomaggiore" class="section-padding">
         <div class="container small-container">
-            <div class="section-head text-center" data-aos="fade-up">
+            <div class="section-head text-center">
                 <span class="section-kicker">Gut zu wissen</span>
                 <h2 class="section-title">Warum in Riomaggiore übernachten</h2>
             </div>
-            <div class="why-stay" data-aos="fade-up">
-                <p>Ca' della Valletta liegt 100 m vom Bahnhof Riomaggiore entfernt, auf ebenem Weg, und 80 m vom kleinen Hafen. La Spezia erreichen Sie in 8 Minuten mit dem Zug.</p>
+            <div class="why-stay">
+                <p>Ca' della Valletta liegt 100 m vom Bahnhof Riomaggiore entfernt, auf ebenem Weg, und 80 m vom kleinen Hafen. La Spezia erreichen Sie in 8 Minuten mit dem Zug. Am Eingang gibt es 10 Stufen und innen steile Treppen: Wir helfen Ihnen gern mit dem Gepäck.</p>
                 <p>In der Hochsaison fährt der Cinque Terre Express alle 15–20 Minuten und verbindet alle Orte der Cinque Terre.</p>
                 <p>Tagesbesucher sind vor allem zwischen 10 und 17 Uhr im Ort. Wer in Riomaggiore übernachtet, genießt den Ort am Abend und am frühen Morgen, wenn die meisten Tagesbesucher schon abgereist oder noch nicht angekommen sind.</p>
-                <p>Wir haben 2 Zimmer. Beide haben ein Kingsize-Bett, eine eigene Klimaanlage in jedem Zimmer und kostenloses WLAN.</p>
-                <p><a href="faq-de" class="why-stay-link">Antworten auf die häufigsten Fragen finden Sie in unseren FAQ<i class="fas fa-arrow-right" aria-hidden="true"></i></a></p>
+                <p><a href="faq-de" class="why-stay-link">Antworten auf die häufigsten Fragen finden Sie in unseren FAQ</a></p>
             </div>
         </div>
     </section>
 
     <section id="mappa-percorsi" class="section-padding bg-paper-2">
         <div class="container">
-            <div class="section-head text-center" data-aos="fade-up">
+            <div class="section-head text-center">
                 <span class="section-kicker">So Finden Sie Uns</span>
                 <h2 class="section-title">Im Herzen von Riomaggiore</h2>
             </div>
-            <a href="https://maps.app.goo.gl/cTYakzypVwLtUKzE6" target="_blank" rel="noopener noreferrer" class="clickable-map-card" data-aos="fade-up" aria-label="Ca' della Valletta auf Google Maps öffnen">
-                <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_1200,c_limit,f_auto,q_auto:eco/v1773694506/Screenshot_2026-03-16_215403_egxydu.png" alt="Karte Standort Ca' della Valletta in Riomaggiore, Via Della Valletta 13" class="clickable-map-image" width="1200" height="600">
+            <a href="https://maps.app.goo.gl/cTYakzypVwLtUKzE6" target="_blank" rel="noopener noreferrer" class="clickable-map-card" aria-label="Ca' della Valletta auf Google Maps öffnen">
+                <img src="https://res.cloudinary.com/dkg0jfady/image/upload/w_1200,c_limit,f_auto,q_auto:eco/v1773694506/Screenshot_2026-03-16_215403_egxydu.png" alt="Karte Standort Ca' della Valletta in Riomaggiore, Via Della Valletta 13" class="clickable-map-image" loading="lazy" width="1200" height="600">
                 <div class="map-chip">
                     <i class="fas fa-location-dot"></i>
                     <span>
@@ -298,40 +308,25 @@
                         <span>Riomaggiore · Auf Google Maps öffnen</span>
                     </span>
                 </div>
-                <div class="map-chip-arrow"><i class="fas fa-arrow-right"></i></div>
             </a>
         </div>
     </section>
 
-    <div class="marquee" aria-hidden="true">
-        <div class="marquee__track">
-            <span class="marquee__item"><i class="fas fa-diamond"></i>Riomaggiore</span>
-            <span class="marquee__item"><i class="fas fa-diamond"></i>Cinque Terre</span>
-            <span class="marquee__item"><i class="fas fa-diamond"></i>Liguria, Italia</span>
-            <span class="marquee__item"><i class="fas fa-diamond"></i>Ca' della Valletta</span>
-            <span class="marquee__item"><i class="fas fa-diamond"></i>Riomaggiore</span>
-            <span class="marquee__item"><i class="fas fa-diamond"></i>Cinque Terre</span>
-            <span class="marquee__item"><i class="fas fa-diamond"></i>Liguria, Italia</span>
-            <span class="marquee__item"><i class="fas fa-diamond"></i>Ca' della Valletta</span>
-        </div>
-    </div>
 
     <section id="territorio" class="experience section-padding bg-dark">
         <div class="container">
-            <div class="section-head text-center" data-aos="fade-up">
+            <div class="section-head text-center">
                 <span class="section-kicker">Mehr als Übernachten</span>
                 <h2 class="section-title">Erleben Sie die Cinque Terre</h2>
             </div>
             <div class="resources-grid">
-                <div class="resource-card highlight" data-aos="fade-up" data-aos-delay="100">
-                    <div class="card-icon"><i class="fas fa-mobile-alt"></i></div>
+                <div class="resource-card highlight">
                     <h3>Unser Guide</h3>
                     <p>Unser Reiseführer für die Cinque Terre als Web-App: wo man isst, welche Wanderwege sich lohnen, und praktische Tipps.</p>
                     <a href="https://five2go.it" target="_blank" rel="noopener noreferrer" class="btn-gold-solid">Five2Go.it öffnen</a>
                 </div>
 
-                <div class="resource-card" data-aos="fade-up" data-aos-delay="300">
-                    <div class="card-icon"><i class="fas fa-info-circle"></i></div>
+                <div class="resource-card">
                     <h3>Offizielle Links</h3>
                     <ul class="useful-links">
                         <li><a href="https://www.trenitalia.com" target="_blank" rel="noopener noreferrer"><i class="fas fa-train"></i> <span>Züge</span></a></li>
@@ -340,49 +335,31 @@
                         <li><a href="https://www.traghettiportofino.it" target="_blank" rel="noopener noreferrer"><i class="fas fa-ship"></i> <span>Fähren</span></a></li>
                     </ul>
                 </div>
-
-                <div class="resource-card" data-aos="fade-up" data-aos-delay="200">
-                    <div class="card-icon"><i class="fas fa-question-circle"></i></div>
-                    <h3>Häufige Fragen</h3>
-                    <p>Check-in-Zeiten, Parkmöglichkeiten und alle Details für Ihren Aufenthalt in Riomaggiore.</p>
-                    <a href="faq-de" class="btn-gold-solid">Zu den F.A.Q.</a>
-                </div>
             </div>
 
-            <div class="trust-badges-row" data-aos="fade-up">
-                <a href="https://www.booking.com/Share-k7cfVu" data-umami-event="link_booking" target="_blank" class="trust-card hover-effect">
-                    <img src="/img/booking-com.svg" alt="Booking.com" class="trust-logo">
-                    <div class="trust-score"><span>9.5</span> <small>/ 10</small></div>
-                    <div class="trust-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
-                </a>
-                <div class="trust-card">
-                    <img src="/img/google.svg" alt="Google" class="trust-logo" style="height: 20px;">
-                    <div class="trust-score"><span>5.0</span> <small>/ 5</small></div>
-                    <div class="trust-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                </div>
-            </div>
         </div>
     </section>
 
     <footer id="contatti">
         <div class="container">
             <div class="footer-content">
-                <div class="footer-brand" data-aos="fade-up">
+                <div class="footer-brand">
                     <div class="logo-mark"><i class="fas fa-compass"></i></div>
                     <h2>Ca' della Valletta kontaktieren</h2>
                     <p>Riomaggiore · Cinque Terre</p>
                 </div>
-                <div class="footer-info" data-aos="fade-up" data-aos-delay="100">
+                <div class="footer-info">
                     <span class="footer-info-title">Kontakt</span>
                     <a href="tel:+393489617894" data-umami-event="contatto_telefono" class="contact-link"><i class="fas fa-phone"></i> +39 348 96 17 894</a>
+                    <a href="https://wa.me/393489617894?text=Hallo%2C%20ich%20habe%20eine%20Frage%20zu%20Ca%27%20della%20Valletta%3A%20" data-umami-event="contatto_whatsapp" class="contact-link" rel="noopener"><svg class="ico-wa" viewBox="0 0 448 512" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M380.900 97.100C339 55.100 283.200 32 223.900 32c-122.400 0-222 99.600-222 222 0 39.100 10.200 77.300 29.600 111L0 480l117.700-30.900c32.400 17.700 68.900 27 106.100 27h.1c122.300 0 224.100-99.600 224.100-222 0-59.300-25.200-115-67.100-157zm-157 341.600c-33.200 0-65.700-8.900-94-25.700l-6.700-4-69.800 18.300L72 359.200l-4.400-7c-18.500-29.400-28.200-63.300-28.200-98.200 0-101.700 82.800-184.500 184.600-184.500 49.300 0 95.600 19.200 130.400 54.100 34.800 34.900 56.200 81.200 56.100 130.500 0 101.800-84.900 184.600-186.600 184.600zm101.200-138.200c-5.500-2.800-32.800-16.200-37.900-18-5.100-1.900-8.800-2.800-12.500 2.800-3.700 5.600-14.300 18-17.600 21.800-3.200 3.700-6.500 4.200-12 1.400-32.600-16.300-54-29.100-75.500-66-5.700-9.800 5.700-9.100 16.300-30.300 1.800-3.700.9-6.900-.5-9.700-1.400-2.800-12.500-30.100-17.100-41.200-4.500-10.800-9.100-9.300-12.500-9.500-3.200-.2-6.900-.2-10.600-.2-3.700 0-9.700 1.400-14.800 6.900-5.100 5.600-19.400 19-19.400 46.300 0 27.300 19.900 53.700 22.600 57.400 2.800 3.700 39.100 59.700 94.800 83.800 35.200 15.200 49 16.500 66.600 13.900 10.700-1.600 32.800-13.400 37.400-26.400 4.600-13 4.600-24.100 3.200-26.400-1.300-2.500-5-3.900-10.500-6.600z"/></svg> Fragen? Per WhatsApp</a>
                     <a href="mailto:info@cadellavalletta.it" data-umami-event="contatto_email" class="contact-link"><i class="fas fa-envelope"></i> info@cadellavalletta.it</a>
                     <span class="contact-link"><i class="fas fa-location-dot"></i> Via Della Valletta 13, 19017 Riomaggiore (SP)</span>
                 </div>
-                <div class="footer-info" data-aos="fade-up" data-aos-delay="200">
+                <div class="footer-info">
                     <span class="footer-links-title">Entdecken</span>
                     <ul class="footer-links">
-                        <li><a href="camera-king-de">King Zimmer</a></li>
-                        <li><a href="camera-deluxe-de">Deluxe Zimmer</a></li>
+                        <li><a href="camera-king-de">King-Zimmer</a></li>
+                        <li><a href="camera-deluxe-de">Deluxe-Zimmer</a></li>
                         <li><a href="galleria-de">Galerie</a></li>
                         <li><a href="faq-de">F.A.Q.</a></li>
                     </ul>
@@ -405,11 +382,10 @@
         </div>
     </footer>
 
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js" defer></script>
-    <script src="/script.js?v=20261222-1" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/de.js" defer></script>
-    <script src="/booking.js?v=20261222-1" defer></script>
+    <script src="/script.js?v=20261225-1" defer></script>
+    <script src="/vendor/flatpickr.min.js" defer></script>
+    <script src="/vendor/flatpickr-de.js" defer></script>
+    <script src="/booking.js?v=20261225-1" defer></script>
 
 </body>
 </html>

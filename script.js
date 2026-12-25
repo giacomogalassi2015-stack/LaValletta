@@ -5,15 +5,6 @@
 
 document.addEventListener('DOMContentLoaded', () => {
 
-    /* --- 1. INIZIALIZZAZIONE ANIMAZIONI (AOS) --- */
-    if (typeof AOS !== 'undefined') {
-        AOS.init({
-            once: true, 
-            offset: 100,
-            duration: 800
-        });
-    }
-
     /* --- 2. GESTIONE NAVBAR (Logica Scroll) --- */
     const navbar = document.getElementById('navbar');
     function handleScroll() {
