@@ -38,7 +38,7 @@ var CONFIG = {
     phonePretty:'+39 348 96 17 894',
     email:      'info@cadellavalletta.it',
 
-    /* La caparra scritta nei Termini, punto 2.2. Se cambia là, va
+    /* La caparra scritta nei Termini, punto 3.2. Se cambia là, va
        cambiata anche qui: è la cifra che si legge accanto al pulsante. */
     caparraPerc: 40,
 
@@ -68,6 +68,12 @@ var CONFIG = {
 
     debug: false
 };
+
+/* Il motore di prenotazione con pagamento. Si accende e si spegne dal foglio,
+   scheda impostazioni, riga pagamento_online. Spento, o se non risponde, il
+   sito si comporta come sempre, con la richiesta su WhatsApp. */
+var MOTORE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin
+    : /^(www\.)?cadellavalletta\.it$/.test(location.hostname) ? 'https://valletta-prenotazioni.giacomogalassi2015.workers.dev' : '';
 
 /* Usati solo quando la casella corrispondente nel foglio è vuota.
    Non sono prezzi: sono il significato di "weekend" e il minimo di
@@ -464,6 +470,100 @@ var I18N = {
     }
 };
 
+/* Le frasi del pagamento online. */
+var PAGA = {
+    it: {
+        btn: 'Prenota e paga {n}',
+        caparra: 'Caparra del {p}%. Il saldo di {s} si paga all\'arrivo.',
+        intero: 'Paghi ora l\'intero prezzo della camera.',
+        tassa: 'Tassa di soggiorno sul posto: {t}.',
+        acc1: 'Accetto i ',
+        acc2: 'termini e condizioni',
+        acc3: ' e la cancellazione della tariffa scelta',
+        accErr: 'Per continuare, accetta i termini e condizioni.',
+        oppure: 'Oppure',
+        contatti: 'Contattaci direttamente',
+        barra: 'Prenota',
+        apro: 'Apro il pagamento…',
+        occupata: 'Queste date sono appena state prenotate. Scegline altre.',
+        prezzo: 'Il prezzo è cambiato. Ricarica la pagina per vedere quello aggiornato.',
+        giu: 'Il pagamento online non è disponibile in questo momento. Scrivimi qui sotto e prenotiamo insieme.',
+        url: '/ITA/termini-ita'
+    },
+    en: {
+        btn: 'Book and pay {n}',
+        caparra: '{p}% deposit. The balance of {s} is paid on arrival.',
+        intero: 'You pay the full room price now.',
+        tassa: 'City tax, paid on site: {t}.',
+        acc1: 'I accept the ',
+        acc2: 'terms and conditions',
+        acc3: ' and the cancellation policy of the chosen rate',
+        accErr: 'To continue, please accept the terms and conditions.',
+        oppure: 'Or',
+        contatti: 'Contact us directly',
+        barra: 'Book',
+        apro: 'Opening payment…',
+        occupata: 'These dates have just been booked. Please choose others.',
+        prezzo: 'The price has changed. Reload the page to see the current one.',
+        giu: 'Online payment is not available right now. Write to me below and we will arrange your booking.',
+        url: '/termini-en'
+    },
+    fr: {
+        btn: 'Réserver et payer {n}',
+        caparra: 'Arrhes de {p} %. Le solde de {s} se règle à l\'arrivée.',
+        intero: 'Vous payez maintenant le prix total de la chambre.',
+        tassa: 'Taxe de séjour à régler sur place : {t}.',
+        acc1: 'J\'accepte les ',
+        acc2: 'conditions générales',
+        acc3: ' et les conditions d\'annulation du tarif choisi',
+        accErr: 'Pour continuer, acceptez les conditions générales.',
+        oppure: 'Ou',
+        contatti: 'Contactez-nous directement',
+        barra: 'Réserver',
+        apro: 'Ouverture du paiement…',
+        occupata: 'Ces dates viennent d\'être réservées. Choisissez-en d\'autres.',
+        prezzo: 'Le prix a changé. Rechargez la page pour voir le prix actuel.',
+        giu: 'Le paiement en ligne n\'est pas disponible pour le moment. Écrivez-moi ci-dessous pour réserver.',
+        url: '/FR/termini-fr'
+    },
+    de: {
+        btn: 'Buchen und {n} zahlen',
+        caparra: '{p} % Anzahlung. Den Restbetrag von {s} zahlen Sie bei Anreise.',
+        intero: 'Sie zahlen jetzt den gesamten Zimmerpreis.',
+        tassa: 'Kurtaxe, vor Ort zu zahlen: {t}.',
+        acc1: 'Ich akzeptiere die ',
+        acc2: 'Geschäftsbedingungen',
+        acc3: ' und die Stornobedingungen des gewählten Tarifs',
+        accErr: 'Bitte akzeptieren Sie die Geschäftsbedingungen, um fortzufahren.',
+        oppure: 'Oder',
+        contatti: 'Kontaktieren Sie uns direkt',
+        barra: 'Buchen',
+        apro: 'Zahlung wird geöffnet…',
+        occupata: 'Diese Daten wurden gerade gebucht. Bitte wählen Sie andere.',
+        prezzo: 'Der Preis hat sich geändert. Laden Sie die Seite neu, um den aktuellen Preis zu sehen.',
+        giu: 'Die Online-Zahlung ist im Moment nicht verfügbar. Schreiben Sie mir unten, um zu buchen.',
+        url: '/DE/termini-de'
+    },
+    es: {
+        btn: 'Reservar y pagar {n}',
+        caparra: 'Señal del {p} %. El resto, {s}, se paga a la llegada.',
+        intero: 'Pagas ahora el precio completo de la habitación.',
+        tassa: 'Tasa turística, se paga en el alojamiento: {t}.',
+        acc1: 'Acepto los ',
+        acc2: 'términos y condiciones',
+        acc3: ' y la política de cancelación de la tarifa elegida',
+        accErr: 'Para continuar, acepta los términos y condiciones.',
+        oppure: 'O bien',
+        contatti: 'Contáctanos directamente',
+        barra: 'Reservar',
+        apro: 'Abriendo el pago…',
+        occupata: 'Estas fechas se acaban de reservar. Elige otras.',
+        prezzo: 'El precio ha cambiado. Recarga la página para ver el actual.',
+        giu: 'El pago online no está disponible en este momento. Escríbeme aquí abajo y reservamos.',
+        url: '/ES/termini-es'
+    }
+};
+
 var LOCALES = { it: 'it-IT', en: 'en-GB', fr: 'fr-FR', de: 'de-DE', es: 'es-ES' };
 
 /* Copia del listino pubblicato: se Google Sheets non risponde il
@@ -560,7 +660,7 @@ window.CDV_FUNNEL = FUNNEL;
    non parte — nemmeno se domani qualcuno aggiunge un campo a track(). */
 var UMAMI_EVENTI = [
     'dates', 'quote', 'piano', 'altra_camera',
-    'home_camera', 'ricaduta_contatti', 'submit'
+    'home_camera', 'ricaduta_contatti', 'submit', 'paga'
 ];
 var UMAMI_CAMPI = ['room', 'lang', 'channel', 'from', 'nights', 'guests', 'piano'];
 
@@ -3140,6 +3240,153 @@ function pulsantiInvio(msg, oggetto, alTocco) {
     return azioni;
 }
 
+/* ============================================================
+   PRENOTA E PAGA
+   ------------------------------------------------------------
+   Il motore dice se il pagamento è acceso e quali notti sono prese
+   davvero (Booking, Airbnb, prenotazioni dirette). Se non risponde
+   in fretta il sito resta quello di sempre: solo richiesta.
+   ============================================================ */
+var CHIAVE_PREN = 'cdv_prenotazione';
+
+function chiediMotore(percorso, dati, attesa) {
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, attesa);
+    return fetch(MOTORE + percorso, dati === null ? { signal: c.signal } : {
+        method: 'POST', signal: c.signal,
+        headers: { 'content-type': 'application/json' }, body: JSON.stringify(dati)
+    }).then(function (r) {
+        return r.json().then(function (j) { clearTimeout(t); return { ok: r.ok, dati: j }; });
+    }, function (e) { clearTimeout(t); throw e; });
+}
+function prenInSospeso() {
+    try { return JSON.parse(sessionStorage.getItem(CHIAVE_PREN) || 'null'); } catch (e) { return null; }
+}
+function segnaPren(p) {
+    try { if (p) sessionStorage.setItem(CHIAVE_PREN, JSON.stringify(p)); else sessionStorage.removeItem(CHIAVE_PREN); } catch (e) {}
+}
+function segnaOccupate(st) {
+    ['king', 'deluxe'].forEach(function (room) {
+        (st[room] || []).forEach(function (n) {
+            var k = Number(n.replace(/-/g, ''));
+            if (!S.listino.disponibilita[room][k]) S.listino.disponibilita[room][k] = 'prenotazione';
+        });
+    });
+}
+/* Si chiede insieme al listino, non dopo: il calendario non aspetta due volte. */
+var statoAnticipato = null;
+function anticipaMotore() {
+    if (!MOTORE || prenInSospeso()) return;
+    statoAnticipato = chiediMotore('/api/stato', null, 4000);
+    statoAnticipato.catch(function () {});
+}
+function loadMotore() {
+    S.paga = false;
+    if (!MOTORE || !haListino() || S.listinoVecchio) return Promise.resolve();
+    /* Chi torna indietro dalla pagina di pagamento libera le sue date. */
+    var vecchia = prenInSospeso();
+    var prima = vecchia ? chiediMotore('/api/libera', vecchia, 4000).then(function () { segnaPren(null); }, function () {}) : Promise.resolve();
+    return prima.then(function () { return statoAnticipato || chiediMotore('/api/stato', null, 4000); }).then(function (r) {
+        if (!r.ok) return;
+        segnaOccupate(r.dati);
+        S.paga = r.dati.attivo;
+    }).catch(function () {});
+}
+
+function daPagare(q) {
+    return (q.piano && !q.piano.rimborsabile) ? q.room : Math.round(q.room * CONFIG.caparraPerc / 100);
+}
+function siPaga(q) { return !!(S.paga && q.total !== null && q.piano && q.guests <= 2); }
+
+/* Col pagamento acceso i contatti stanno chiusi in una riga sola. */
+function contattiChiusi(contatti) {
+    var t = PAGA[S.lang], d = el('details', 'bw-contatti'), corpo = el('div', 'bw-contatti-corpo');
+    d.open = !!S.contattiAperti;
+    d.addEventListener('toggle', function () { S.contattiAperti = d.open; });
+    d.appendChild(el('summary', null, t.contatti));
+    [['.fa-whatsapp', 'WhatsApp'], ['.fa-envelope', S.lang === 'de' ? 'E-Mail' : 'Email'], ['.bw-ico-sms', 'SMS']].forEach(function (x) {
+        var i = contatti.querySelector(x[0]);
+        if (i) i.parentNode.querySelector('.bw-cta-text').textContent = x[1];
+    });
+    while (contatti.firstChild) corpo.appendChild(contatti.firstChild);
+    corpo.appendChild(el('p', 'bw-cta-note', S.t.ctaRisposta + '. ' + S.t.ctaNote));
+    d.appendChild(corpo);
+    return d;
+}
+
+function buildPaga(room, q) {
+    if (!siPaga(q)) return null;
+    var t = PAGA[S.lang], ora = daPagare(q), box = el('div', 'bw-paga');
+
+    var riga = el('label', 'bw-paga-ok'), ok = el('input');
+    ok.type = 'checkbox';
+    ok.checked = !!S.termini;
+    riga.appendChild(ok);
+    var testo = el('span', null, t.acc1), link = el('a', null, t.acc2);
+    link.href = t.url; link.target = '_blank'; link.rel = 'noopener';
+    testo.appendChild(link);
+    testo.appendChild(document.createTextNode(t.acc3 + '.'));
+    riga.appendChild(testo);
+
+    var errore = el('p', 'bw-paga-errore');
+    errore.setAttribute('role', 'alert');
+    ok.addEventListener('change', function () { S.termini = ok.checked; errore.textContent = ''; });
+
+    var btn = el('button', 'bw-cta bw-cta-primary');
+    btn.type = 'button';
+    var scritta = el('span', 'bw-cta-text', t.btn.replace('{n}', money(ora)));
+    btn.appendChild(scritta);
+
+    btn.addEventListener('click', function () {
+        if (!ok.checked) { errore.textContent = t.accErr; ok.focus(); return; }
+        if (S.pagando) return;
+        S.pagando = true; btn.disabled = true; errore.textContent = '';
+        scritta.textContent = t.apro;
+        track('paga', { room: room, nights: q.nights, guests: q.guests, piano: q.piano.id, from: S.confronto ? 'home' : 'camera' });
+        function fermo(msg) {
+            /* La frase manda ai contatti: si aprono da soli. */
+            var d = msg === t.giu && box.parentNode && box.parentNode.querySelector('.bw-contatti');
+            if (d) d.open = true;
+            S.pagando = false; btn.disabled = false;
+            scritta.textContent = t.btn.replace('{n}', money(ora));
+            errore.textContent = msg;
+        }
+        var link = S.confronto
+            ? location.pathname + '?in=' + fmtISO(q.checkIn) + '&out=' + fmtISO(q.checkOut) + '&g=' + q.guests
+            : location.pathname + '?in=' + fmtISO(q.checkIn) + '&out=' + fmtISO(q.checkOut) + '&g=' + q.guests +
+              (q.piano.predefinito ? '' : '&p=' + encodeURIComponent(q.piano.id));
+        chiediMotore('/api/prenota', {
+            camera: room, arrivo: fmtISO(q.checkIn), partenza: fmtISO(q.checkOut), ospiti: q.guests,
+            piano: q.piano.id, prezzo: q.room, lingua: S.lang, termini: true, ritorno: link,
+            precedente: prenInSospeso()
+        }, 25000).then(function (r) {
+            if (r.ok && r.dati.url) {
+                segnaPren({ id: r.dati.id, token: r.dati.token });
+                location.href = r.dati.url;
+                return;
+            }
+            var c = r.dati.errore;
+            fermo(c === 'occupata' ? t.occupata : c === 'prezzo_cambiato' ? t.prezzo : t.giu);
+        }).catch(function () { fermo(t.giu); });
+    });
+
+    var note = [(q.piano.rimborsabile
+        ? t.caparra.replace('{p}', CONFIG.caparraPerc).replace('{s}', money(q.room - ora)) : t.intero)];
+    if (q.cityTax) note.push(t.tassa.replace('{t}', money(q.cityTax)));
+    var nota = el('p', 'bw-paga-nota', note.join(' '));
+
+    var cond = null, p = q.piano;
+    if (condizioniPiano(p) && (!p.rimborsabile || !p.giorniGratis || giorniAllArrivo(q.checkIn) >= p.giorniGratis)) {
+        cond = el('p', 'bw-paga-nota', condizioniPiano(p));
+    } else if (p.rimborsabile && p.giorniGratis && giorniAllArrivo(q.checkIn) >= p.giorniGratis) {
+        cond = el('p', 'bw-paga-nota', S.t.pattoCancella.replace('{n}', String(p.giorniGratis)));
+    }
+    [nota, cond, riga, btn, errore, el('p', 'bw-paga-oppure', t.oppure)].forEach(function (x) { if (x) box.appendChild(x); });
+    return box;
+}
+/* Tornando con la freccia del browser la pagina riappare com'era, con il
+   pulsante fermo su "Apro": la si ricarica e le date tornano libere. */
+window.addEventListener('pageshow', function (e) { if (e.persisted && prenInSospeso()) location.reload(); });
+
 function dallaHome(nights, guests, room) {
     return function (canale) {
         track('submit', { channel: canale, from: 'home', nights: nights, guests: guests, room: room });
@@ -3159,6 +3406,13 @@ function buildInvio(c, q) {
     var box = pulsantiInvio(msg, oggetto, dallaHome(q.nights, q.guests, c.room));
     box.className += ' bw-invio';
     box.id = 'bw-invio-' + c.room;
+    var paga = buildPaga(c.room, q);
+    if (paga) {
+        var chiusi = contattiChiusi(box);
+        box.appendChild(paga);
+        box.appendChild(chiusi);
+        return box;
+    }
     box.appendChild(el('p', 'bw-cta-note', t.ctaRisposta + '. ' + t.ctaNote));
     box.appendChild(buildPatti(q));
     return box;
@@ -3517,16 +3771,21 @@ function renderActions() {
         return;
     }
 
+    var paga = buildPaga(S.room, q);
+    if (paga) box.appendChild(paga);
+
     /* Canali reali: elementi <a>, non window.open. Funzionano
        anche nei browser interni di Instagram e Facebook. */
     var contatti = pulsantiInvio(buildMessage(q), buildSubject(q), function (canale) {
         recordRequest(canale, q);
         track('submit', { channel: canale, value: q.total, nights: q.nights });
     });
-    while (contatti.firstChild) box.appendChild(contatti.firstChild);
-
-    box.appendChild(el('p', 'bw-cta-note', t.ctaRisposta + '. ' + t.ctaNote));
-    box.appendChild(buildPatti(q));
+    if (paga) box.appendChild(contattiChiusi(contatti));
+    else {
+        while (contatti.firstChild) box.appendChild(contatti.firstChild);
+        box.appendChild(el('p', 'bw-cta-note', t.ctaRisposta + '. ' + t.ctaNote));
+        box.appendChild(buildPatti(q));
+    }
 
     /* L'altra camera viene dopo l'invio: sopra, spingeva pulsante e
        condizioni fuori dallo schermo del telefono. */
@@ -3715,6 +3974,18 @@ function renderSticky() {
     }
     bar.appendChild(info);
 
+    /* Col pagamento acceso la barra porta al riquadro, non a WhatsApp. */
+    if (siPaga(q)) {
+        var va = el('button', 'bw-sticky-cta', PAGA[S.lang].barra);
+        va.type = 'button';
+        va.addEventListener('click', function () {
+            var meta = document.querySelector('#bw-actions .bw-paga');
+            if (meta) meta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        bar.appendChild(va);
+        return;
+    }
+
     var wa = el('a', 'bw-sticky-cta');
     wa.href = waHref(q);
     wa.rel = 'noopener';
@@ -3845,7 +4116,8 @@ function boot() {
 
     /* Il listino viene prima perché dice quali mesi sono in
        stagione, e quindi su quale mese aprire il calendario. */
-    loadPricing().then(function () {
+    anticipaMotore();
+    loadPricing().then(loadMotore).then(function () {
         buildShell();
         /* Niente barra fissa in home: manderebbe una richiesta senza
            sapere per quale camera. */

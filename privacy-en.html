@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Privacy Policy | Ca' della Valletta</title>
 
-    <link rel="stylesheet" href="/min/style.css?v=327691f4">
+    <link rel="stylesheet" href="/min/style.css?v=ddfd2d2f">
 
     <script>
     /* Umami vede il percorso e i soli parametri delle campagne. in, out, g,
@@ -126,7 +126,7 @@
 
         <div class="lead-text legal-body" style="font-size: 0.95rem; text-align: justify; line-height: 1.8;">
 
-            <p><strong>Information on the processing of personal data. Effective from 25/12/2026</strong></p>
+            <p><strong>Information on the processing of personal data. Effective from 26/12/2026</strong></p>
 
             <h3>PREMISE</h3>
             <p>This policy takes into account the provisions of Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 (GDPR) and the Privacy Code (Legislative Decree 30 June 2003 no. 196). The document has also been drafted based on the Guidelines of the Privacy Guarantor (especially the Guidelines against spam issued by the Privacy Guarantor on July 4, 2013).</p>
@@ -142,15 +142,16 @@
             <h4>Registration on the Site</h4>
             <p>The Site does not offer the possibility of registration. Therefore, the Data Controller does not process your personal data for this purpose.</p>
 
-            <h4>Purchases on the Site</h4>
-            <p>It is not possible to make direct purchases (e-commerce checkout) on the Site. Therefore, your personal data will not be processed for this specific purpose of automated online sales. The Data Controller does not process user data to send product and/or service purchase 'reminder' emails. The Controller does not offer products or services prohibited to minors under 18.</p>
+            <h4>Booking and payment on the Site</h4>
+            <p>To conclude a booking, the following data are processed: room, dates, number of guests, rate, language, amounts, name, email and telephone. They are used to check availability, collect the payment, confirm and manage the stay. Without these data it is not possible to book on the Site. The legal basis is the performance of the contract (art. 6, par. 1, letter b, GDPR) and, for tax obligations, legal obligation (letter c).</p>
+            <p>Payment takes place on the <strong>Stripe</strong> page, which collects the card details and contact details. <strong>The Data Controller neither sees nor stores the card number.</strong> Stripe also processes some data as an independent controller, for example to prevent fraud: <a href="https://stripe.com/privacy" target="_blank" rel="noopener">stripe.com/privacy</a>.</p>
+            <p>To prevent anyone from blocking many dates without paying, the IP address is turned into an unreadable code, kept only while the booking is awaiting payment. The legal basis is the legitimate interest in protecting the service (letter f).</p>
 
             <h4>Responding to your requests</h4>
             <p>Your data will be processed to respond to your requests for information (e.g., contact form or booking via email/WhatsApp). Provision is optional, but refusal will make it impossible for the Data Controller to answer your questions. The legal basis for processing is the legitimate interest of the Data Controller to follow up on user requests.</p>
 
-            <h4>Booking Quote Form</h4>
-            <p>The room pages on the Site include a quote tool that allows you to select your desired dates and obtain an instant calculation of the cost of the stay. This tool operates entirely within your browser: no personal data is stored on any server. The result of the calculation is transmitted directly to the Data Controller via your email client (mailto) or WhatsApp. In the event that the mailto function is not supported by your device, the Site displays a banner with the information already compiled, which you can copy and send manually.</p>
-            <p>The booking process is completed outside the Site: upon review of your request, the Data Controller will send you a payment link for the deposit. The balance will be settled directly at the property. The complete booking procedure is described in the <a href="/termini-en">Terms and Conditions</a>. The legal basis for processing is the legitimate interest of the Data Controller in managing booking requests.</p>
+            <h4>Quote and booking request</h4>
+            <p>The quote is calculated in the browser. The user's dates and choices are sent to the booking service only when they press "Book and pay". Those who prefer to write or call send their data directly to the Data Controller, by WhatsApp, email, SMS or telephone. The legal basis is the performance of pre-contractual measures requested by the user. The procedure is described in the <a href="/termini-en">Terms and Conditions</a>.</p>
 
             <h4>Generic Marketing</h4>
             <p>The Data Controller will not send you advertising material and/or newsletters relating to its own or third-party products. No profiling is carried out and no advertising communications are sent without explicit consent.</p>
@@ -195,16 +196,23 @@
                 <li>Public Authorities (by virtue of regulatory or administrative provisions).</li>
                 <li>Public and/or private subjects (legal, administrative, and tax consultancy firms) for fulfillment of legal obligations.</li>
             </ul>
-            <p>The Data Controller does not use CRM platforms for mass sending, nor does it transfer data to couriers or banking institutions for direct payments on the site (as they are not present).</p>
+            <p>For bookings on the Site, data are also processed by the following providers:</p>
+            <ul>
+                <li><strong>Stripe</strong>: payments and refunds.</li>
+                <li><strong>Cloudflare</strong>: booking service and its database.</li>
+                <li><strong>Resend</strong>: sending the new-booking notice to the Data Controller.</li>
+            </ul>
+            <p>Only the occupied dates are communicated to Booking.com and Airbnb, without any guest data.</p>
 
             <h4>Art. 3 External services and statistics</h4>
-            <p>3.1 In order to work, the pages of the Site load a number of resources hosted by external providers. The moment the browser requests them, those providers necessarily receive the visitor's IP address together with the technical data every web request carries with it (type of browser and device, referring page). The Data Controller neither receives nor retains this data. None of these providers writes a cookie to the visitor's device.</p>
+            <p>3.1 In order to work, the pages of the Site load a number of resources hosted by external providers. The moment the browser requests them, those providers necessarily receive the visitor's IP address together with the technical data every web request carries with it (type of browser and device, referring page). The Data Controller neither receives nor retains this data. None of these providers writes a cookie to the visitor's device while browsing the Site. The payment page belongs to Stripe and follows Stripe's rules.</p>
             <p>3.2 The providers actually in use are:</p>
             <ul>
                 <li><strong>Cloudinary</strong> — photographs of the rooms and of the property.</li>
                 <li><strong>Google (docs.google.com)</strong> — the spreadsheet from which the Site reads rates, offers and the nights already taken. The request is read-only and is not linked to any account: the Site sends Google no data about the user.</li>
                 <li><strong>Umami (cloud.umami.is, gateway.umami.is)</strong> — visit statistics, covered in point 3.4.</li>
             </ul>
+            <p>Pages with the calendar also ask the booking service, hosted by <strong>Cloudflare</strong>, which nights are occupied.</p>
             <p>3.3 The legal basis for this processing is the Data Controller's legitimate interest (art. 6(1)(f) GDPR) in delivering the Site, keeping it secure and understanding how it performs in aggregate.</p>
             <p>3.4 <strong>Statistics (Umami).</strong> The Site uses Umami Cloud to count visits and the actions taken on the pages (for example opening the calendar, choosing a rate, clicking a contact link). According to what the provider declares in its own policy, available at <a href="https://umami.is/privacy" target="_blank" rel="noopener">umami.is/privacy</a>: Umami's standard analytics do not store visitor IP addresses as fields in analytics records; IP addresses are processed transiently to deliver requests, calculate visitor identifiers and derive approximate location; Umami and its infrastructure providers may also record IP addresses in operational and security logs. The provider's documentation states that its web tracker does not use cookies and that the visitor identifier groups activity without cookies, while not being a guarantee of absolute anonymity. The Data Controller has verified that the tracking script writes nothing into browser storage.</p>
             <p>3.5 The provider does not state in its policy in which country the Umami Cloud servers are located: see Art. 5 on this point.</p>
@@ -212,9 +220,10 @@
 
             <h4>Art. 4 Retention of Personal Data</h4>
             <p>Your personal data will be retained only for the time necessary to guarantee the correct provision of services offered through the Site and for the time required by specific regulations (e.g., tax obligations).</p>
+            <p>In the Site's booking database, name, email and telephone are deleted thirty days after departure. Tax documents are kept for ten years. Stripe keeps payment data for the periods stated in its own policy.</p>
 
             <h4>Art. 5 Transfer of Personal Data</h4>
-            <p>The Data Controller is based in a country that presents an adequate level of security from a regulatory point of view. Should the transfer of your personal data take place in a non-EU country, this will occur in compliance with the adequacy decisions of the European Commission.</p>
+            <p>The Data Controller is based in a country that presents an adequate level of security from a regulatory point of view. Should the transfer of your personal data take place in a non-EU country, this will occur on the basis of an adequacy decision of the European Commission or of standard contractual clauses. Stripe, Cloudflare and Resend may also process data in the United States.</p>
 
             <h4>Art. 6. Rights of the Data Subject</h4>
             <p>The Data Controller informs you that you have the right to:</p>
@@ -276,7 +285,7 @@
         </div>
     </footer>
 
-    <script src="/min/script.js?v=edea9af3" defer></script>
+    <script src="/min/script.js?v=bd0ee818" defer></script>
 
 </body>
 </html>

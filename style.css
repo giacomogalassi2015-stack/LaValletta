@@ -2786,3 +2786,39 @@ body.senza-testata:not(.nav-open) #navbar {
 @media (max-width: 900px) {
   .booking-widget-home .bw-camere.con-date:has(.bw-detail:not([hidden])) { align-items: stretch; }
 }
+
+/* ============================================================
+   PRENOTA E PAGA
+   ============================================================ */
+.bw-paga { display: flex; flex-direction: column; gap: 10px; }
+.bw-paga .bw-cta { width: 100%; }
+.bw-paga .bw-cta:disabled { opacity: .65; cursor: progress; }
+.bw-paga-nota, .bw-paga-errore { margin: 0; font-size: .82rem; line-height: 1.45; color: var(--ink); }
+.bw-paga-errore { color: #a3271c; font-weight: 600; }
+.bw-paga-errore:empty { display: none; }
+.bw-paga-ok { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; font-size: .82rem; line-height: 1.45; cursor: pointer; }
+.bw-paga-ok input { flex: 0 0 auto; width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }
+.bw-paga-ok a { text-decoration: underline; }
+.bw-paga-oppure { margin: 8px 0 0; padding-top: 14px; border-top: 1px solid var(--line); text-align: center; font-size: .82rem; color: var(--ink-soft); }
+.bw-contatti { width: 100%; }
+.bw-contatti summary {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 46px; padding: 0 16px; cursor: pointer; list-style: none;
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  font-size: .86rem; font-weight: 600; color: var(--ink);
+}
+.bw-contatti summary::-webkit-details-marker { display: none; }
+.bw-contatti summary::after {
+  content: ''; width: 7px; height: 7px; margin-top: -4px;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+.bw-contatti[open] summary::after { margin-top: 4px; transform: rotate(225deg); }
+.bw-contatti summary:hover { border-color: var(--ink); }
+.bw-contatti summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.bw-contatti-corpo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 8px; }
+.bw-contatti-corpo > .bw-cta-row { display: contents; }
+.bw-contatti-corpo .bw-cta {
+  width: auto; min-width: 0; min-height: 46px; padding: 0 8px; font-size: .82rem; font-weight: 500;
+  background: #fff; color: var(--ink); border-color: var(--line); box-shadow: none;
+}
+.bw-contatti-corpo .bw-cta-note { grid-column: 1 / -1; }

@@ -376,11 +376,11 @@ window.addEventListener('load', function() {
     es: 'Reservar – elige las fechas'
   };
   var SOTTO = {
-    it: 'Richiesta gratuita, nessun pagamento ora',
-    en: 'Free request, no payment now',
-    fr: 'Demande gratuite, aucun paiement maintenant',
-    de: 'Kostenlose Anfrage, jetzt keine Zahlung',
-    es: 'Solicitud gratuita, sin pago ahora'
+    it: 'Vedi subito prezzo e disponibilità',
+    en: 'See price and availability right away',
+    fr: 'Prix et disponibilité tout de suite',
+    de: 'Preis und Verfügbarkeit sofort sehen',
+    es: 'Precio y disponibilidad al instante'
   };
   var HOME = { it: '/ITA/index-ita', en: '/', fr: '/FR/index-fr', de: '/DE/index-de', es: '/ES/index-es' };
 

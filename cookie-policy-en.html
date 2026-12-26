@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cookie Policy | Ca' della Valletta</title>
 
-    <link rel="stylesheet" href="/min/style.css?v=327691f4">
+    <link rel="stylesheet" href="/min/style.css?v=ddfd2d2f">
 
     <script>
     /* Umami vede il percorso e i soli parametri delle campagne. in, out, g,
@@ -118,7 +118,7 @@
         <div class="container">
             <span class="section-kicker">Legal</span>
             <h1 class="section-title">Cookie Policy</h1>
-            <p class="legal-updated">Effective from 17/12/2026</p>
+            <p class="legal-updated">Effective from 26/12/2026</p>
         </div>
     </header>
 
@@ -134,16 +134,18 @@
             <h3>2. This site does not use cookies</h3>
             <p>The data controller is <strong>Giacomo Galassi</strong>, owner of the site <strong>cadellavalletta.it</strong>.</p>
             <p><strong>This site installs no cookies, neither its own nor third-party ones.</strong> None of the resources the pages load — photographs, graphics libraries, calendar, price list, statistics — writes a cookie to a visitor's device. That is why you will find no banner to accept: there would be nothing to consent to.</p>
+            <p>Those who book and pay move to the <strong>Stripe</strong> page, a site separate from ours, which may use its own cookies for payment security: <a href="https://stripe.com/legal/cookies-policy" target="_blank" rel="noopener">Stripe's policy</a>.</p>
 
             <hr class="divider">
 
             <h3>3. What is saved in your browser, and why</h3>
-            <p>The site uses browser storage for one technical purpose only. It is not a cookie: it stays on your device and is never sent back to any server.</p>
+            <p>The site uses browser storage only to make the calendar and booking work. These are not cookies.</p>
             <ul>
-                <li><strong>Copy of the price list</strong> (key "cdv_listino_v2", local storage): a copy of the rates, offers and nights already taken, kept so that prices can still be shown when the spreadsheet they are read from does not answer. It holds only the property's own data, nothing about you.</li>
+                <li><strong>Copy of the price list</strong> (key "cdv_listino_v2", local storage): a copy of the rates, offers and nights already taken, kept so that prices can still be shown when the spreadsheet they are read from does not answer. It holds only the property's own data, nothing about you. It stays on your device.</li>
+                <li><strong>Booking in progress</strong> (key "cdv_prenotazione", session storage): a code created when you press "Book and pay". It is used to release the dates if you go back without paying, and is sent only to our booking service. It is deleted once payment is complete or when the tab is closed.</li>
             </ul>
-            <p>As this is strictly necessary to provide the service you asked for, its use requires no consent (art. 122 of Italian Legislative Decree 196/2003 and the Italian Data Protection Authority's Guidelines of 10 June 2021). You can delete it at any time by clearing site data in your browser.</p>
-            <p>The quote tool processes the dates you choose entirely inside your browser, in order to work out the cost of the stay. Nothing from that calculation is transmitted to or stored on any server.</p>
+            <p>These are strictly necessary to provide the service you asked for and require no consent (art. 122 of Italian Legislative Decree 196/2003 and the Italian Data Protection Authority's Guidelines of 10 June 2021). You can delete them at any time by clearing site data in your browser.</p>
+            <p>The quote tool processes the dates you choose entirely inside your browser, in order to work out the cost of the stay. The dates are sent to the booking service only when you press "Book and pay".</p>
 
             <hr class="divider">
 
@@ -205,7 +207,7 @@
         </div>
     </footer>
 
-    <script src="/min/script.js?v=edea9af3" defer></script>
+    <script src="/min/script.js?v=bd0ee818" defer></script>
 
 </body>
 </html>
