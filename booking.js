@@ -488,6 +488,7 @@ var PAGA = {
         occupata: 'Queste date sono appena state prenotate. Scegline altre.',
         prezzo: 'Il prezzo è cambiato. Ricarica la pagina per vedere quello aggiornato.',
         giu: 'Il pagamento online non è disponibile in questo momento. Scrivimi qui sotto e prenotiamo insieme.',
+        troppi: 'Da questa connessione ci sono già altri pagamenti aperti. Completane uno, riprova fra mezz\'ora oppure scrivimi qui sotto.',
         url: '/ITA/termini-ita'
     },
     en: {
@@ -506,6 +507,7 @@ var PAGA = {
         occupata: 'These dates have just been booked. Please choose others.',
         prezzo: 'The price has changed. Reload the page to see the current one.',
         giu: 'Online payment is not available right now. Write to me below and we will arrange your booking.',
+        troppi: 'There are already other payments open from this connection. Complete one of them, try again in half an hour or write to me below.',
         url: '/termini-en'
     },
     fr: {
@@ -524,6 +526,7 @@ var PAGA = {
         occupata: 'Ces dates viennent d\'être réservées. Choisissez-en d\'autres.',
         prezzo: 'Le prix a changé. Rechargez la page pour voir le prix actuel.',
         giu: 'Le paiement en ligne n\'est pas disponible pour le moment. Écrivez-moi ci-dessous pour réserver.',
+        troppi: 'D\'autres paiements sont déjà ouverts depuis cette connexion. Terminez-en un, réessayez dans une demi-heure ou écrivez-moi ci-dessous.',
         url: '/FR/termini-fr'
     },
     de: {
@@ -542,6 +545,7 @@ var PAGA = {
         occupata: 'Diese Daten wurden gerade gebucht. Bitte wählen Sie andere.',
         prezzo: 'Der Preis hat sich geändert. Laden Sie die Seite neu, um den aktuellen Preis zu sehen.',
         giu: 'Die Online-Zahlung ist im Moment nicht verfügbar. Schreiben Sie mir unten, um zu buchen.',
+        troppi: 'Über diese Verbindung sind bereits andere Zahlungen offen. Schließen Sie eine davon ab, versuchen Sie es in einer halben Stunde erneut oder schreiben Sie mir unten.',
         url: '/DE/termini-de'
     },
     es: {
@@ -560,6 +564,7 @@ var PAGA = {
         occupata: 'Estas fechas se acaban de reservar. Elige otras.',
         prezzo: 'El precio ha cambiado. Recarga la página para ver el actual.',
         giu: 'El pago online no está disponible en este momento. Escríbeme aquí abajo y reservamos.',
+        troppi: 'Ya hay otros pagos abiertos desde esta conexión. Completa uno, inténtalo de nuevo en media hora o escríbeme aquí abajo.',
         url: '/ES/termini-es'
     }
 };
@@ -3282,7 +3287,7 @@ function anticipaMotore() {
 function loadMotore() {
     S.paga = false;
     if (!MOTORE || !haListino() || S.listinoVecchio) return Promise.resolve();
-    /* Chi torna indietro dalla pagina di pagamento libera le sue date. */
+    /* Chi torna indietro dalla pagina di pagamento la chiude: non deve poter pagare due volte. */
     var vecchia = prenInSospeso();
     var prima = vecchia ? chiediMotore('/api/libera', vecchia, 4000).then(function () { segnaPren(null); }, function () {}) : Promise.resolve();
     return prima.then(function () { return statoAnticipato || chiediMotore('/api/stato', null, 4000); }).then(function (r) {
@@ -3344,7 +3349,7 @@ function buildPaga(room, q) {
         track('paga', { room: room, nights: q.nights, guests: q.guests, piano: q.piano.id, from: S.confronto ? 'home' : 'camera' });
         function fermo(msg) {
             /* La frase manda ai contatti: si aprono da soli. */
-            var d = msg === t.giu && box.parentNode && box.parentNode.querySelector('.bw-contatti');
+            var d = (msg === t.giu || msg === t.troppi) && box.parentNode && box.parentNode.querySelector('.bw-contatti');
             if (d) d.open = true;
             S.pagando = false; btn.disabled = false;
             scritta.textContent = t.btn.replace('{n}', money(ora));
@@ -3365,7 +3370,7 @@ function buildPaga(room, q) {
                 return;
             }
             var c = r.dati.errore;
-            fermo(c === 'occupata' ? t.occupata : c === 'prezzo_cambiato' ? t.prezzo : t.giu);
+            fermo(c === 'occupata' ? t.occupata : c === 'prezzo_cambiato' ? t.prezzo : c === 'troppi_tentativi' ? t.troppi : t.giu);
         }).catch(function () { fermo(t.giu); });
     });
 

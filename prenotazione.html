@@ -16,11 +16,12 @@
 .es .bw-cta { margin-top: 10px; width: 100%; }
 .es [hidden] { display: none; }
 #nota { margin: 18px 0; font-size: .88rem; color: var(--ink-soft); } #cond2 { font-size: .92rem; } #cond2 a { text-decoration: underline; color: var(--ink); } #nota a { text-decoration: underline; color: var(--ink); }
-@media print { .es .bw-cta, #nota { display: none !important; } .es { padding: 0; } }
+#foto { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; margin: 0 0 24px; background: var(--line); }
+@media print { #foto, .es .bw-cta, #nota { display: none !important; } .es { padding: 0; } }
 </style>
 </head>
 <body>
-<main class="es" aria-live="polite"><p id="marchio"><strong>Ca' della Valletta</strong> · Riomaggiore</p><h1 id="t"></h1><p id="d"></p><dl id="r" hidden></dl><p id="cond2" hidden></p>
+<main class="es" aria-live="polite"><img id="foto" src="/img/marina-riomaggiore-1120.webp" width="1120" height="630" alt=""><p id="marchio"><strong>Ca' della Valletta</strong> · Riomaggiore</p><h1 id="t"></h1><p id="d"></p><dl id="r" hidden></dl><p id="cond2" hidden></p>
 <div id="azioni" hidden><a class="bw-cta bw-cta-primary" id="cond" href="#"></a><button class="bw-cta bw-cta-email" id="salva" type="button"></button><p id="nota" hidden></p></div>
 <a class="bw-cta bw-cta-primary" id="wa" href="https://wa.me/393489617894">WhatsApp</a><a class="bw-cta bw-cta-ghost" id="h" href="/">Home</a></main>
 <script src="/prenotazione.js"></script>
