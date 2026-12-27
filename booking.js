@@ -1613,7 +1613,13 @@ function pianoPer(checkIn, nights, haPromo) {
 }
 
 function nomePiano(p) { return (p && (p.nome[S.lang] || p.nome.it)) || ''; }
-function condizioniPiano(p) { return (p && (p.condizioni[S.lang] || p.condizioni.it)) || ''; }
+/* Il foglio apre la non rimborsabile con "Prezzo più basso;": lo dice
+   già il −10% nel nome, quindi qui resta solo la condizione. */
+function condizioniPiano(p) {
+    var c = (p && (p.condizioni[S.lang] || p.condizioni.it)) || '';
+    c = c.replace(/^\s*(prezzo più basso|lowest price|prix le plus bas|günstigster preis|precio más bajo)\s*[;,.]\s*/i, '');
+    return c.charAt(0).toUpperCase() + c.slice(1);
+}
 
 function quoteFor(checkIn, checkOut, guests, pianoForzato) {
     var nights = nightsBetween(checkIn, checkOut);
@@ -1879,6 +1885,21 @@ function buildCalendar(host) {
         onMonthChange: segnaMese,
         onYearChange: segnaMese
     });
+
+    /* flatpickr colora il periodo fino al giorno sotto il mouse. Ma se
+       dopo il clic il calendario si sposta di una riga, o si tocca con
+       il dito, quel giorno non l'ha indicato nessuno: sembrava già
+       scelta una partenza a una settimana. Vale solo un mouse che si
+       è mosso davvero. */
+    var clic = null, colMouse = window.matchMedia('(hover: hover)');
+    host.addEventListener('click', function (e) { clic = [e.clientX, e.clientY]; }, true);
+    host.addEventListener('mouseover', function (e) {
+        if (colMouse.matches && (!clic || Math.abs(e.clientX - clic[0]) + Math.abs(e.clientY - clic[1]) > 8)) {
+            clic = null;
+            return;
+        }
+        e.stopPropagation();
+    }, true);
 
     /* Si apre sul primo mese con date prenotabili */
     S.fp.jumpToDate(firstBookableDate(), true);
@@ -3109,7 +3130,7 @@ function renderConto(box, q) {
     }
     if (q.cityTax > 0) {
         riga('bw-conto-riga', etichettaPrezzo(q), conPieno('bw-conto-prezzo', q.room));
-        riga('bw-conto-riga', spiegaTassa(), el('span', 'bw-conto-cifra', money(q.cityTax)), t.taxLoco);
+        riga('bw-conto-riga', spiegaTassa(), el('span', 'bw-conto-cifra', money(q.cityTax)));
         riga('bw-total', t.total, el('span', 'bw-total-value', money(q.total)));
     } else {
         riga('bw-total', t.total, conPieno('bw-total-value', q.total));
@@ -3138,10 +3159,10 @@ function corpoPreventivo(box, q, chiave) {
        è la prima riga del conto, e il totale lo chiude. Con il totale
        sopra, due cifre diverse una sull'altra sembravano un errore. */
     renderPiani(box, q, chiave);
-    renderConto(box, q);
 
     /* L'offerta che si è applicata, con il risparmio in euro: la
-       percentuale non dice niente, i soldi sì. */
+       percentuale non dice niente, i soldi sì. Sta sopra il prezzo
+       della camera, che è già scontato. */
     if (q.promo && q.risparmio > 0) {
         var pr = el('div', 'bw-promo-hit');
         var ic = ICONE[q.promo.icona];
@@ -3155,6 +3176,8 @@ function corpoPreventivo(box, q, chiave) {
             t.youSave.replace('{amount}', money(q.risparmio))));
         box.appendChild(pr);
     }
+
+    renderConto(box, q);
 
     /* Senza listino non c'è niente da dettagliare: restano le date
        e i pulsanti, che bastano a far partire la richiesta. */

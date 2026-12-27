@@ -63,6 +63,7 @@
   --paper:       #FBF8F2;   /* warm ivory page background */
   --paper-2:     #F3EDE2;   /* deeper warm neutral, alt sections */
   --white:       #ffffff;
+  --carta:       #FFFDF9;   /* schede e campi: bianco caldo, non ottico */
   --line:        rgba(10, 25, 47, 0.1);
   --line-light:  rgba(255, 255, 255, 0.14);
 
@@ -70,7 +71,7 @@
      couple of inline styles across the language mirrors. */
   --primary:     var(--ink);
   --accent:      var(--gold);
-  --text:        #2c2c2c;
+  --text:        var(--ink);
   --text-light:  #f4f4f4;
   --bg-body:     var(--paper);
 
@@ -185,7 +186,7 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   margin-bottom: var(--sp-sm);
   color: var(--primary);
   text-align: left;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--line);
   padding-bottom: var(--sp-xs);
   display: inline-block;
 }
@@ -641,7 +642,7 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 
 .description { color: var(--ink-soft); margin-bottom: var(--sp-md); font-weight: 300; }
 
-.features     { display: flex; flex-wrap: wrap; gap: var(--sp-md); margin-bottom: var(--sp-md); font-size: 0.9rem; color: #888; }
+.features     { display: flex; flex-wrap: wrap; gap: var(--sp-md); margin-bottom: var(--sp-md); font-size: 0.9rem; color: var(--ink-soft); }
 .features i   { color: var(--accent); margin-right: 5px; }
 
 .room-cta-row { display: flex; align-items: center; gap: var(--sp-lg); flex-wrap: wrap; }
@@ -791,8 +792,8 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #ffffff;
-  border: 1px solid #eaeaea;
+  background: var(--carta);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
   padding: var(--sp-md) 10px;
   min-height: 100px;
@@ -819,8 +820,8 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .trust-score       { font-family: var(--font-body); color: #111; margin-bottom: 5px; }
 .bg-dark .trust-score { color: white; }
 .trust-score span  { font-size: 1.6rem; font-weight: 700; }
-.trust-score small { font-size: 0.9rem; color: #888; font-weight: 500; }
-.trust-stars       { color: #febb02; font-size: 0.85rem; letter-spacing: 2px; }
+.trust-score small { font-size: 0.9rem; color: var(--ink-soft); font-weight: 500; }
+.trust-stars       { color: var(--gold); font-size: 0.85rem; letter-spacing: 2px; }
 
 /* ============================================================
    BOOKING WIDGET — richiesta disponibilità
@@ -828,7 +829,7 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
    carta calda, Playfair per i numeri, Montserrat per il testo.
    ============================================================ */
 .booking-widget {
-  background: linear-gradient(165deg, #ffffff, #fdfbf6);
+  background: var(--carta);
   padding: var(--sp-lg) var(--sp-md);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
@@ -842,7 +843,7 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   position: absolute;
   top: 0; left: var(--sp-md); right: var(--sp-md);
   height: 3px;
-  background: linear-gradient(90deg, var(--gold), var(--clay));
+  background: var(--gold-line);
   border-radius: 0 0 4px 4px;
 }
 .booking-widget h3 {
@@ -879,7 +880,7 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   width: 100%;
   max-width: none;
   margin: 0;
-  background: #fff;
+  background: var(--carta);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
@@ -944,9 +945,9 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .bw-calendar .flatpickr-months .flatpickr-next-month.flatpickr-disabled { display: none; }
 
 /* -- Giorni della settimana -- */
-.bw-calendar .flatpickr-weekdays { background: #fff; height: 34px; padding-top: 8px; }
+.bw-calendar .flatpickr-weekdays { background: var(--carta); height: 34px; padding-top: 8px; }
 .bw-calendar span.flatpickr-weekday {
-  background: #fff;
+  background: var(--carta);
   color: var(--ink-soft);
   font-size: .64rem;
   font-weight: 700;
@@ -958,7 +959,7 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .bw-calendar .flatpickr-innerContainer,
 .bw-calendar .flatpickr-rContainer,
 .bw-calendar .flatpickr-days { width: 100% !important; max-width: none !important; }
-.bw-calendar .flatpickr-innerContainer { background: #fff; }
+.bw-calendar .flatpickr-innerContainer { background: var(--carta); }
 .bw-calendar .flatpickr-days { display: flex; padding: 4px 6px 10px; }
 .bw-calendar .dayContainer {
   flex: 1 1 0;
@@ -990,7 +991,7 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 }
 .bw-calendar .flatpickr-day.today.selected::after,
 .bw-calendar .flatpickr-day.today.startRange::after,
-.bw-calendar .flatpickr-day.today.endRange::after { background: #fff; }
+.bw-calendar .flatpickr-day.today.endRange::after { background: var(--carta); }
 
 /* Soggiorno scelto: fascia oro continua, estremi pieni */
 .bw-calendar .flatpickr-day.inRange,
@@ -1346,7 +1347,7 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 }
 .bw-field-input {
   width: 100%; min-height: 48px; padding: 0 10px;
-  background: #fff; color: var(--ink);
+  background: var(--carta); color: var(--ink);
   border: 1px solid #e3ddd0; border-radius: var(--radius-sm);
   font-family: var(--font-body); font-size: 1rem;
   /* Cifre di larghezza uguale e nessuna spaziatura extra: una data
@@ -1378,7 +1379,7 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   text-transform: uppercase; color: var(--ink-soft);
 }
 .bw-seg {
-  display: flex; background: #fff;
+  display: flex; background: var(--carta);
   border: 1px solid #e3ddd0; border-radius: var(--radius-sm);
   overflow: hidden;
 }
@@ -1394,7 +1395,7 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 /* ---- Preventivo ---- */
 .bw-quote {
   display: flex; flex-direction: column; gap: var(--sp-sm);
-  background: #fff;
+  background: var(--carta);
   border: 1px solid #f0ece2;
   border-radius: var(--radius-md);
   padding: var(--sp-md);
@@ -1433,11 +1434,11 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .bw-night {
   display: flex; justify-content: space-between; gap: var(--sp-sm);
   font-size: .84rem; color: var(--ink-soft);
-  padding: 7px 0; border-bottom: 1px dashed #eee;
+  padding: 7px 0; border-bottom: 1px dashed var(--line);
 }
 /* Una notte scontata si nota appena: il risparmio vero è scritto
    in chiaro sotto il totale, qui basta un segno. */
-.bw-night.is-promo { color: var(--sage-deep); font-weight: 600; }
+.bw-night.is-promo { color: var(--gold-ink); font-weight: 600; }
 
 .bw-total-full { font-size: .82rem; color: var(--ink-soft); }
 
@@ -1477,9 +1478,10 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .bw-promo-hit {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   padding: 8px 10px; border-radius: var(--radius-sm);
-  background: #EDF5F0; color: var(--sage-deep); font-size: .82rem;
+  background: var(--paper-2); color: var(--ink); font-size: .82rem;
 }
-.bw-promo-name { font-weight: 600; }
+.bw-promo-name { font-weight: 600; flex: 1 1 0; min-width: min(170px, 70%); }
+.bw-promo-hit i { color: var(--gold-ink); }
 .bw-promo-save { margin-left: auto; white-space: nowrap; }
 
 /* Il suggerimento di allungare: una riga, nessun pulsante */
@@ -1498,7 +1500,7 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   padding: 10px 12px;
   border: 1px solid rgba(10, 25, 47, .12);
   border-radius: 10px;
-  background: #fff;
+  background: var(--carta);
   font-family: inherit; color: inherit; text-align: left;
   cursor: pointer;
   transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
@@ -1542,7 +1544,7 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .bw-cta-primary i { color: var(--gold); font-size: 1.2rem; }
 .bw-cta-second {
   flex: 1 1 0; min-width: 0;
-  background: #fff; color: var(--ink);
+  background: var(--carta); color: var(--ink);
   border-color: #e3ddd0; font-weight: 500; min-height: 50px;
   font-size: .84rem;
 }
@@ -1550,7 +1552,7 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .bw-cta-second:hover { border-color: var(--gold); background: var(--paper); }
 .bw-cta-second i { color: var(--gold); flex-shrink: 0; }
 .bw-cta-ghost {
-  background: #fff; color: var(--ink-soft);
+  background: var(--carta); color: var(--ink-soft);
   border: 1px dashed var(--line); font-weight: 500;
 }
 .bw-cta-ghost:hover { border-color: var(--gold); color: var(--ink); }
@@ -1566,7 +1568,7 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .bw-patti li { position: relative; padding-left: 20px; }
 .bw-patti li::before {
   content: '✓'; position: absolute; left: 0; top: 0;
-  color: var(--sage-deep); font-weight: 700;
+  color: var(--gold-ink); font-weight: 700;
 }
 
 /* Arrivo con le date già scelte: il calendario si ripiega in una riga */
@@ -1646,7 +1648,7 @@ body.bw-has-sticky { padding-bottom: 84px; }
 /* ============================================================
    TOOLTIP & POLICY
    ============================================================ */
-.policy-box  { background: #fdfbf7; border: 1px solid #eee; padding: var(--sp-md); border-radius: var(--radius-md); margin-bottom: var(--sp-md); display: flex; flex-direction: column; gap: var(--sp-md); }
+.policy-box  { background: var(--carta); border: 1px solid var(--line); padding: var(--sp-md); border-radius: var(--radius-md); margin-bottom: var(--sp-md); display: flex; flex-direction: column; gap: var(--sp-md); }
 .policy-item { display: flex; align-items: flex-start; gap: var(--sp-sm); }
 .policy-item i      { color: var(--accent); font-size: 1.2rem; width: 34px; height: 34px; flex-shrink: 0; text-align: center; line-height: 34px; background: var(--gold-soft); border-radius: 50%; margin-top: 2px; }
 .policy-item span   { font-size: 0.95rem; color: var(--primary); line-height: 1.5; }
@@ -1655,10 +1657,10 @@ body.bw-has-sticky { padding-bottom: 84px; }
 /* ============================================================
    SERVICES
    ============================================================ */
-.services-list    { margin-top: var(--sp-md); background: #fdfdfd; padding: var(--sp-md); border-radius: var(--radius-md); border: 1px solid #eee; }
+.services-list    { margin-top: var(--sp-md); background: var(--carta); padding: var(--sp-md); border-radius: var(--radius-md); border: 1px solid var(--line); }
 .services-list h3 { font-size: 1.2rem; margin-bottom: var(--sp-sm); color: var(--primary); font-family: var(--font-heading); }
 .services-list ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-sm); }
-.services-list li { font-size: 0.88rem; color: #555; display: flex; align-items: center; gap: 10px; }
+.services-list li { font-size: 0.88rem; color: var(--ink-soft); display: flex; align-items: center; gap: 10px; }
 .services-list i  { color: var(--gold); width: 28px; height: 28px; flex-shrink: 0; text-align: center; line-height: 28px; background: var(--gold-soft); border-radius: 50%; font-size: .78rem; }
 
 /* ============================================================
@@ -1759,7 +1761,7 @@ body.bw-has-sticky { padding-bottom: 84px; }
   text-transform: uppercase;
   color: var(--ink);
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--carta);
   padding: 9px 18px;
   border-radius: 30px;
   transition: all .25s ease;
@@ -1767,8 +1769,8 @@ body.bw-has-sticky { padding-bottom: 84px; }
 .faq-pills a:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
 
 .faq-item {
-  background: #fff;
-  border: 1px solid #eaeaea;
+  background: var(--carta);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
   overflow: hidden;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
@@ -1806,9 +1808,9 @@ body.bw-has-sticky { padding-bottom: 84px; }
 .faq-answer {
   margin-top: var(--sp-sm);
   font-size: 0.95rem;
-  color: #555;
+  color: var(--ink-soft);
   line-height: 1.7;
-  border-top: 1px dashed #eee;
+  border-top: 1px dashed var(--line);
   padding-top: var(--sp-sm);
 }
 
@@ -1818,7 +1820,7 @@ body.bw-has-sticky { padding-bottom: 84px; }
   font-size: 1.6rem;
   margin: var(--sp-md) 0 var(--sp-sm);
   text-align: left;
-  border-bottom: 2px solid #eee;
+  border-bottom: 2px solid var(--line);
   padding-bottom: var(--sp-xs);
   scroll-margin-top: 150px;
 }
@@ -2311,7 +2313,7 @@ body.nav-open .bw-sticky { display: none !important; }
 .guest-reviews-head .section-kicker { display: block; margin-bottom: 6px; font-family: var(--font-body); }
 .guest-reviews-head .section-kicker::before, .guest-reviews-head .section-kicker::after { content: none; }
 .guest-reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-md); }
-.guest-review { margin: 0; background: #fff; border-radius: var(--radius-sm); padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 2px 10px rgba(10, 25, 47, .06); }
+.guest-review { margin: 0; background: var(--carta); border-radius: var(--radius-sm); padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 2px 10px rgba(10, 25, 47, .06); }
 .guest-review blockquote { margin: 0; font-size: .98rem; line-height: 1.6; color: var(--ink); }
 .guest-review blockquote.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .guest-review-more { align-self: flex-start; background: none; border: 0; padding: 0; margin-top: -6px; font: inherit; font-size: .85rem; font-weight: 600; color: var(--gold); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -2458,7 +2460,7 @@ body.nav-open .bw-sticky { display: none !important; }
 /* ============================================================
    Pagine camera: prima le foto, poi date, voti e informazioni
    ============================================================ */
-.bw-cta-email { background: #fff; color: var(--ink); border-color: var(--ink); }
+.bw-cta-email { background: var(--carta); color: var(--ink); border-color: var(--ink); }
 .bw-cta-email:hover { background: var(--paper); }
 .bw-cta-email i { color: var(--gold); font-size: 1.1rem; }
 .gallery-overlay-btn { white-space: nowrap; }
@@ -2543,13 +2545,13 @@ body.nav-open .bw-sticky { display: none !important; }
 .booking-widget-home { position: relative; top: auto; padding: 0; background: none; border: 0; box-shadow: none; }
 .booking-widget-home::before { content: none; }
 .booking-widget-home .bw-quote-home { padding: 0; border: 0; background: none; box-shadow: none; }
-.booking-widget-home .bw-camera { background: #fff; }
+.booking-widget-home .bw-camera { background: var(--carta); }
 
 .bw-fascia {
   display: flex; flex-direction: column; gap: 14px;
   padding: 16px;
-  background: #fff;
-  border: 1px solid var(--line); border-top: 3px solid var(--gold);
+  background: var(--carta);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
 }
@@ -2590,7 +2592,7 @@ body.nav-open .bw-sticky { display: none !important; }
   width: min(760px, calc(100vw - 24px)); max-width: none;
   height: fit-content; max-height: calc(100dvh - 24px);
   border: 0; border-radius: var(--radius-md);
-  background: #fff; color: var(--ink);
+  background: var(--carta); color: var(--ink);
   box-shadow: var(--shadow-lg); z-index: 99998;
 }
 .bw-finestra[open] { display: flex; flex-direction: column; }
@@ -2637,6 +2639,10 @@ body.nav-open .bw-sticky { display: none !important; }
 .bw-finestra .bw-calendar .flatpickr-day.startRange,
 .bw-finestra .bw-calendar .flatpickr-day.endRange { background: var(--ink) !important; }
 
+/* Il posto della riga "Ora scegli la partenza" c'è sempre: così la
+   finestra non salta sotto il dito quando compare. */
+.bw-finestra .bw-passo { min-height: 48px; box-sizing: border-box; }
+.bw-finestra .bw-passo[hidden] { display: flex; visibility: hidden; }
 .bw-finestra-piede {
   flex: 0 0 auto; display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
   padding: 12px 20px; border-top: 1px solid var(--line);
@@ -2648,7 +2654,7 @@ body.nav-open .bw-sticky { display: none !important; }
 }
 .bw-finestra-ok { background: var(--ink); color: #fff; }
 .bw-finestra-ok:disabled { opacity: .4; cursor: default; }
-.bw-finestra-no { background: #fff; color: var(--ink); }
+.bw-finestra-no { background: var(--carta); color: var(--ink); }
 .bw-fascia button:focus-visible, .bw-finestra button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 @media (max-width: 600px) {
   .bw-finestra-corpo { padding-inline: 12px; }
@@ -2668,7 +2674,18 @@ body.nav-open .bw-sticky { display: none !important; }
   margin: 0; font-family: var(--font-heading); color: var(--ink);
   font-size: clamp(1.75rem, 1.2rem + 2.3vw, 2.9rem); line-height: 1.12; letter-spacing: -.01em; text-wrap: balance;
 }
-.apertura-testa p { margin: 8px 0 0; font-size: 1.08rem; color: var(--ink-soft); text-wrap: balance; }
+/* La frase sotto il titolo sta sempre su una riga: --righello e' la sua
+   larghezza in em (piu' un margine), diversa in ogni lingua. Se si cambia
+   la frase va rimisurata. */
+.apertura-testa { container-type: inline-size; --righello: 21.8; }
+:lang(it) .apertura-testa { --righello: 19.8; }
+:lang(fr) .apertura-testa { --righello: 25.2; }
+:lang(de) .apertura-testa { --righello: 27.8; }
+.apertura-testa p {
+  margin: 8px -12px 0; color: var(--ink-soft); white-space: nowrap;
+  font-size: min(1.08rem, calc((100vw - 28px) / var(--righello)));
+  font-size: min(1.08rem, calc((100cqw + 24px) / var(--righello)));
+}
 .apertura .booking-widget-home { max-width: none; margin-block: 0; }
 .bw-fascia .bw-fd-num { font-size: 3.4rem; min-height: 1.1em; }
 .bw-fascia .bw-fd-lato { font-size: 1rem; }
@@ -2703,6 +2720,12 @@ body.nav-open .bw-sticky { display: none !important; }
 /* Con i prezzi davanti la frase sotto il titolo lascia il posto. */
 .apertura:has(.con-date) .apertura-testa p { display: none; }
 
+/* Titoli della home: quello in alto comanda, gli altri sono uguali fra
+   loro e un po' più piccoli. Il font ha solo normale e grassetto: il
+   filo di spessore in più lo dà il contorno. */
+body.senza-testata h2.section-title, body.senza-testata .guest-reviews-head { font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.35rem); line-height: 1.2; }
+body.senza-testata h1, body.senza-testata h2.section-title, body.senza-testata .guest-reviews-head { -webkit-text-stroke: .35px currentColor; }
+body.senza-testata .guest-reviews-head .section-kicker { -webkit-text-stroke: 0; }
 /* "Da sapere": centrato, con una prima frase che si fa leggere. */
 .why-stay { max-width: 720px; margin-inline: auto; text-align: center; }
 .why-stay p { font-size: 1.16rem; line-height: 1.65; color: var(--ink); font-weight: 500; text-wrap: balance; }
@@ -2712,7 +2735,7 @@ body.nav-open .bw-sticky { display: none !important; }
    larghezza, senza stacco né ombre in mezzo. L'ombra larga dipinge i
    lati fino al bordo dello schermo e il ritaglio la ferma sopra e sotto. */
 body.senza-testata:not(.nav-open) #navbar {
-  background: #fff; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: var(--ink); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
 }
 /* Il menu è alto 61-69px secondo lo schermo: la fascia comincia
    sotto di lui, così non resta mai una riga scoperta. */
@@ -2721,13 +2744,13 @@ body.senza-testata:not(.nav-open) #navbar {
 @media (min-width: 901px) { .apertura .bw-fascia { padding-top: 30px; } }
 .apertura .bw-fascia {
   padding-inline: 0; border: 0; border-radius: 0;
-  box-shadow: 0 0 0 100vmax #fff; clip-path: inset(0 -100vmax);
+  box-shadow: 0 0 0 100vmax var(--carta); clip-path: inset(0 -100vmax);
 }
 .apertura-testa { margin-top: 14px; }
 /* La fascia sta sotto le foto delle camere. Sul telefono resta
    agganciata in fondo allo schermo finché le camere non sono passate,
    poi si ferma al suo posto: per questo è bassa, due righe sole. */
-.apertura .booking-widget-home { padding-top: 14px; }
+.apertura .booking-widget-home { padding-top: 28px; }
 /* Con overflow hidden il corpo diventa un contenitore di scorrimento e
    l'aggancio non funziona: clip taglia uguale ma non lo diventa. */
 body.senza-testata { overflow-x: clip; }
@@ -2745,7 +2768,7 @@ body.senza-testata { overflow-x: clip; }
     position: sticky; bottom: 0; z-index: 40;
     display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 12px;
     padding-block: 10px calc(10px + env(safe-area-inset-bottom, 0px));
-    box-shadow: 0 0 0 100vmax #fff, 0 -1px 0 100vmax var(--line);
+    box-shadow: 0 0 0 100vmax var(--carta), 0 -1px 0 100vmax var(--line);
   }
   /* Ospiti a sinistra, date a destra. */
   .bw-fascia .bw-fascia-date { padding: 0; min-width: 0; order: 1; justify-self: end; }
@@ -2782,14 +2805,14 @@ body.senza-testata { overflow-x: clip; }
   appearance: none; -webkit-appearance: none; box-sizing: border-box;
   min-height: 48px; padding: 0 42px 0 16px; display: inline-flex; align-items: center;
   border: 1px solid rgba(10, 25, 47, .3); border-radius: var(--radius-sm);
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%230A192F' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center;
+  background: var(--carta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%230A192F' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center;
   color: var(--ink); font-family: var(--font-body); font-size: 1rem; font-weight: 600; cursor: pointer;
 }
 .bw-tendina:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 @media (min-width: 901px) { .bw-tendina { min-height: 62px; min-width: 164px; } }
 
 /* Tre o quattro ospiti: le due camere insieme, o l'unica rimasta. */
-.bw-gruppo { display: flex; flex-direction: column; gap: 14px; padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.bw-gruppo { display: flex; flex-direction: column; gap: 14px; padding: 16px; background: var(--carta); border: 1px solid var(--line); border-radius: 10px; }
 .bw-gruppo.is-una { border-color: var(--gold); }
 .bw-gruppo-testo { margin: 0; line-height: 1.5; color: var(--ink); }
 .bw-gruppo-azioni { display: flex; flex-direction: column; gap: 10px; }
@@ -2806,7 +2829,7 @@ body.senza-testata { overflow-x: clip; }
 .apertura .bw-camere.con-date .bw-camera-diff { display: none; }
 .booking-widget-home .bw-camere.con-date { align-items: stretch; }
 .booking-widget-home .bw-camera.is-conto { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 12px; }
-.bw-camera.is-conto:hover { background: #fff; border-color: rgba(10, 25, 47, .12); }
+.bw-camera.is-conto:hover { background: var(--carta); border-color: rgba(10, 25, 47, .12); }
 .bw-camera-testa { display: flex; align-items: center; gap: 14px; color: inherit; text-decoration: none; }
 .booking-widget-home .bw-camera.is-conto .bw-camera-foto,
 .booking-widget-home .con-date .is-presa .bw-camera-foto { flex: 0 0 auto; width: 76px; height: 76px; max-height: none; aspect-ratio: auto; }
@@ -2888,6 +2911,32 @@ body.senza-testata { overflow-x: clip; }
 .bw-contatti-corpo > .bw-cta-row { display: contents; }
 .bw-contatti-corpo .bw-cta {
   width: auto; min-width: 0; min-height: 46px; padding: 0 8px; font-size: .82rem; font-weight: 500;
-  background: #fff; color: var(--ink); border-color: var(--line); box-shadow: none;
+  background: var(--carta); color: var(--ink); border-color: var(--line); box-shadow: none;
 }
 .bw-contatti-corpo .bw-cta-note { grid-column: 1 / -1; }
+
+/* ============================================================
+   TASTO LINGUA E BOTTONE FIVE2GO — stessa famiglia del resto
+   Il tasto è solo testo e freccina, come le voci del menu.
+   ============================================================ */
+#language-selector, #navbar.scrolled #language-selector {
+  appearance: none; -webkit-appearance: none;
+  padding: 6px 18px 6px 4px; border: 0; border-radius: var(--radius-sm);
+  background: transparent;
+  letter-spacing: 1.5px;
+}
+.nav-lingua { position: relative; display: inline-flex; align-items: center; color: #fff; }
+.nav-lingua::after {
+  content: ''; position: absolute; right: 5px; top: 50%; width: 6px; height: 6px; margin-top: -5px;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none;
+}
+#language-selector:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.bg-dark .btn-gold-solid { background: var(--paper-2); color: var(--ink); border-radius: var(--radius-sm); }
+.bg-dark .btn-gold-solid:hover { background: #fff; color: var(--ink); }
+
+/* La testata è blu come il fondo della pagina, in tutto il sito. Sulle
+   pagine con la foto resta trasparente finché non si scorre. */
+#navbar.scrolled { background: var(--ink); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: transparent; }
+#navbar.scrolled .logo, #navbar.scrolled .hamburger, #navbar.scrolled .nav-links a, #navbar.scrolled #language-selector { color: var(--paper); }
+#navbar.scrolled .nav-links a:hover { color: var(--gold); }
