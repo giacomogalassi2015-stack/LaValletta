@@ -2647,7 +2647,7 @@ function renderConto(box, q) {
         return dx;
     }
     if (q.cityTax > 0) {
-        riga('bw-conto-riga', etichettaPrezzo(q), conPieno('bw-conto-prezzo', q.room));
+        riga('bw-conto-riga bw-conto-camera', etichettaPrezzo(q), conPieno('bw-conto-prezzo', q.room));
         riga('bw-conto-riga', spiegaTassa(), el('span', 'bw-conto-cifra', money(q.cityTax)));
         riga('bw-total', t.total, el('span', 'bw-total-value', money(q.total)));
     } else {
