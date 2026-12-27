@@ -2164,7 +2164,7 @@ body.nav-open .bw-sticky { display: none !important; }
    Prezzo in testata, contatto WhatsApp, voti accanto alle recensioni
    ============================================================ */
 .ico-wa { flex: 0 0 16px; color: var(--gold); }
-.bw-camera-diff { font-size: .8rem; color: var(--ink); }
+.bw-camera-diff { font-size: .82rem; line-height: 1.45; color: var(--ink); }
 .guest-reviews .trust-badges-row { margin: 0 0 var(--sp-md); }
 @media (min-width: 901px) { .nav-links .nav-wa-item { display: none; } }
 @media (max-width: 900px) {

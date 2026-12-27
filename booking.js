@@ -150,7 +150,6 @@ var I18N = {
         youSave:     'Risparmi {amount}',
         fullPrice:   'Prezzo pieno',
         emptyHint:   'Scegli le date per vedere il prezzo',
-        compareOpen: 'Vedi e richiedi',
         priceAsk:    'Te lo confermiamo nella risposta',
         stickySend:  'Invia richiesta',
         sending:     'Apro…',
@@ -224,7 +223,6 @@ var I18N = {
         youSave:     'You save {amount}',
         fullPrice:   'Full price',
         emptyHint:   'Choose your dates to see the price',
-        compareOpen: 'View and request',
         priceAsk:    'We confirm it in our reply',
         stickySend:  'Send request',
         sending:     'Opening…',
@@ -298,7 +296,6 @@ var I18N = {
         youSave:     'Vous économisez {amount}',
         fullPrice:   'Prix plein',
         emptyHint:   'Choisissez vos dates pour voir le prix',
-        compareOpen: 'Voir et demander',
         priceAsk:    'Nous le confirmons dans notre réponse',
         stickySend:  'Envoyer la demande',
         sending:     'Ouverture…',
@@ -372,7 +369,6 @@ var I18N = {
         youSave:     'Sie sparen {amount}',
         fullPrice:   'Normalpreis',
         emptyHint:   'Wählen Sie Ihre Daten, um den Preis zu sehen',
-        compareOpen: 'Ansehen und anfragen',
         priceAsk:    'Wir bestätigen ihn in unserer Antwort',
         stickySend:  'Anfrage senden',
         sending:     'Wird geöffnet…',
@@ -446,7 +442,6 @@ var I18N = {
         youSave:     'Ahorras {amount}',
         fullPrice:   'Precio completo',
         emptyHint:   'Elige tus fechas para ver el precio',
-        compareOpen: 'Ver y solicitar',
         priceAsk:    'Te lo confirmamos en nuestra respuesta',
         stickySend:  'Enviar solicitud',
         sending:     'Abriendo…',
@@ -3583,7 +3578,7 @@ function renderConfronto(box) {
         sx.appendChild(el('span', 'bw-camera-nome', c.name));
         /* Cosa cambia fra le due, dove si confrontano i prezzi. */
         if (c.nota) sx.appendChild(el('span', 'bw-camera-diff', c.nota));
-        if (!suo) sx.appendChild(el('span', 'bw-camera-nota', q ? t.otherBusy : t.compareOpen));
+        if (q && !suo) sx.appendChild(el('span', 'bw-camera-nota', t.otherBusy));
         if (suo) sx.appendChild(el('span', 'bw-camera-vedi', t.ctaVedi));
         testa.appendChild(sx);
 
