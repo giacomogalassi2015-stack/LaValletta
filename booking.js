@@ -3174,9 +3174,6 @@ function righeConto(q) {
 function corpoPreventivo(box, q, chiave) {
     var t = S.t;
 
-    box.appendChild(el('span', 'bw-total-meta',
-        q.nights + ' ' + nightWord(q.nights) + ' · ' + contaOspiti(q.guests)));
-
     /* Prima la tariffa, poi il conto: il prezzo della tariffa scelta
        è la prima riga del conto, e il totale lo chiude. Con il totale
        sopra, due cifre diverse una sull'altra sembravano un errore. */
@@ -3201,18 +3198,27 @@ function corpoPreventivo(box, q, chiave) {
 
     renderConto(box, q);
 
+    /* Sotto il totale, sulla stessa riga: per quanto e per quanti, e il dettaglio. */
+    var sotto = el('div', 'bw-sotto');
+    sotto.appendChild(el('span', 'bw-total-meta',
+        q.nights + ' ' + nightWord(q.nights) + ' · ' + contaOspiti(q.guests)));
+    box.appendChild(sotto);
+
     /* Senza listino non c'è niente da dettagliare: restano le date
        e i pulsanti, che bastano a far partire la richiesta. */
     if (q.total === null) {
         return;
     }
 
+    /* Una notte in una camera sola: il dettaglio ripeterebbe il prezzo appena scritto. */
+    if (q.nights === 1 && !(q.singoli && q.singoli.length > 1) && !(q.pianoExtra > 0)) return;
+
     /* Dettaglio apribile */
     var toggle = el('button', 'bw-detail-toggle', S.dettagli[chiave] ? t.hideDetail : t.showDetail);
     toggle.type = 'button';
     toggle.setAttribute('aria-expanded', String(S.dettagli[chiave]));
     toggle.setAttribute('aria-controls', 'bw-detail-' + chiave);
-    box.appendChild(toggle);
+    sotto.appendChild(toggle);
 
     var detail = el('div', 'bw-detail');
     detail.id = 'bw-detail-' + chiave;
@@ -3369,11 +3375,19 @@ function buildPaga(room, q) {
           (q.cityTax ? ', ' + t.inclusa : '') + '.'
         : room === 'due' ? t.intero2 : t.intero)];
     if (q.cityTax && !q.piano.rimborsabile) note.push(t.tassa.replace('{t}', money(q.cityTax)));
-    /* Quanto si paga, come si cancella e cosa si accetta: un testo solo, accanto alla casella. */
+    /* Quanto si paga e come si cancella: un testo solo, sopra la casella dei termini. */
     var p = q.piano, valeAncora = p.rimborsabile && p.giorniGratis && giorniAllArrivo(q.checkIn) >= p.giorniGratis;
     if (condizioniPiano(p) && (!p.rimborsabile || !p.giorniGratis || valeAncora)) note.push(condizioniPiano(p));
     else if (valeAncora) note.push(S.t.pattoCancella.replace('{n}', String(p.giorniGratis)));
     note = note.map(function (x) { return /[.!?]$/.test(x) ? x : x + '.'; });
+
+    /* In grassetto le due cose che si cercano: quanto e' la caparra e che si cancella gratis. */
+    var nota = el('p', 'bw-paga-nota');
+    note.forEach(function (x, i) {
+        var forte = !p.rimborsabile ? '' : i === 0 ? x.slice(0, x.indexOf('.')) : x.indexOf(t.gratis) === 0 ? t.gratis : '';
+        if (forte) nota.appendChild(el('strong', null, forte));
+        nota.appendChild(document.createTextNode(x.slice(forte.length) + ' '));
+    });
 
     var riga = el('label', 'bw-paga-ok'), ok = el('input');
     ok.type = 'checkbox';
@@ -3381,12 +3395,6 @@ function buildPaga(room, q) {
     riga.appendChild(ok);
     var testo = el('span'), link = el('a', null, t.acc2);
     link.href = t.url; link.target = '_blank'; link.rel = 'noopener';
-    /* In grassetto le due cose che si cercano: quanto e' la caparra e che si cancella gratis. */
-    note.forEach(function (x, i) {
-        var forte = !p.rimborsabile ? '' : i === 0 ? x.slice(0, x.indexOf('.')) : x.indexOf(t.gratis) === 0 ? t.gratis : '';
-        if (forte) testo.appendChild(el('strong', null, forte));
-        testo.appendChild(document.createTextNode(x.slice(forte.length) + ' '));
-    });
     testo.appendChild(document.createTextNode(t.acc1));
     testo.appendChild(link);
     testo.appendChild(document.createTextNode(t.acc3 + '.'));
@@ -3434,7 +3442,7 @@ function buildPaga(room, q) {
         }).catch(function () { fermo(t.giu); });
     });
 
-    [riga, btn, errore, el('p', 'bw-paga-oppure', t.oppure)].forEach(function (x) { if (x) box.appendChild(x); });
+    [nota, riga, btn, errore, el('p', 'bw-paga-oppure', t.oppure)].forEach(function (x) { if (x) box.appendChild(x); });
     return box;
 }
 /* Tornando con la freccia del browser la pagina riappare com'era, con il

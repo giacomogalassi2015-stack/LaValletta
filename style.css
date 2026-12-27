@@ -1284,9 +1284,9 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 }
 
 .bw-detail-toggle {
-  align-self: flex-start; background: none; border: none; cursor: pointer;
+  background: none; border: none; cursor: pointer;
   color: var(--ink-soft); font-family: var(--font-body); font-size: .78rem;
-  text-decoration: underline; padding: 10px 13px; min-height: 44px;
+  text-decoration: underline; padding: 10px 0; min-height: 44px; text-align: right;
 }
 .bw-detail { display: flex; flex-direction: column; }
 .bw-detail[hidden] { display: none; }
@@ -1307,8 +1307,9 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .bw-piano-prezzo, .bw-conto-cifra, .bw-total-value, .bw-night > :last-child, .bw-sticky-info strong { word-spacing: .1em; }
 /* Una riga verticale sola: foto, notti, conto, dettaglio e casella rientrano
    quanto le scritte dentro le tariffe (bordo 1 + margine 12). */
-.bw-conto, .bw-camera-testa, .bw-gruppo-titolo, .bw-detail, .bw-paga-ok, .bw-paga-errore,
-.bw-quote > .bw-total-meta, .is-conto > .bw-total-meta, .is-conto > .bw-total, .bw-gruppo-conto > .bw-total-meta { padding-inline: 13px; }
+.bw-conto, .bw-camera-testa, .bw-gruppo-titolo, .bw-detail, .bw-paga-nota, .bw-paga-ok, .bw-paga-errore,
+.bw-sotto, .is-conto > .bw-total { padding-inline: 13px; }
+.bw-sotto { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .bw-conto-riga {
   display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-sm);
   font-size: .88rem; color: var(--ink);
@@ -2686,13 +2687,13 @@ body.senza-testata { overflow-x: clip; }
 .bw-paga { display: flex; flex-direction: column; gap: 10px; }
 .bw-paga .bw-cta { width: 100%; }
 .bw-paga .bw-cta:disabled { opacity: .65; cursor: progress; }
-.bw-paga-errore { margin: 0; font-size: .82rem; line-height: 1.45; color: var(--ink); }
+.bw-paga-nota, .bw-paga-errore { margin: 0; font-size: .82rem; line-height: 1.45; color: var(--ink); }
 .bw-paga-errore { color: #a3271c; font-weight: 600; }
 .bw-paga-errore:empty { display: none; }
-.bw-paga-ok { display: flex; align-items: flex-start; gap: 10px; padding-block: 6px; font-size: .82rem; line-height: 1.45; cursor: pointer; }
+.bw-paga-ok { display: flex; align-items: center; gap: 10px; padding-block: 6px; font-size: .82rem; line-height: 1.45; cursor: pointer; }
 .bw-paga-ok input { flex: 0 0 auto; width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }
 .bw-paga-ok a { text-decoration: underline; }
-.bw-paga-ok strong { font-weight: 600; }
+.bw-paga-nota strong { font-weight: 600; }
 .bw-paga-oppure { margin: 8px 0 0; padding-top: 14px; border-top: 1px solid var(--line); text-align: center; font-size: .82rem; color: var(--ink-soft); }
 .bw-contatti { width: 100%; }
 .bw-contatti summary {
