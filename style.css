@@ -2704,6 +2704,40 @@ body.senza-testata:not(.nav-open) #navbar {
   box-shadow: 0 0 0 100vmax #fff; clip-path: inset(0 -100vmax);
 }
 .apertura-testa { margin-top: 14px; }
+/* La fascia sta sotto le foto delle camere. Sul telefono resta
+   agganciata in fondo allo schermo finché le camere non sono passate,
+   poi si ferma al suo posto: per questo è bassa, due righe sole. */
+.apertura .booking-widget-home { padding-top: 14px; }
+/* Con overflow hidden il corpo diventa un contenitore di scorrimento e
+   l'aggancio non funziona: clip taglia uguale ma non lo diventa. */
+body.senza-testata { overflow-x: clip; }
+.bw-fascia .bw-guests-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (min-width: 901px) {
+  .apertura .bw-fascia { padding-block: 12px; }
+  .bw-fascia .bw-fd-num { font-size: 3rem; }
+  .bw-fascia .bw-fd-lato { font-size: 1.05rem; }
+  .bw-fascia .bw-tendina, .bw-fascia .bw-fascia-vai { min-height: 54px; }
+  /* Senza date resta in vista anche sui portatili bassi. */
+  .apertura:not(:has(.con-date)) .bw-fascia { position: sticky; bottom: 0; z-index: 40; }
+}
+@media (max-width: 900px) {
+  .apertura .bw-fascia {
+    position: sticky; bottom: 0; z-index: 40;
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px;
+    padding-block: 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 0 0 100vmax #fff, 0 -1px 0 100vmax var(--line);
+  }
+  .bw-fascia .bw-fascia-date { padding: 0; min-width: 0; }
+  .bw-fascia .bw-fd { column-gap: 6px; }
+  .bw-fascia .bw-fd + .bw-fd { padding-left: 12px; }
+  .bw-fascia .bw-fd-lab { font-size: .7rem; }
+  .bw-fascia .bw-fd-num { font-size: 2rem; }
+  .bw-fascia .bw-fd-lato { font-size: .8rem; line-height: 1.2; }
+  .bw-fascia .bw-tendina { min-height: 46px; padding: 0 30px 0 12px; background-position: right 11px center; }
+  .bw-fascia .bw-fascia-vai { grid-column: 1 / -1; min-height: 48px; }
+  /* Con i prezzi già nelle schede il pulsante non serve più. */
+  .apertura:has(.con-date) .bw-fascia-vai { display: none; }
+}
 /* Logo e lingua sulla stessa riga verticale di date e camere. */
 @media (min-width: 901px) {
   body.senza-testata #navbar { padding-inline: 25px; }

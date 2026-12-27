@@ -2687,7 +2687,7 @@ function buildManualEntry(root) {
    ============================================================ */
 function buildShell() {
     var t = S.t, root = S.root;
-    /* In home il titolo della pagina sta fra la fascia e le camere:
+    /* In home il titolo della pagina sta sopra le camere:
        è scritto nell'HTML e si conserva. */
     var titolo = S.confronto && root.querySelector('.apertura-testa');
     root.innerHTML = '';
@@ -2806,13 +2806,15 @@ function buildShellHome(titolo) {
         mostraCamere();
     });
     fascia.appendChild(vai);
-    root.appendChild(fascia);
     if (titolo) root.appendChild(titolo);
 
     var quote = el('div', 'bw-quote');
     quote.id = 'bw-quote';
     quote.setAttribute('aria-live', 'polite');
     root.appendChild(quote);
+    /* Sotto le camere; sul telefono il CSS la tiene in fondo allo
+       schermo finché le camere non sono passate. */
+    root.appendChild(fascia);
 
     buildFinestra();
     renderQuote();
