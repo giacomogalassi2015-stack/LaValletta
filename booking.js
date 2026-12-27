@@ -627,7 +627,7 @@ function money(n) {
         return new Intl.NumberFormat(S.locale, {
             style: 'currency', currency: 'EUR',
             minimumFractionDigits: 0, maximumFractionDigits: 0
-        }).format(n);
+        }).format(n).replace(/€(?=\d)/, '€\u202f');   /* in inglese il simbolo sta davanti, attaccato */
     } catch (e) { return '€ ' + Math.round(n); }
 }
 function dateLong(d) {
