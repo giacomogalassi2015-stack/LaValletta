@@ -2723,12 +2723,15 @@ body.senza-testata { overflow-x: clip; }
 @media (max-width: 900px) {
   .apertura .bw-fascia {
     position: sticky; bottom: 0; z-index: 40;
-    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px;
+    display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 12px;
     padding-block: 10px calc(10px + env(safe-area-inset-bottom, 0px));
     box-shadow: 0 0 0 100vmax #fff, 0 -1px 0 100vmax var(--line);
   }
-  .bw-fascia .bw-fascia-date { padding: 0; min-width: 0; }
-  .bw-fascia .bw-fd { column-gap: 6px; }
+  /* Ospiti a sinistra, date a destra. */
+  .bw-fascia .bw-fascia-date { padding: 0; min-width: 0; order: 1; justify-self: end; }
+  .bw-fascia .bw-fascia-vai { order: 2; }
+  .bw-fascia .bw-fd { flex: 0 0 auto; column-gap: 6px; }
+  .bw-fascia .bw-fd:first-child { padding-right: 12px; }
   .bw-fascia .bw-fd + .bw-fd { padding-left: 12px; }
   .bw-fascia .bw-fd-lab { font-size: .7rem; }
   .bw-fascia .bw-fd-num { font-size: 2rem; }
@@ -2737,6 +2740,16 @@ body.senza-testata { overflow-x: clip; }
   .bw-fascia .bw-fascia-vai { grid-column: 1 / -1; min-height: 48px; }
   /* Con i prezzi già nelle schede il pulsante non serve più. */
   .apertura:has(.con-date) .bw-fascia-vai { display: none; }
+}
+/* Telefoni stretti: con date a due cifre e "huéspedes" non ci starebbe. */
+@media (max-width: 385px) {
+  .apertura .bw-fascia { column-gap: 8px; }
+  .bw-fascia .bw-tendina { font-size: .8rem; padding: 0 22px 0 8px; background-position: right 7px center; background-size: 10px; }
+  .bw-fascia .bw-fd { column-gap: 4px; }
+  .bw-fascia .bw-fd:first-child { padding-right: 7px; }
+  .bw-fascia .bw-fd + .bw-fd { padding-left: 7px; }
+  .bw-fascia .bw-fd-num { font-size: 1.6rem; }
+  .bw-fascia .bw-fd-lato { font-size: .74rem; }
 }
 /* Logo e lingua sulla stessa riga verticale di date e camere. */
 @media (min-width: 901px) {
