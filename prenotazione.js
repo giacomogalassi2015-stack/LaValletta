@@ -18,6 +18,14 @@
         es: ['Compartir confirmación', 'Reenviar por email', 'Guardar o imprimir', 'Tu reserva está confirmada. Te escribiré personalmente lo antes posible, y en todo caso antes de tu llegada, a {e}.', 'Guarda esta confirmación. Si no recibes mi email en 72 horas, ', 'contáctame', ': puede haber un error en los datos de contacto o un filtro de spam.', 'Escríbeme por WhatsApp']
     };
     var TE = { it: ['Termini e condizioni', '/ITA/termini-ita'], en: ['Terms and conditions', '/termini-en'], fr: ['Conditions générales', '/FR/termini-fr'], de: ['Geschäftsbedingungen', '/DE/termini-de'], es: ['Términos y condiciones', '/ES/termini-es'] };
+    /* Date perse con due camere: ne basta una presa. */
+    var DUE = {
+        it: 'Mentre pagavi, una delle due camere è stata prenotata da un altro ospite. Non ti è stato addebitato nulla. Scrivimi e cerchiamo altre date.',
+        en: 'While you were paying, another guest booked one of the two rooms. You have not been charged. Write to me and we will look for other dates.',
+        fr: 'Pendant votre paiement, un autre client a réservé l\'une des deux chambres. Vous n\'avez pas été débité. Écrivez-moi et nous chercherons d\'autres dates.',
+        de: 'Während Ihrer Zahlung hat ein anderer Gast eines der beiden Zimmer gebucht. Ihre Karte wurde nicht belastet. Schreiben Sie mir, dann suchen wir andere Daten.',
+        es: 'Mientras pagabas, otro huésped reservó una de las dos habitaciones. No se te ha cobrado nada. Escríbeme y buscamos otras fechas.'
+    };
     var WA = 'https://wa.me/393489617894', righe = [];
     var g = function (i) { return document.getElementById(i); };
     var s = new URLSearchParams(location.search).get('s') || '', giri = 0;
@@ -53,7 +61,7 @@
         var d = function (x) { return new Intl.DateTimeFormat(t[18], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(x + 'T00:00:00Z')); };
         if (p.stato === 'pagata') {
             di(2); g('r').hidden = false; g('r').textContent = ''; righe = [];
-            [[10, p.camera === 'king' ? t[19] : t[20]], [11, d(p.arrivo)], [12, d(p.partenza)], [13, p.ospiti], [14, e(p.da_pagare)],
+            [[10, p.camera === 'due' ? t[19] + ' + ' + t[20] : p.camera === 'king' ? t[19] : t[20]], [11, d(p.arrivo)], [12, d(p.partenza)], [13, p.ospiti], [14, e(p.da_pagare)],
              [15, p.prezzo - p.da_pagare ? e(p.prezzo - p.da_pagare) : null], [16, p.tassa ? e(p.tassa) : null]].forEach(function (x) {
                 if (x[1] === null) return;
                 var a = document.createElement('dt'), b = document.createElement('dd');
@@ -62,7 +70,7 @@
             confermata(p);
             return true;
         }
-        if (p.stato === 'conflitto') { di(4); return true; }
+        if (p.stato === 'conflitto') { di(4); if (p.camera === 'due') g('d').textContent = DUE[p.lingua] || DUE.en; return true; }
         if (p.stato === 'attesa' || p.stato === 'verifica') { di(giri > 7 ? 6 : 0); return giri > 60; }
         di(8); return true;
     }

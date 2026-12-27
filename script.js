@@ -22,6 +22,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const hamburger = document.querySelector('.hamburger');
     const navLinks = document.querySelector('.nav-links');
     const body = document.body;
+    /* Alla chiusura l'overflow si svuota, non va messo su "auto": con
+       "auto" la fascia delle date in home si sgancia dal fondo. */
 
     if (hamburger && navLinks) {
         hamburger.addEventListener('click', () => {
@@ -37,7 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else {
                     icon.classList.remove('fa-times');
                     icon.classList.add('fa-bars');
-                    body.style.overflow = 'auto'; 
+                    body.style.overflow = ''; 
                 }
             }
         });
@@ -47,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 navLinks.classList.remove('active');
                 body.classList.remove('nav-open');
                 hamburger.setAttribute('aria-expanded', 'false');
-                body.style.overflow = 'auto';
+                body.style.overflow = '';
                 const icon = hamburger.querySelector('i');
                 if(icon) {
                     icon.classList.remove('fa-times');

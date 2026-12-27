@@ -2655,7 +2655,10 @@ body.nav-open .bw-sticky { display: none !important; }
 .bw-finestra-ok { background: var(--ink); color: #fff; }
 .bw-finestra-ok:disabled { opacity: .4; cursor: default; }
 .bw-finestra-no { background: var(--carta); color: var(--ink); }
-.bw-fascia button:focus-visible, .bw-finestra button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+/* La cornice serve a chi usa la tastiera. Safari la mostra anche dopo un
+   tocco, quando il calendario si chiude: "con-tasti" la mette booking.js. */
+.bw-fascia button:focus, .bw-finestra button:focus { outline: none; }
+.con-tasti .bw-fascia button:focus-visible, .con-tasti .bw-finestra button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 @media (max-width: 600px) {
   .bw-finestra-corpo { padding-inline: 12px; }
   .bw-finestra-piede { padding: 10px 12px; }
@@ -2714,11 +2717,9 @@ body.nav-open .bw-sticky { display: none !important; }
   .bw-fascia-vai { padding-inline: 22px; }
 }
 
-@media (min-width: 901px) {
-  .apertura:has(.con-date) .apertura-testa h1 { font-size: 1.7rem; }
-}
-/* Con i prezzi davanti la frase sotto il titolo lascia il posto. */
-.apertura:has(.con-date) .apertura-testa p { display: none; }
+/* Con i prezzi davanti titolo e frase lasciano il posto. Il titolo resta
+   nella pagina, non visibile, per i lettori di schermo. */
+.apertura:has(.con-date) .apertura-testa { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
 /* Titoli della home: quello in alto comanda, gli altri sono uguali fra
    loro e un po' più piccoli. Il font ha solo normale e grassetto: il

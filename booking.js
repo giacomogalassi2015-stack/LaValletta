@@ -467,6 +467,7 @@ var PAGA = {
         caparra: 'Caparra del {p}%. {s} da saldare in struttura',
         inclusa: 'tassa di soggiorno inclusa',
         intero: 'Paghi ora l\'intero prezzo della camera.',
+        intero2: 'Paghi ora l\'intero prezzo delle due camere.',
         tassa: 'In struttura paghi solo la tassa di soggiorno: {t}.',
         tassaCome: '{n} a persona a notte',
         tassaMax: 'solo per le prime {k} notti',
@@ -489,6 +490,7 @@ var PAGA = {
         caparra: '{p}% deposit. {s} to pay at the property',
         inclusa: 'city tax included',
         intero: 'You pay the full room price now.',
+        intero2: 'You pay the full price of both rooms now.',
         tassa: 'On site you only pay the city tax: {t}.',
         tassaCome: '{n} per person per night',
         tassaMax: 'only for the first {k} nights',
@@ -511,6 +513,7 @@ var PAGA = {
         caparra: 'Arrhes de {p} %. {s} à régler sur place',
         inclusa: 'taxe de séjour comprise',
         intero: 'Vous payez maintenant le prix total de la chambre.',
+        intero2: 'Vous payez maintenant le prix total des deux chambres.',
         tassa: 'Sur place, vous réglez seulement la taxe de séjour : {t}.',
         tassaCome: '{n} par personne et par nuit',
         tassaMax: 'seulement les {k} premières nuits',
@@ -533,6 +536,7 @@ var PAGA = {
         caparra: '{p} % Anzahlung. {s} vor Ort zu zahlen',
         inclusa: 'inklusive Kurtaxe',
         intero: 'Sie zahlen jetzt den gesamten Zimmerpreis.',
+        intero2: 'Sie zahlen jetzt den gesamten Preis beider Zimmer.',
         tassa: 'Vor Ort zahlen Sie nur die Kurtaxe: {t}.',
         tassaCome: '{n} pro Person und Nacht',
         tassaMax: 'nur für die ersten {k} Nächte',
@@ -555,6 +559,7 @@ var PAGA = {
         caparra: 'Señal del {p} %. {s} a pagar en el alojamiento',
         inclusa: 'tasa turística incluida',
         intero: 'Pagas ahora el precio completo de la habitación.',
+        intero2: 'Pagas ahora el precio completo de las dos habitaciones.',
         tassa: 'En el alojamiento pagas solo la tasa turística: {t}.',
         tassaCome: '{n} por persona y noche',
         tassaMax: 'solo las {k} primeras noches',
@@ -2792,6 +2797,10 @@ function buildShellHome(titolo) {
     var t = S.t, root = S.root;
 
     var fascia = el('div', 'bw-fascia');
+    /* La cornice del fuoco si vede solo se si sta usando la tastiera. */
+    document.addEventListener('keydown', function () { document.documentElement.classList.add('con-tasti'); }, true);
+    document.addEventListener('pointerdown', function () { document.documentElement.classList.remove('con-tasti'); }, true);
+
     var date = el('button', 'bw-fascia-date');
     date.type = 'button';
     date.id = 'bw-fascia-date';
@@ -3316,9 +3325,11 @@ function loadMotore() {
 }
 
 function daPagare(q) {
+    /* Due camere: la somma delle due caparre, arrotondate una per una come fa il motore. */
+    if (q.singoli && q.singoli.length > 1) return q.singoli.reduce(function (n, x) { return n + daPagare(x); }, 0);
     return (q.piano && !q.piano.rimborsabile) ? q.room : Math.round(q.room * CONFIG.caparraPerc / 100);
 }
-function siPaga(q) { return !!(S.paga && q.total !== null && q.piano && q.guests <= 2); }
+function siPaga(q) { return !!(S.paga && q.total !== null && q.piano && (q.guests <= 2 || (q.singoli && q.singoli.length === 2))); }
 
 /* Col pagamento acceso i contatti stanno chiusi in una riga sola. */
 function contattiChiusi(contatti) {
@@ -3395,7 +3406,7 @@ function buildPaga(room, q) {
     var note = [(q.piano.rimborsabile
         ? t.caparra.replace('{p}', CONFIG.caparraPerc).replace('{s}', money(q.total - ora)) +
           (q.cityTax ? ', ' + t.inclusa : '') + '.'
-        : t.intero)];
+        : room === 'due' ? t.intero2 : t.intero)];
     if (q.cityTax && !q.piano.rimborsabile) note.push(t.tassa.replace('{t}', money(q.cityTax)));
     var nota = el('p', 'bw-paga-nota', note.join(' '));
 
@@ -3483,7 +3494,12 @@ function buildGruppo(q, libere) {
 
     var azioni = pulsantiInvio(msg, oggetto,
         dallaHome(q.nights, n, tutte ? 'entrambe' : 'solo_' + libere[0].room));
-    if (tutte) {
+    var paga = tutte ? buildPaga('due', due) : null;
+    if (paga) {
+        var chiusi = contattiChiusi(azioni);
+        azioni.appendChild(paga);
+        azioni.appendChild(chiusi);
+    } else if (tutte) {
         azioni.appendChild(el('p', 'bw-cta-note', t.ctaRisposta + '. ' + t.ctaNote));
         azioni.appendChild(buildPatti(due));
     }
