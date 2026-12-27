@@ -464,6 +464,7 @@ var I18N = {
 var PAGA = {
     it: {
         btn: 'Prenota e paga {n}',
+        gratis: 'Cancellazione gratuita',
         caparra: 'Caparra del {p}%. {s} da saldare in struttura',
         inclusa: 'tassa di soggiorno inclusa',
         intero: 'Paghi ora l\'intero prezzo della camera.',
@@ -487,6 +488,7 @@ var PAGA = {
     },
     en: {
         btn: 'Book and pay {n}',
+        gratis: 'Free cancellation',
         caparra: '{p}% deposit. {s} to pay at the property',
         inclusa: 'city tax included',
         intero: 'You pay the full room price now.',
@@ -510,6 +512,7 @@ var PAGA = {
     },
     fr: {
         btn: 'Réserver et payer {n}',
+        gratis: 'Annulation gratuite',
         caparra: 'Arrhes de {p} %. {s} à régler sur place',
         inclusa: 'taxe de séjour comprise',
         intero: 'Vous payez maintenant le prix total de la chambre.',
@@ -533,6 +536,7 @@ var PAGA = {
     },
     de: {
         btn: 'Buchen und {n} zahlen',
+        gratis: 'Kostenlose Stornierung',
         caparra: '{p} % Anzahlung. {s} vor Ort zu zahlen',
         inclusa: 'inklusive Kurtaxe',
         intero: 'Sie zahlen jetzt den gesamten Zimmerpreis.',
@@ -556,6 +560,7 @@ var PAGA = {
     },
     es: {
         btn: 'Reservar y pagar {n}',
+        gratis: 'Cancelación gratuita',
         caparra: 'Señal del {p} %. {s} a pagar en el alojamiento',
         inclusa: 'tasa turística incluida',
         intero: 'Pagas ahora el precio completo de la habitación.',
@@ -614,6 +619,19 @@ function el(tag, cls, text) {
     return n;
 }
 function midnight(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+/* Oggi a Riomaggiore, non sul telefono dell'ospite: da New York o da Tokyo il giorno
+   puo' essere un altro, e il prezzo non tornerebbe con quello del motore.
+   Il server ha la sua copia (tools/estrai-prezzi.mjs). */
+var oggiLetto = null;
+function oggiARiomaggiore() {
+    var ora = Date.now();
+    if (oggiLetto && Math.abs(ora - oggiLetto.ora) < 30000) return new Date(oggiLetto.giorno);
+    var p = null, g;
+    try { p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ora)).match(/^(\d{4})-(\d{2})-(\d{2})$/); } catch (e) {}
+    g = p ? new Date(+p[1], p[2] - 1, +p[3]) : midnight(new Date());
+    oggiLetto = { ora: ora, giorno: g.getTime() };
+    return g;
+}
 function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
 function key(d) { return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
 
@@ -1415,7 +1433,7 @@ function giorniTra(a, b) { return nightsBetween(midnight(a), midnight(b)); }
 /* Le otto condizioni del foglio. Una sola che non torna, e la
    promo non si applica. */
 function promoVale(p, checkIn, nights, room) {
-    var oggi = midnight(new Date());
+    var oggi = oggiARiomaggiore();
 
     if (p.camera !== 'tutte' && p.camera !== room) return false;
     if (p.minNotti && nights < p.minNotti) return false;
@@ -1589,7 +1607,7 @@ function pianoPredefinito() {
 /* Quanti giorni mancano all'arrivo, contati da oggi a mezzanotte:
    è così che si legge "prenotabile almeno 30 giorni prima". */
 function giorniAllArrivo(checkIn) {
-    return giorniTra(midnight(new Date()), midnight(checkIn));
+    return giorniTra(oggiARiomaggiore(), midnight(checkIn));
 }
 
 function pianoAmmesso(p, checkIn, nights, haPromo) {
@@ -1780,12 +1798,12 @@ function recordRequest(channel, q) {
    9. CALENDARIO
    ============================================================ */
 function firstBookableDate() {
-    var d = midnight(new Date());
+    var d = oggiARiomaggiore();
     for (var i = 0; i < 800; i++) {
         if (!disableRule(d)) return d;
         d = addDays(d, 1);
     }
-    return midnight(new Date());
+    return oggiARiomaggiore();
 }
 
 /* Il calendario non sa quali notti siano già prese: conferma
@@ -1931,7 +1949,7 @@ function monthLabel(d) {
    sceglie febbraio trova un muro grigio. Senza listino non si sa
    niente, e allora si offrono i prossimi dodici. */
 function mesiPrenotabili() {
-    var oggi = midnight(new Date()), out = [], visti = {}, i;
+    var oggi = oggiARiomaggiore(), out = [], visti = {}, i;
     if (!haListino()) {
         for (i = 0; i < 12; i++) out.push(new Date(oggi.getFullYear(), oggi.getMonth() + i, 1));
         return out;
@@ -2264,7 +2282,7 @@ function parseTypedDate(str) {
     if (year !== null && year < 100) year += 2000;
 
     if (year === null) {
-        var today = midnight(new Date());
+        var today = oggiARiomaggiore();
         year = today.getFullYear();
         if (key(new Date(year, mon - 1, day)) < key(today)) year++;
     }
@@ -2360,7 +2378,7 @@ function minMessage(checkIn, n) {
 
 /* Perché un singolo giorno non va bene come arrivo */
 function dayProblem(d) {
-    if (key(d) < key(midnight(new Date()))) return S.t.errPast;
+    if (key(d) < key(oggiARiomaggiore())) return S.t.errPast;
     if (fuoriStagione(d)) return seasonText();
     if (occupata(d)) {
         return statoNotte(d) === 'chiusura' ? S.t.errClosedDay : S.t.errBusyDay;
@@ -3351,12 +3369,30 @@ function buildPaga(room, q) {
     if (!siPaga(q)) return null;
     var t = PAGA[S.lang], ora = daPagare(q), box = el('div', 'bw-paga');
 
+    var note = [(q.piano.rimborsabile
+        ? t.caparra.replace('{p}', CONFIG.caparraPerc).replace('{s}', money(q.total - ora)) +
+          (q.cityTax ? ', ' + t.inclusa : '') + '.'
+        : room === 'due' ? t.intero2 : t.intero)];
+    if (q.cityTax && !q.piano.rimborsabile) note.push(t.tassa.replace('{t}', money(q.cityTax)));
+    /* Quanto si paga, come si cancella e cosa si accetta: un testo solo, accanto alla casella. */
+    var p = q.piano, valeAncora = p.rimborsabile && p.giorniGratis && giorniAllArrivo(q.checkIn) >= p.giorniGratis;
+    if (condizioniPiano(p) && (!p.rimborsabile || !p.giorniGratis || valeAncora)) note.push(condizioniPiano(p));
+    else if (valeAncora) note.push(S.t.pattoCancella.replace('{n}', String(p.giorniGratis)));
+    note = note.map(function (x) { return /[.!?]$/.test(x) ? x : x + '.'; });
+
     var riga = el('label', 'bw-paga-ok'), ok = el('input');
     ok.type = 'checkbox';
     ok.checked = !!S.termini;
     riga.appendChild(ok);
-    var testo = el('span', null, t.acc1), link = el('a', null, t.acc2);
+    var testo = el('span'), link = el('a', null, t.acc2);
     link.href = t.url; link.target = '_blank'; link.rel = 'noopener';
+    /* In grassetto le due cose che si cercano: quanto e' la caparra e che si cancella gratis. */
+    note.forEach(function (x, i) {
+        var forte = !p.rimborsabile ? '' : i === 0 ? x.slice(0, x.indexOf('.')) : x.indexOf(t.gratis) === 0 ? t.gratis : '';
+        if (forte) testo.appendChild(el('strong', null, forte));
+        testo.appendChild(document.createTextNode(x.slice(forte.length) + ' '));
+    });
+    testo.appendChild(document.createTextNode(t.acc1));
     testo.appendChild(link);
     testo.appendChild(document.createTextNode(t.acc3 + '.'));
     riga.appendChild(testo);
@@ -3403,20 +3439,7 @@ function buildPaga(room, q) {
         }).catch(function () { fermo(t.giu); });
     });
 
-    var note = [(q.piano.rimborsabile
-        ? t.caparra.replace('{p}', CONFIG.caparraPerc).replace('{s}', money(q.total - ora)) +
-          (q.cityTax ? ', ' + t.inclusa : '') + '.'
-        : room === 'due' ? t.intero2 : t.intero)];
-    if (q.cityTax && !q.piano.rimborsabile) note.push(t.tassa.replace('{t}', money(q.cityTax)));
-    var nota = el('p', 'bw-paga-nota', note.join(' '));
-
-    var cond = null, p = q.piano;
-    if (condizioniPiano(p) && (!p.rimborsabile || !p.giorniGratis || giorniAllArrivo(q.checkIn) >= p.giorniGratis)) {
-        cond = el('p', 'bw-paga-nota', condizioniPiano(p));
-    } else if (p.rimborsabile && p.giorniGratis && giorniAllArrivo(q.checkIn) >= p.giorniGratis) {
-        cond = el('p', 'bw-paga-nota', S.t.pattoCancella.replace('{n}', String(p.giorniGratis)));
-    }
-    [nota, cond, riga, btn, errore, el('p', 'bw-paga-oppure', t.oppure)].forEach(function (x) { if (x) box.appendChild(x); });
+    [riga, btn, errore, el('p', 'bw-paga-oppure', t.oppure)].forEach(function (x) { if (x) box.appendChild(x); });
     return box;
 }
 /* Tornando con la freccia del browser la pagina riappare com'era, con il
@@ -3607,7 +3630,7 @@ function linkCamera(c, q, libera) {
    della cifra grande: nessun conto a parte, nessuna percentuale
    applicata a mano. Il prezzo è quello della camera, tassa esclusa,
    come la prima riga del conto lì sotto. Le condizioni si leggono
-   solo nella tariffa scelta. */
+   solo nella non rimborsabile, quando e' scelta. */
 function renderPiani(box, q, chiave) {
     if (q.total === null) return;
 
@@ -3643,7 +3666,8 @@ function renderPiani(box, q, chiave) {
         testo.appendChild(riga);
 
         var cond = condizioniPiano(p);
-        if (cond && on) testo.appendChild(el('span', 'bw-piano-cond', cond));
+        /* La cancellazione gratuita si legge gia' accanto al pagamento, o nei patti. */
+        if (cond && on && !p.rimborsabile) testo.appendChild(el('span', 'bw-piano-cond', cond));
         b.appendChild(testo);
 
         b.appendChild(el('span', 'bw-piano-prezzo', money(suo.room)));

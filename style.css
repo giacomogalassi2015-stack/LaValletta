@@ -52,28 +52,23 @@
      (payment selector, modal) always match. */
   --ink:         #0A192F;   /* primary navy */
   --ink-deep:    #081221;   /* deepest navy — footer, modal */
-  --ink-2:       #0F2038;   /* mid navy — card gradients */
   --ink-soft:    #52637c;   /* muted navy-grey body text */
   --gold:        #C5A059;   /* antique brass accent */
   --gold-soft:   #F3E8D2;   /* pale gold tint, backgrounds */
   --gold-line:   #DCC68F;   /* gold hairlines */
   --clay:        #B9603F;   /* terracotta — sparing accent */
   --clay-deep:   #A64A2E;   /* terracotta scura: testo d'avviso, contrasto AA */
-  --sage-deep:   #2F6B4F;   /* verde salvia scuro: risparmi e offerte, AA */
   --paper:       #FBF8F2;   /* warm ivory page background */
   --paper-2:     #F3EDE2;   /* deeper warm neutral, alt sections */
   --white:       #ffffff;
   --carta:       #FFFDF9;   /* schede e campi: bianco caldo, non ottico */
   --line:        rgba(10, 25, 47, 0.1);
-  --line-light:  rgba(255, 255, 255, 0.14);
 
   /* Back-compat aliases — referenced directly via var() in a
      couple of inline styles across the language mirrors. */
   --primary:     var(--ink);
   --accent:      var(--gold);
   --text:        var(--ink);
-  --text-light:  #f4f4f4;
-  --bg-body:     var(--paper);
 
   /* Typography */
   --font-heading: 'Playfair Display', serif;
@@ -86,12 +81,10 @@
   --sp-lg:  40px;
   --sp-xl:  60px;
   --sp-2xl: 80px;
-  --sp-3xl: 120px;
 
   /* Section rhythm */
   --section-padding:  var(--sp-xl);
   --element-margin:   var(--sp-md);
-  --block-gap:        var(--sp-lg);
 
   /* Shape / elevation / motion */
   --radius-sm:  6px;
@@ -214,28 +207,13 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .section-padding { padding-block: var(--section-padding); }
 .bg-dark         { background-color: var(--ink); color: white; }
 .bg-paper-2      { background-color: var(--paper-2); }
-.text-light      { color: white; }
+
 .relative        { position: relative; }
 
 .section-head { margin-top: var(--sp-lg); margin-bottom: var(--sp-xl); position: relative; }
 .section-head.text-center { display: flex; flex-direction: column; align-items: center; }
 
 /* Oversized faint numeral behind a section heading — pure CSS flourish */
-.section-ghost-num {
-  font-family: var(--font-heading);
-  position: absolute;
-  top: -0.6em;
-  left: -0.03em;
-  font-size: clamp(5rem, 3rem + 8vw, 9rem);
-  line-height: 1;
-  color: var(--ink);
-  opacity: 0.045;
-  z-index: 0;
-  pointer-events: none;
-  user-select: none;
-}
-.bg-dark .section-ghost-num { color: white; opacity: 0.05; }
-.text-center .section-ghost-num { left: 50%; transform: translateX(-50%); }
 
 /* ============================================================
    MARQUEE TICKER — decorative, pure CSS loop
@@ -367,7 +345,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .nav-links a:hover { color: var(--gold); }
 #navbar.scrolled .nav-links a:hover { color: var(--gold); }
 
-
 .hamburger { display: none; font-size: 1.4rem; cursor: pointer; }
 
 /* ============================================================
@@ -426,20 +403,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 /* Home: titolo descrittivo + frase poetica come sottotitolo.
    Il titolo e' piu' lungo della vecchia frase, quindi sta su due righe
    con un corpo leggermente ridotto; la frase poetica lo segue. */
-.hero-content h1.hero-h1 {
-  font-size: clamp(2.05rem, 1.4rem + 3.1vw, 3.5rem);
-  margin: var(--sp-md) 0 var(--sp-sm);
-}
-
-.hero-claim {
-  font-family: var(--font-heading);
-  font-weight: 400;
-  font-size: clamp(1.3rem, 1.05rem + 1.1vw, 1.9rem);
-  line-height: 1.26;
-  letter-spacing: -0.005em;
-  color: rgba(255, 255, 255, 0.86);
-  margin: 0 0 var(--sp-lg);
-}
 
 .hero-subtitle {
   text-transform: uppercase;
@@ -460,26 +423,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 /* ============================================================
    BUTTONS
    ============================================================ */
-.btn-outline {
-  border: 1px solid white;
-  color: white;
-  padding: var(--sp-sm) var(--sp-lg);
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  transition: background 0.3s, color 0.3s;
-  display: inline-block;
-}
-.btn-outline:hover { background: white; color: var(--primary); }
-
-.btn-text-gold {
-  color: var(--accent);
-  font-weight: 600;
-  text-transform: uppercase;
-  font-size: 0.8rem;
-  letter-spacing: 1px;
-}
 
 .btn-gold-solid {
   background: var(--accent);
@@ -538,8 +481,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   z-index: 5;
 }
 
-.slides-wrapper { width: 100%; height: 100%; position: relative; }
-
 .slide,
 .room-slide {
   position: absolute;
@@ -558,7 +499,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   z-index: 2;
 }
 
-.slider-btn,
 .slider-arrow {
   position: absolute;
   top: 50%;
@@ -577,7 +517,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   transition: background 0.3s, transform .3s;
   backdrop-filter: blur(4px);
 }
-.slider-btn:hover,
 .slider-arrow:hover { background: var(--accent); transform: translateY(-50%) scale(1.08); }
 .prev, .prev-btn   { left: var(--sp-md); }
 .next, .next-btn   { right: var(--sp-md); }
@@ -624,48 +563,11 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   .subtitle-type::after { content: " · "; }
 }
 
-.room-showcase { position: relative; margin-bottom: var(--sp-xl); }
-.room-showcase:last-child { margin-bottom: 0; }
-
-.room-row { display: flex; align-items: center; gap: var(--sp-lg); margin-bottom: 0; position: relative; z-index: 1; }
-.room-row.reverse { flex-direction: row-reverse; }
-.room-text        { flex: 1; }
-.room-text .room-num {
-  font-family: var(--font-heading);
-  color: var(--gold);
-  font-size: .95rem;
-  letter-spacing: 3px;
-  display: block;
-  margin-bottom: var(--sp-sm);
-}
-.room-text h3     { font-size: clamp(1.9rem, 1.3rem + 2vw, 2.6rem); margin-bottom: var(--sp-md); color: var(--primary); letter-spacing: -.01em; }
-
 .description { color: var(--ink-soft); margin-bottom: var(--sp-md); font-weight: 300; }
-
-.features     { display: flex; flex-wrap: wrap; gap: var(--sp-md); margin-bottom: var(--sp-md); font-size: 0.9rem; color: var(--ink-soft); }
-.features i   { color: var(--accent); margin-right: 5px; }
-
-.room-cta-row { display: flex; align-items: center; gap: var(--sp-lg); flex-wrap: wrap; }
-.room-cta-row .btn-gold-solid { width: auto; flex: 0 0 auto; padding-inline: var(--sp-lg); }
-
-.link-styled {
-  color: var(--primary);
-  font-weight: 600;
-  text-transform: uppercase;
-  font-size: 0.8rem;
-  letter-spacing: 1px;
-  border-bottom: 1px solid var(--accent);
-  padding-bottom: 3px;
-}
-.link-styled:hover { color: var(--accent); }
-
-.mobile-room-title { display: none; }
-.room-overlay-btn  { display: none; }
 
 /* ============================================================
    MAP SECTION
    ============================================================ */
-.map-wrapper-limit { max-width: var(--container-max); margin-inline: auto; }
 
 .clickable-map-card {
   display: block;
@@ -701,19 +603,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .map-chip i { color: var(--gold); font-size: 1.1rem; }
 .map-chip strong { display: block; font-family: var(--font-heading); font-size: 1.15rem; }
 .map-chip span { display: block; font-size: .78rem; letter-spacing: 1px; opacity: .85; text-transform: uppercase; }
-.map-chip-arrow {
-  position: absolute;
-  right: var(--sp-md);
-  bottom: var(--sp-md);
-  z-index: 2;
-  width: 42px; height: 42px;
-  border: 1px solid rgba(255,255,255,.6);
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  color: white;
-  transition: background .3s, transform .3s;
-}
-.clickable-map-card:hover .map-chip-arrow { background: var(--gold); transform: rotate(45deg); }
 
 .clickable-map-image {
   width: 100%;
@@ -755,15 +644,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 }
 .resource-card.highlight { border-color: rgba(197,160,89,.45); background: rgba(197,160,89,.07); }
 
-.card-icon {
-  font-size: 1.6rem;
-  color: var(--ink);
-  background: var(--gold);
-  width: 64px; height: 64px;
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  margin-bottom: var(--sp-md);
-}
 .resource-card h3 { color: white; font-family: var(--font-heading); font-size: 1.5rem; margin-bottom: var(--sp-sm); }
 .resource-card p  { color: #ccd3dd; font-size: 0.95rem; margin-bottom: var(--sp-md); line-height: 1.6; }
 
@@ -803,12 +683,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   text-align: center;
 }
 .bg-dark .trust-card { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.12); color: #e9ecf1; }
-
-.trust-card.hover-effect:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-  border-color: var(--gold);
-}
 
 /* I due marchi pesano uguale: quello di Google ha molto bianco
    intorno, quindi il file va più alto. Lo spazio occupato è lo
@@ -1089,23 +963,12 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .bw-camera-testo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .bw-camera-nome  { font-weight: 600; font-size: .95rem; }
 .bw-camera-nota  { font-size: .78rem; color: var(--ink-soft); }
-.bw-camera-prezzo {
-  flex: 0 0 auto; white-space: nowrap;
-  font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700;
-}
+
 /* Il pulsante dentro la scheda, a tutta larghezza sotto il prezzo.
    La scheda intera è già il link: questo lo fa vedere. */
 .bw-camera { flex-wrap: wrap; }
 .bw-camera-testo { flex: 1 1 0; }
-.bw-camera-vai {
-  flex: 1 0 100%;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 46px; padding: 0 12px;
-  border-radius: var(--radius-sm);
-  background: var(--ink); color: #fff;
-  font-size: .86rem; font-weight: 600; text-align: center;
-}
-.bw-camera:hover .bw-camera-vai { background: #000; }
+
 /* Presa in quelle date: resta aperta, perché chi vuole vedere la
    camera deve poterci entrare lo stesso, ma non promette un prezzo
    che non c'è. */
@@ -1135,10 +998,10 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
     gap: 8px;
     min-height: 104px;
   }
-  .booking-widget-home .bw-camera-prezzo { font-size: 1.45rem; }
+  
   .booking-widget-home .bw-camera { flex-wrap: nowrap; }
   .booking-widget-home .bw-camera-testo { flex: 0 0 auto; }
-  .booking-widget-home .bw-camera-vai { flex: 0 0 auto; width: 100%; margin-top: auto; }
+  
 }
 
 /* L'altra camera, sulle stesse date. Sta in fondo al preventivo,
@@ -1395,10 +1258,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 /* ---- Preventivo ---- */
 .bw-quote {
   display: flex; flex-direction: column; gap: var(--sp-sm);
-  background: var(--carta);
-  border: 1px solid #f0ece2;
-  border-radius: var(--radius-md);
-  padding: var(--sp-md);
 }
 .bw-quote.is-empty { display: none; }
 
@@ -1427,7 +1286,7 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .bw-detail-toggle {
   align-self: flex-start; background: none; border: none; cursor: pointer;
   color: var(--ink-soft); font-family: var(--font-body); font-size: .78rem;
-  text-decoration: underline; padding: 10px 0; min-height: 44px;
+  text-decoration: underline; padding: 10px 13px; min-height: 44px;
 }
 .bw-detail { display: flex; flex-direction: column; }
 .bw-detail[hidden] { display: none; }
@@ -1446,9 +1305,10 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .bw-conto { display: flex; flex-direction: column; gap: 6px; }
 /* Un filo d'aria fra la cifra e il simbolo dell'euro. */
 .bw-piano-prezzo, .bw-conto-cifra, .bw-total-value, .bw-night > :last-child, .bw-sticky-info strong { word-spacing: .1em; }
-/* Sotto le tariffe il conto rientra quanto loro (bordo 1 + margine 12):
-   cifre e scritte cadono sulla stessa riga verticale. */
-.bw-piani ~ .bw-conto { padding-inline: 13px; }
+/* Una riga verticale sola: foto, notti, conto, dettaglio e casella rientrano
+   quanto le scritte dentro le tariffe (bordo 1 + margine 12). */
+.bw-conto, .bw-camera-testa, .bw-gruppo-titolo, .bw-detail, .bw-paga-ok, .bw-paga-errore,
+.bw-quote > .bw-total-meta, .is-conto > .bw-total-meta, .is-conto > .bw-total, .bw-gruppo-conto > .bw-total-meta { padding-inline: 13px; }
 .bw-conto-riga {
   display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-sm);
   font-size: .88rem; color: var(--ink);
@@ -1477,7 +1337,7 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 /* L'offerta applicata, con il risparmio in euro */
 .bw-promo-hit {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  padding: 8px 10px; border-radius: var(--radius-sm);
+  padding: 8px 13px; border-radius: var(--radius-sm);
   background: var(--paper-2); color: var(--ink); font-size: .82rem;
 }
 .bw-promo-name { font-weight: 600; flex: 1 1 0; min-width: min(170px, 70%); }
@@ -2017,7 +1877,7 @@ footer::after {
 
 @media (max-width: 900px) {
   .footer-content { grid-template-columns: 1fr; gap: var(--sp-lg); text-align: center; }
-  .footer-brand, .footer-info, .footer-links-col { align-items: center; display: flex; flex-direction: column; }
+  .footer-brand, .footer-info { align-items: center; display: flex; flex-direction: column; }
   .contact-link { justify-content: center; }
 }
 
@@ -2065,51 +1925,17 @@ footer::after {
   #navbar.scrolled .nav-links a { color: white; font-size: 1.4rem; }
   .nav-links a::after { background: var(--gold); }
 
-
   .section-padding { padding-top: 10px; padding-bottom: 16px; }
   h2.section-title { margin-bottom: 20px; }
   .lead-text        { margin-bottom: 20px; }
 
-  .room-showcase { margin-bottom: 40px; }
-  .room-row { margin-bottom: 0; gap: 0; display: block; }
-  .room-text { display: none; }
+  
+  
+  
 
-  .mobile-room-title {
-    display: block;
-    position: absolute;
-    top: 30px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100%;
-    text-align: center;
-    color: white;
-    font-family: var(--font-heading);
-    font-size: 2rem;
-    z-index: 20;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
-    pointer-events: none;
-    margin: 0;
-    padding: 0 10px;
-    line-height: 1.1;
-  }
+  
 
-  .room-overlay-btn {
-    display: block;
-    position: absolute;
-    bottom: 25px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(255, 255, 255, 0.95);
-    color: var(--primary);
-    padding: 12px 30px;
-    border-radius: 50px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    z-index: 30;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-    text-decoration: none;
-  }
+  
 
   .room-detail-grid { display: flex; flex-direction: column; gap: 30px; }
   .detail-text          { order: 1; }
@@ -2126,7 +1952,6 @@ footer::after {
     background-color: #eee;
   }
 
-  .slider-btn,
   .slider-arrow { width: 50px; height: 50px; background: rgba(0, 0, 0, 0.4); opacity: 1; z-index: 25; outline: none; }
 
   .trust-badges-row { gap: 10px; }
@@ -2149,22 +1974,14 @@ footer::after {
    ============================================================ */
 @media (min-width: 901px) {
 
-  .room-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 60px;
-    height: 500px;
-    margin-bottom: 0;
-  }
+  
 
-  .room-row.reverse        { flex-direction: row-reverse; }
-  .room-row .slider-container { width: 60%; height: 100%; }
+  
+  
 
-  .room-text { display: block; width: 40%; text-align: left; padding: 0 10px; }
+  
 
-  .mobile-room-title,
-  .room-overlay-btn { display: none; }
+  
 
   .room-detail-grid {
     display: grid;
@@ -2187,7 +2004,7 @@ footer::after {
 
   .gallery-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 140px; }
 
-  .custom-map-container iframe { height: 400px; }
+  
 }
 
 /* "Perché dormire a Riomaggiore": testo semplice in colonna stretta,
@@ -2232,9 +2049,6 @@ footer::after {
 
 /* Sul telefono "Prenota" sta solo nella barra in basso: ripeterlo
    nel menu a tendina sarebbe di troppo (scelta del titolare). */
-@media (max-width: 900px) {
-  .nav-links .nav-book-item { display: none; }
-}
 
 /* La barra in basso: pulsante a tutta larghezza prima delle date. */
 .bw-sticky-cta--full { flex: 1; justify-content: center; margin-left: 0; }
@@ -2295,7 +2109,7 @@ body.nav-open .bw-sticky { display: none !important; }
 @media (max-width: 900px) {
   .section-padding:has(> .container > .section-head) { padding-top: 24px; padding-bottom: 40px; }
   .section-head { margin-top: 12px; margin-bottom: 8px; }
-  #camere .room-row:last-child .slider-container { margin-bottom: 0; }
+  
 }
 
 /* ============================================================
@@ -2358,12 +2172,6 @@ body.nav-open .bw-sticky { display: none !important; }
   .guest-reviews .trust-card { flex: 1 1 0; min-width: 0; width: auto; margin: 0; }
 }
 /* Sul telefono sotto ogni foto si legge cosa offre la camera. */
-@media (max-width: 900px) {
-  #camere .room-text { display: block; padding: 14px 4px 0; }
-  #camere .room-text .room-num, #camere .room-text h3, #camere .room-text .room-cta-row { display: none; }
-  #camere .room-text .description { margin-bottom: 28px; }
-  #camere .room-row .slider-container { margin-bottom: 0; }
-}
 
 /* ============================================================
    Icone: solo quelle usate, servite da qui (Font Awesome Free 6.4,
@@ -2429,7 +2237,7 @@ body.nav-open .bw-sticky { display: none !important; }
 .useful-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 .useful-links li, .useful-links li:last-child { margin: 0; padding: 0; border: 0; }
 .useful-links a { min-height: 44px; }
-.hero-claim { text-wrap: balance; }
+
 @media (max-width: 900px) {
   .resources-grid { grid-template-columns: 1fr; gap: 14px; }
   .clickable-map-image { height: 300px; }
@@ -2494,12 +2302,6 @@ body.nav-open .bw-sticky { display: none !important; }
 }
 
 /* Lo sconto nelle schede della home */
-.bw-camera-prezzo { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
-.bw-camera-promo { flex: 1 0 100%; margin: 0; }
-@media (min-width: 901px) {
-  .booking-widget-home .bw-camera-prezzo { flex-direction: row; align-items: baseline; gap: 8px; }
-  .booking-widget-home .bw-camera-promo { flex: 0 0 auto; width: 100%; }
-}
 
 /* ============================================================
    Menu: lingua sempre in vista, logo che porta alla home
@@ -2535,8 +2337,7 @@ body.nav-open .bw-sticky { display: none !important; }
   .logo { font-size: 1.1rem; }
   .nav-extras { margin-left: 12px; }
 }
-@media (max-width: 900px) {
-}
+
 @media (min-width: 901px) and (max-width: 980px) { .nav-links { gap: 7px; } .nav-links a { font-size: .64rem; letter-spacing: 0; } }
 
 /* ============================================================
@@ -2834,8 +2635,7 @@ body.senza-testata { overflow-x: clip; }
 .bw-camera-testa { display: flex; align-items: center; gap: 14px; color: inherit; text-decoration: none; }
 .booking-widget-home .bw-camera.is-conto .bw-camera-foto,
 .booking-widget-home .con-date .is-presa .bw-camera-foto { flex: 0 0 auto; width: 76px; height: 76px; max-height: none; aspect-ratio: auto; }
-.bw-camera.is-conto .bw-camera-vai { flex: 0 0 auto; margin-top: auto; text-decoration: none; }
-.bw-camera.is-conto .bw-camera-vai:hover { background: #000; }
+
 .bw-camera-parte { font-family: var(--font-heading); font-size: 1.35rem; }
 .bw-camera .bw-detail-toggle, .bw-gruppo .bw-detail-toggle { margin-block: -6px; }
 .bw-gruppo-conto { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -2844,7 +2644,7 @@ body.senza-testata { overflow-x: clip; }
 @media (min-width: 901px) {
   .booking-widget-home .bw-camera.is-conto { padding: 16px 18px; }
   .booking-widget-home .bw-camera.is-conto .bw-camera-foto { width: 190px; height: 112px; }
-  .booking-widget-home .con-date .is-presa { flex-direction: row; align-items: flex-start; justify-content: flex-start; gap: 14px; padding: 16px 18px; }
+  .booking-widget-home .con-date .is-presa { flex-direction: row; align-items: flex-start; justify-content: flex-start; gap: 14px; padding: 16px 18px 16px 31px; }
   .booking-widget-home .con-date .is-presa .bw-camera-foto { width: 190px; height: 112px; }
   .bw-gruppo:has(.bw-gruppo-conto) { display: grid; grid-template-columns: 1.15fr 1fr; align-items: start; gap: 36px; padding: 20px 24px; }
   .bw-gruppo:has(.bw-gruppo-conto) .bw-gruppo-azioni { flex-direction: column; }
@@ -2873,7 +2673,7 @@ body.senza-testata { overflow-x: clip; }
 }
 /* Una camera occupata non si allunga per pareggiare l'altra. */
 .booking-widget-home .con-date .is-presa { align-self: flex-start; }
-@media (max-width: 900px) { .booking-widget-home .con-date .is-presa { align-self: stretch; } }
+@media (max-width: 900px) { .booking-widget-home .con-date .is-presa { align-self: stretch; padding-left: 27px; } }
 /* Se una scheda si apre, l'altra resta com'è. */
 .booking-widget-home .bw-camere.con-date:has(.bw-detail:not([hidden])) { align-items: flex-start; }
 @media (max-width: 900px) {
@@ -2886,12 +2686,13 @@ body.senza-testata { overflow-x: clip; }
 .bw-paga { display: flex; flex-direction: column; gap: 10px; }
 .bw-paga .bw-cta { width: 100%; }
 .bw-paga .bw-cta:disabled { opacity: .65; cursor: progress; }
-.bw-paga-nota, .bw-paga-errore { margin: 0; font-size: .82rem; line-height: 1.45; color: var(--ink); }
+.bw-paga-errore { margin: 0; font-size: .82rem; line-height: 1.45; color: var(--ink); }
 .bw-paga-errore { color: #a3271c; font-weight: 600; }
 .bw-paga-errore:empty { display: none; }
-.bw-paga-ok { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; font-size: .82rem; line-height: 1.45; cursor: pointer; }
+.bw-paga-ok { display: flex; align-items: flex-start; gap: 10px; padding-block: 6px; font-size: .82rem; line-height: 1.45; cursor: pointer; }
 .bw-paga-ok input { flex: 0 0 auto; width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }
 .bw-paga-ok a { text-decoration: underline; }
+.bw-paga-ok strong { font-weight: 600; }
 .bw-paga-oppure { margin: 8px 0 0; padding-top: 14px; border-top: 1px solid var(--line); text-align: center; font-size: .82rem; color: var(--ink-soft); }
 .bw-contatti { width: 100%; }
 .bw-contatti summary {
