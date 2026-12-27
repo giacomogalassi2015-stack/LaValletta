@@ -1,7 +1,6 @@
 # Vecchi indirizzi che ricevono ancora visite
 
-GitHub Pages non sa fare redirect da server: il file `_redirects` che trovi
-in cartella è di Netlify e qui **non viene letto da nessuno**. L'unico modo
+GitHub Pages non sa fare redirect da server. L'unico modo
 di recuperare un vecchio indirizzo è mettere al suo posto una paginetta che
 rimbalza subito sulla destinazione giusta.
 

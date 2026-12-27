@@ -54,10 +54,9 @@
   --ink-deep:    #081221;   /* deepest navy — footer, modal */
   --ink-soft:    #52637c;   /* muted navy-grey body text */
   --gold:        #C5A059;   /* antique brass accent */
+  --gold-ink:    #8A6A2E;   /* oro scuro per i testi: sull'avorio l'oro non ha contrasto */
   --gold-soft:   #F3E8D2;   /* pale gold tint, backgrounds */
   --gold-line:   #DCC68F;   /* gold hairlines */
-  --clay:        #B9603F;   /* terracotta — sparing accent */
-  --clay-deep:   #A64A2E;   /* terracotta scura: testo d'avviso, contrasto AA */
   --paper:       #FBF8F2;   /* warm ivory page background */
   --paper-2:     #F3EDE2;   /* deeper warm neutral, alt sections */
   --white:       #ffffff;
@@ -90,7 +89,6 @@
   --radius-sm:  6px;
   --radius-md:  12px;
   --radius-lg:  22px;
-  --shadow-sm:  0 4px 16px rgba(10, 25, 47, 0.06);
   --shadow-md:  0 15px 40px rgba(10, 25, 47, 0.10);
   --shadow-lg:  0 30px 70px rgba(10, 25, 47, 0.18);
   --ease:       cubic-bezier(.22, .61, .36, 1);
@@ -207,8 +205,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .section-padding { padding-block: var(--section-padding); }
 .bg-dark         { background-color: var(--ink); color: white; }
 .bg-paper-2      { background-color: var(--paper-2); }
-
-.relative        { position: relative; }
 
 .section-head { margin-top: var(--sp-lg); margin-bottom: var(--sp-xl); position: relative; }
 .section-head.text-center { display: flex; flex-direction: column; align-items: center; }
@@ -455,9 +451,8 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .btn-ghost-dark:hover { background: var(--ink); color: white; }
 
 /* ============================================================
-   SLIDER (home room showcase)
+   SLIDER delle pagine camera
    ============================================================ */
-.slider-container,
 .room-slider {
   position: relative;
   width: 100%;
@@ -470,7 +465,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   margin-bottom: var(--sp-md);
 }
 
-.slider-container::after,
 .room-slider::after {
   content: '';
   position: absolute;
@@ -481,7 +475,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   z-index: 5;
 }
 
-.slide,
 .room-slide {
   position: absolute;
   inset: 0;
@@ -493,7 +486,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   z-index: 1;
 }
 
-.slide.active,
 .room-slide.active {
   opacity: 1;
   z-index: 2;
@@ -518,8 +510,8 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   backdrop-filter: blur(4px);
 }
 .slider-arrow:hover { background: var(--accent); transform: translateY(-50%) scale(1.08); }
-.prev, .prev-btn   { left: var(--sp-md); }
-.next, .next-btn   { right: var(--sp-md); }
+.prev { left: var(--sp-md); }
+.next { right: var(--sp-md); }
 
 .gallery-overlay-btn {
   position: absolute;
@@ -562,8 +554,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   .subtitle-location { display: inline; }
   .subtitle-type::after { content: " · "; }
 }
-
-.description { color: var(--ink-soft); margin-bottom: var(--sp-md); font-weight: 300; }
 
 /* ============================================================
    MAP SECTION
@@ -682,17 +672,14 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
   text-align: center;
 }
-.bg-dark .trust-card { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.12); color: #e9ecf1; }
 
 /* I due marchi pesano uguale: quello di Google ha molto bianco
    intorno, quindi il file va più alto. Lo spazio occupato è lo
    stesso, così voti e stelle restano allineati. */
 .trust-logo  { height: 20px; width: auto; object-fit: contain; margin: 6px 0 12px; filter: grayscale(10%); }
 .trust-logo-google { height: 32px; margin: 0 0 6px; }
-.bg-dark .trust-logo { filter: grayscale(10%) brightness(0) invert(1); opacity: .9; }
 
 .trust-score       { font-family: var(--font-body); color: #111; margin-bottom: 5px; }
-.bg-dark .trust-score { color: white; }
 .trust-score span  { font-size: 1.6rem; font-weight: 700; }
 .trust-score small { font-size: 0.9rem; color: var(--ink-soft); font-weight: 500; }
 .trust-stars       { color: var(--gold); font-size: 0.85rem; letter-spacing: 2px; }
@@ -1835,7 +1822,6 @@ footer::after {
   .services-list ul              { grid-template-columns: 1fr; }
   .resources-grid { grid-template-columns: 1fr; gap: 30px; }
 
-  .slider-container,
   .room-slider {
     height: 350px;
     aspect-ratio: 4 / 3;
@@ -1904,42 +1890,6 @@ footer::after {
 .why-stay p { font-size: 1.05rem; line-height: 1.7; color: var(--ink-soft); margin-bottom: 1em; }
 .why-stay-link { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
 .why-stay-link:hover { color: var(--gold); }
-.why-stay-link i { display: inline-block; margin-left: .45em; }
-
-/* ============================================================
-   PRENOTA — pillola nel menu e barra fissa sul telefono
-   ============================================================ */
-/* Oro scuro per il testo su fondo chiaro: l'oro del sito su avorio
-   non arriva al contrasto minimo. Il bordo resta oro pieno. */
-:root { --gold-ink: #8A6A2E; }
-
-/* L'unico elemento del menu fatto a pulsante. Specificità alta di
-   proposito: le regole del menu colorano tutti i link. */
-#navbar .nav-links a.nav-book,
-#navbar:not(.scrolled) .nav-links a.nav-book,
-#navbar.scrolled .nav-links a.nav-book {
-  display: inline-flex; align-items: center;
-  padding: 9px 22px;
-  border: 1px solid var(--gold);
-  border-radius: 999px;
-  color: var(--gold);
-  background: rgba(8, 18, 33, .35);
-  text-shadow: none;
-  line-height: 1;
-  transition: background-color .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease);
-}
-#navbar.scrolled .nav-links a.nav-book { color: var(--gold-ink); background: transparent; }
-#navbar .nav-links a.nav-book::after { display: none; }
-#navbar .nav-links a.nav-book:hover,
-#navbar .nav-links a.nav-book:focus-visible,
-#navbar.scrolled .nav-links a.nav-book:hover,
-#navbar.scrolled .nav-links a.nav-book:focus-visible {
-  background: var(--gold); border-color: var(--gold); color: var(--ink);
-}
-#navbar .nav-links a.nav-book:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-
-/* Sul telefono "Prenota" sta solo nella barra in basso: ripeterlo
-   nel menu a tendina sarebbe di troppo (scelta del titolare). */
 
 /* La barra in basso: pulsante a tutta larghezza prima delle date. */
 .bw-sticky-cta--full { flex: 1; justify-content: center; margin-left: 0; }
@@ -2073,19 +2023,16 @@ body.nav-open .bw-sticky { display: none !important; }
 .fas, .fab { display: inline-block; font-style: normal; font-variant: normal; line-height: 1; text-rendering: auto; -webkit-font-smoothing: antialiased; }
 .fas { font-family: 'Font Awesome 6 Free'; font-weight: 900; }
 .fab { font-family: 'Font Awesome 6 Brands'; font-weight: 400; }
-.fa-arrow-right::before { content: '\f061'; }
 .fa-ban::before { content: '\f05e'; }
 .fa-bars::before { content: '\f0c9'; }
 .fa-bed::before { content: '\f236'; }
 .fa-bolt::before { content: '\f0e7'; }
 .fa-bus::before { content: '\f207'; }
 .fa-calendar-days::before { content: '\f073'; }
-.fa-check::before { content: '\f00c'; }
 .fa-chevron-left::before { content: '\f053'; }
 .fa-chevron-right::before { content: '\f054'; }
 .fa-clock::before { content: '\f017'; }
 .fa-compass::before { content: '\f14e'; }
-.fa-diamond::before { content: '\f219'; }
 .fa-envelope::before { content: '\f0e0'; }
 .fa-gift::before { content: '\f06b'; }
 .fa-heart::before { content: '\f004'; }
@@ -2093,13 +2040,11 @@ body.nav-open .bw-sticky { display: none !important; }
 .fa-info-circle::before { content: '\f05a'; }
 .fa-leaf::before { content: '\f06c'; }
 .fa-location-dot::before { content: '\f3c5'; }
-.fa-mobile-alt::before { content: '\f3cd'; }
 .fa-moon::before { content: '\f186'; }
 .fa-mug-hot::before { content: '\f7b6'; }
 .fa-percent::before { content: '\25'; }
 .fa-phone::before { content: '\f095'; }
 .fa-pump-soap::before { content: '\e06b'; }
-.fa-question-circle::before { content: '\f059'; }
 .fa-ship::before { content: '\f21a'; }
 .fa-snowflake::before { content: '\f2dc'; }
 .fa-stairs::before { content: '\e289'; }

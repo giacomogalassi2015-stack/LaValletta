@@ -90,22 +90,15 @@ var SE_VUOTO = {
 var I18N = {
     it: {
         tagline:     'Richiesta gratuita, nessun pagamento ora',
-        errPast:     'Data già passata',
-        errSeason:   'Siamo aperti dal {from} al {to}',
         errMin:      'Soggiorno minimo {n} {nights}',
         errSingleDays: '{days}: minimo {n} {nights}',
         errMinDate:  'Il {date} richiede minimo {n} {nights}',
-        errBusyDay:   'Questa notte è già prenotata',
-        errBusy:      'In queste date la camera è già prenotata',
-        errClosedDay: 'Questa notte siamo chiusi',
-        errClosed:    'In queste date siamo chiusi',
         legBusy:      'Già prenotato',
         legClosed:    'Chiuso',
         nowPickOut:   'Ora scegli la partenza',
         changeIn:     'Cambia arrivo',
         otherSameDates: 'stesse date',
         otherBusy:      'non disponibile in queste date',
-        errOrder:    'La partenza deve venire dopo l\'arrivo',
         pickDates:   'Scegli le date',
         pickMonth:   'Scegli il mese',
         fatto:       'Fatto',
@@ -149,7 +142,6 @@ var I18N = {
         emptyHint:   'Scegli le date per vedere il prezzo',
         priceAsk:    'Te lo confermiamo nella risposta',
         stickySend:  'Invia richiesta',
-        sending:     'Apro…',
         msgGreet:    'Ciao, vorrei prenotare la',
         msgAsk:      'Potete confermarmi se è disponibile? Grazie!',
         msgOffer:    'Offerta',
@@ -160,22 +152,15 @@ var I18N = {
     },
     en: {
         tagline:     'Free request, no payment now',
-        errPast:     'That date has already passed',
-        errSeason:   'We are open from {from} to {to}',
         errMin:      'Minimum stay {n} {nights}',
         errSingleDays: '{days}: minimum {n} {nights}',
         errMinDate:  '{date} requires a minimum of {n} {nights}',
-        errBusyDay:   'This night is already booked',
-        errBusy:      'The room is already booked on these dates',
-        errClosedDay: 'We are closed this night',
-        errClosed:    'We are closed on these dates',
         legBusy:      'Already booked',
         legClosed:    'Closed',
         nowPickOut:   'Now pick your check-out',
         changeIn:     'Change check-in',
         otherSameDates: 'same dates',
         otherBusy:      'not available on these dates',
-        errOrder:    'Check-out must be after check-in',
         pickDates:   'Choose your dates',
         pickMonth:   'Choose month',
         fatto:       'Done',
@@ -219,7 +204,6 @@ var I18N = {
         emptyHint:   'Choose your dates to see the price',
         priceAsk:    'We confirm it in our reply',
         stickySend:  'Send request',
-        sending:     'Opening…',
         msgGreet:    'Hello, I would like to book the',
         msgAsk:      'Could you confirm whether it is available? Thank you!',
         msgOffer:    'Offer',
@@ -230,22 +214,15 @@ var I18N = {
     },
     fr: {
         tagline:     'Demande gratuite, aucun paiement maintenant',
-        errPast:     'Cette date est déjà passée',
-        errSeason:   'Nous sommes ouverts du {from} au {to}',
         errMin:      'Séjour minimum {n} {nights}',
         errSingleDays: '{days} : minimum {n} {nights}',
         errMinDate:  'Le {date} exige un minimum de {n} {nights}',
-        errBusyDay:   'Cette nuit est déjà réservée',
-        errBusy:      'La chambre est déjà réservée à ces dates',
-        errClosedDay: 'Nous sommes fermés cette nuit-là',
-        errClosed:    'Nous sommes fermés à ces dates',
         legBusy:      'Déjà réservé',
         legClosed:    'Fermé',
         nowPickOut:   'Choisissez maintenant le départ',
         changeIn:     'Changer l\'arrivée',
         otherSameDates: 'mêmes dates',
         otherBusy:      'non disponible à ces dates',
-        errOrder:    'Le départ doit suivre l\'arrivée',
         pickDates:   'Choisissez vos dates',
         pickMonth:   'Choisir le mois',
         fatto:       'Valider',
@@ -289,7 +266,6 @@ var I18N = {
         emptyHint:   'Choisissez vos dates pour voir le prix',
         priceAsk:    'Nous le confirmons dans notre réponse',
         stickySend:  'Envoyer la demande',
-        sending:     'Ouverture…',
         msgGreet:    'Bonjour, je voudrais réserver la',
         msgAsk:      'Pouvez-vous me confirmer si elle est disponible ? Merci !',
         msgOffer:    'Offre',
@@ -300,22 +276,15 @@ var I18N = {
     },
     de: {
         tagline:     'Kostenlose Anfrage, jetzt keine Zahlung',
-        errPast:     'Dieses Datum ist bereits vergangen',
-        errSeason:   'Wir haben vom {from} bis {to} geöffnet',
         errMin:      'Mindestaufenthalt {n} {nights}',
         errSingleDays: '{days}: mindestens {n} {nights}',
         errMinDate:  'Der {date} erfordert mindestens {n} {nights}',
-        errBusyDay:   'Diese Nacht ist bereits gebucht',
-        errBusy:      'An diesen Daten ist das Zimmer bereits gebucht',
-        errClosedDay: 'In dieser Nacht haben wir geschlossen',
-        errClosed:    'An diesen Daten haben wir geschlossen',
         legBusy:      'Bereits gebucht',
         legClosed:    'Geschlossen',
         nowPickOut:   'Wählen Sie jetzt die Abreise',
         changeIn:     'Anreise ändern',
         otherSameDates: 'gleiche Daten',
         otherBusy:      'an diesen Daten nicht verfügbar',
-        errOrder:    'Die Abreise muss nach der Anreise liegen',
         pickDates:   'Wählen Sie Ihre Daten',
         pickMonth:   'Monat wählen',
         fatto:       'Fertig',
@@ -359,7 +328,6 @@ var I18N = {
         emptyHint:   'Wählen Sie Ihre Daten, um den Preis zu sehen',
         priceAsk:    'Wir bestätigen ihn in unserer Antwort',
         stickySend:  'Anfrage senden',
-        sending:     'Wird geöffnet…',
         msgGreet:    'Hallo, ich möchte gerne buchen:',
         msgAsk:      'Können Sie mir bestätigen, ob es frei ist? Vielen Dank!',
         msgOffer:    'Angebot',
@@ -370,22 +338,15 @@ var I18N = {
     },
     es: {
         tagline:     'Solicitud gratuita, sin pago ahora',
-        errPast:     'Esa fecha ya ha pasado',
-        errSeason:   'Abrimos del {from} al {to}',
         errMin:      'Estancia mínima {n} {nights}',
         errSingleDays: '{days}: mínimo {n} {nights}',
         errMinDate:  'El {date} exige un mínimo de {n} {nights}',
-        errBusyDay:   'Esta noche ya está reservada',
-        errBusy:      'En estas fechas la habitación ya está reservada',
-        errClosedDay: 'Esa noche estamos cerrados',
-        errClosed:    'En estas fechas estamos cerrados',
         legBusy:      'Ya reservado',
         legClosed:    'Cerrado',
         nowPickOut:   'Ahora elige la salida',
         changeIn:     'Cambiar entrada',
         otherSameDates: 'mismas fechas',
         otherBusy:      'no disponible en estas fechas',
-        errOrder:    'La salida debe ser posterior a la entrada',
         pickDates:   'Elige tus fechas',
         pickMonth:   'Elegir el mes',
         fatto:       'Listo',
@@ -429,7 +390,6 @@ var I18N = {
         emptyHint:   'Elige tus fechas para ver el precio',
         priceAsk:    'Te lo confirmamos en nuestra respuesta',
         stickySend:  'Enviar solicitud',
-        sending:     'Abriendo…',
         msgGreet:    'Hola, me gustaría reservar la',
         msgAsk:      '¿Podéis confirmarme si está disponible? ¡Gracias!',
         msgOffer:    'Oferta',
@@ -649,15 +609,6 @@ function dateShort(d) {
     try {
         return new Intl.DateTimeFormat(S.locale, { day: 'numeric', month: 'short' }).format(d);
     } catch (e) { return d.getDate() + '/' + (d.getMonth() + 1); }
-}
-/* Per dire da quando a quando siamo aperti: niente giorno della
-   settimana, che lì non serve a nessuno. */
-function dateFull(d) {
-    try {
-        return new Intl.DateTimeFormat(S.locale, {
-            day: 'numeric', month: 'long', year: 'numeric'
-        }).format(d);
-    } catch (e) { return d.toLocaleDateString(); }
 }
 function contaOspiti(n) {
     return n === 1 ? S.t.guest1 : n === 2 ? S.t.guest2 : S.t.guestN.replace('{n}', n);
@@ -2022,7 +1973,6 @@ function capRangeAfter(start) {
         if (nonPrenotabile(d)) { limite = d; break; }
         d = addDays(d, 1);
     }
-    S.limite = limite;
     var kStart = key(start);
     var kLim = limite ? key(limite) : null;
 
@@ -2036,7 +1986,6 @@ function capRangeAfter(start) {
     }]);
 }
 function uncapRange() {
-    S.limite = null;
     tenendoIlMese(function () { S.fp.set('maxDate', null); });
     S.fp.set('disable', [disableRule]);
 }
@@ -2137,18 +2086,6 @@ function pad2(n) { return (n < 10 ? '0' : '') + n; }
    d'estate sposta la data al giorno prima. */
 function fmtISO(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 
-/* Il periodo prenotabile non sono più dei mesi, ma la prima e
-   l'ultima data che il foglio copre. */
-function seasonText() {
-    if (!haListino()) return S.t.errSeason.replace('{from}', '—').replace('{to}', '—');
-    var dal = null, al = null;
-    S.listino.tariffe.forEach(function (t) {
-        if (!dal || key(t.dal) < key(dal)) dal = t.dal;
-        if (!al  || key(t.al)  > key(al))  al  = t.al;
-    });
-    return S.t.errSeason.replace('{from}', dateFull(dal)).replace('{to}', dateFull(al));
-}
-
 /* Il soggiorno minimo detto nella lingua giusta, al singolare o
    al plurale come si deve. */
 function minText(n) {
@@ -2218,36 +2155,22 @@ function minMessage(checkIn, n) {
     return minText(n);
 }
 
-/* Perché un singolo giorno non va bene come arrivo */
-function dayProblem(d) {
-    if (key(d) < key(oggiARiomaggiore())) return S.t.errPast;
-    if (fuoriStagione(d)) return seasonText();
-    if (occupata(d)) {
-        return statoNotte(d) === 'chiusura' ? S.t.errClosedDay : S.t.errBusyDay;
-    }
-    /* Prenotabile ma senza spazio davanti: da qui il soggiorno
-       minimo finirebbe oltre la chiusura. */
-    if (disableRule(d)) return minMessage(d, minNottiPer(d));
-    return null;
+/* Un giorno buono come arrivo: non passato, in stagione, libero, e
+   con davanti lo spazio per il soggiorno minimo. */
+function arrivoBuono(d) {
+    return key(d) >= key(oggiARiomaggiore()) && !fuoriStagione(d) && !occupata(d) && !disableRule(d);
 }
 
-/* Perché un soggiorno intero non va bene: ogni notte, dall'arrivo
-   alla sera prima della partenza, dev'essere in stagione, e le
-   notti devono essere almeno quelle chieste dal listino. */
-function rangeProblem(a, b) {
+/* Un soggiorno intero buono: ogni notte, dall'arrivo alla sera prima
+   della partenza, in stagione e libera, e notti almeno quante ne
+   chiede il listino. */
+function periodoBuono(a, b) {
     var notti = nightsBetween(a, b);
-    if (notti < 1) return S.t.errOrder;
-    var cur = new Date(a);
-    while (key(cur) < key(b)) {
-        if (fuoriStagione(cur)) return seasonText();
-        if (occupata(cur)) {
-            return statoNotte(cur) === 'chiusura' ? S.t.errClosed : S.t.errBusy;
-        }
-        cur = addDays(cur, 1);
+    if (notti < 1) return false;
+    for (var cur = new Date(a); key(cur) < key(b); cur = addDays(cur, 1)) {
+        if (fuoriStagione(cur) || occupata(cur)) return false;
     }
-    var min = minDaQui(a, notti);
-    if (notti < min) return minMessage(a, min);
-    return null;
+    return notti >= minDaQui(a, notti);
 }
 
 /* Con l'arrivo scelto e la partenza ancora no dice cosa manca, fin dove si può
@@ -3343,7 +3266,7 @@ function dateDaLink() {
     }
     var a = leggi(ia), b = leggi(ip);
     if (!a || !b) return;
-    if (dayProblem(a) || rangeProblem(a, b)) return;
+    if (!arrivoBuono(a) || !periodoBuono(a, b)) return;
 
     var g = parseInt(p.get('g'), 10);
     if (g >= 1) setGuests(Math.min(g, S.confronto ? 2 * S.confronto.length : 2));
@@ -3751,7 +3674,7 @@ function boot() {
             leggiPiani: leggiPiani, buildMessage: buildMessage,
             renderConfronto: renderConfronto, linkCamera: linkCamera,
             leggiCamereConfronto: leggiCamereConfronto, statoDi: statoDi,
-            dayProblem: dayProblem, rangeProblem: rangeProblem,
+            arrivoBuono: arrivoBuono, periodoBuono: periodoBuono,
             componi: componi, avvisi: function () { return AVVISI; },
             buildShell: buildShell, renderQuote: renderQuote,
             stato: S, config: CONFIG,

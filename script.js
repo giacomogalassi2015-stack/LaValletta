@@ -5,7 +5,7 @@
 
 document.addEventListener('DOMContentLoaded', () => {
 
-    /* --- 2. GESTIONE NAVBAR (Logica Scroll) --- */
+    /* --- 1. GESTIONE NAVBAR (Logica Scroll) --- */
     const navbar = document.getElementById('navbar');
     function handleScroll() {
         if (!navbar) return; 
@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('scroll', handleScroll);
     handleScroll();
 
-    /* --- 3. MENU MOBILE --- */
+    /* --- 2. MENU MOBILE --- */
     const hamburger = document.querySelector('.hamburger');
     const navLinks = document.querySelector('.nav-links');
     const body = document.body;
@@ -59,39 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    /* --- 4. SLIDER HOME PAGE --- */
-    const homeSliders = document.querySelectorAll('.slider-container');
-    homeSliders.forEach(slider => {
-        const slides = slider.querySelectorAll('.slide');
-        const nextBtn = slider.querySelector('.next-btn');
-        const prevBtn = slider.querySelector('.prev-btn');
-        let currentSlideIdx = 0; 
-
-        if (slides.length === 0) return;
-
-        function showSlide(index) {
-            slides.forEach(slide => slide.classList.remove('active'));
-            if (index >= slides.length) currentSlideIdx = 0;
-            else if (index < 0) currentSlideIdx = slides.length - 1;
-            else currentSlideIdx = index;
-            slides[currentSlideIdx].classList.add('active');
-        }
-
-        if(nextBtn) {
-            nextBtn.addEventListener('click', (e) => {
-                e.preventDefault(); 
-                showSlide(currentSlideIdx + 1);
-            });
-        }
-        if(prevBtn) {
-            prevBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                showSlide(currentSlideIdx - 1);
-            });
-        }
-    });
-
-    /* --- 5. SLIDER DETTAGLIO CAMERA (Manuale e Senza onclick) --- */
+    /* --- 3. SLIDER DETTAGLIO CAMERA (Manuale e Senza onclick) --- */
     const roomSlider = document.getElementById('roomSlider');
     if (roomSlider) {
         const roomSlides = roomSlider.querySelectorAll('.room-slide');
@@ -124,7 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, { passive: true });
     }
 
-    /* --- 6. LAZY LOADING GOOGLE MAPS --- */
+    /* --- 4. LAZY LOADING GOOGLE MAPS --- */
     const mapWrappers = document.querySelectorAll('.map-lazy-wrapper');
     if (mapWrappers.length > 0) {
         if (!('IntersectionObserver' in window)) {
@@ -164,7 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    /* --- 7. LANGUAGE SELECTOR --- */
+    /* --- 5. LANGUAGE SELECTOR --- */
     const PAGE_URLS = {
         'index': {
             it: '/ITA/index-ita',
@@ -240,13 +208,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    /* --- 8. BOOKING WIDGET ---
+    /* --- 6. BOOKING WIDGET ---
        La configurazione della camera la legge booking.js
        direttamente dagli attributi data-* di #preventivo-box. */
 
 }); // Fine DOMContentLoaded
 
-/* --- 9. FIX SCROLL ANCORE DOPO CAMBIO LINGUA O REFRESH --- */
+/* --- 7. FIX SCROLL ANCORE DOPO CAMBIO LINGUA O REFRESH --- */
 window.addEventListener('load', function() {
     if (window.location.hash) {
         // Trova l'elemento che corrisponde al cancelletto (es. #camere)
@@ -355,19 +323,13 @@ window.addEventListener('load', function() {
 })();
 
 /* ============================================================
-   PRENOTA — il pulsante nel menu e la barra in basso sul telefono
+   PRENOTA — la barra in basso sul telefono
    ------------------------------------------------------------
-   Dove porta:
-   - in home al calendario "Controlla le tue date" (#prezzi);
-   - nelle camere al riquadro di prenotazione (#preventivo-box);
-   - altrove al calendario della home nella stessa lingua: lì è
-     un link normale, scritto nell'HTML.
-   La barra delle pagine camera la costruisce booking.js (dopo la
-   scelta delle date mostra prezzo e richiesta); qui si costruisce
-   quella di tutte le altre pagine, che porta al calendario e
-   basta: non manda nessuna richiesta.
+   Porta al calendario della home nella stessa lingua: in home ci
+   scorre, dalle altre pagine è un link. La barra delle pagine
+   camera la costruisce booking.js, dopo la scelta delle date.
    Ogni clic su un elemento con data-cta va a Umami come bw_cta,
-   con la posizione (menu o barra) e la pagina.
+   con la posizione e la pagina.
    ============================================================ */
 (function () {
   var TESTO = {
@@ -409,10 +371,6 @@ window.addEventListener('load', function() {
     document.addEventListener('click', function (e) {
       var c = e.target.closest && e.target.closest('[data-cta]');
       if (c) contaClic(c.getAttribute('data-cta'));
-    });
-
-    document.querySelectorAll('a.nav-book').forEach(function (a) {
-      a.addEventListener('click', vaiAlCalendario);
     });
 
     /* Nelle pagine camera la barra è di booking.js. */
