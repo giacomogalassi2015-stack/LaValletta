@@ -90,9 +90,6 @@ var SE_VUOTO = {
 var I18N = {
     it: {
         tagline:     'Richiesta gratuita, nessun pagamento ora',
-        manualTitle: 'Oppure scrivi le date',
-        fmtLine:     'Formato GG/MM/AAAA',
-        errInvalid:  'Data non valida',
         errPast:     'Data già passata',
         errSeason:   'Siamo aperti dal {from} al {to}',
         errMin:      'Soggiorno minimo {n} {nights}',
@@ -163,9 +160,6 @@ var I18N = {
     },
     en: {
         tagline:     'Free request, no payment now',
-        manualTitle: 'Or type your dates',
-        fmtLine:     'Format DD/MM/YYYY',
-        errInvalid:  'Not a valid date',
         errPast:     'That date has already passed',
         errSeason:   'We are open from {from} to {to}',
         errMin:      'Minimum stay {n} {nights}',
@@ -236,9 +230,6 @@ var I18N = {
     },
     fr: {
         tagline:     'Demande gratuite, aucun paiement maintenant',
-        manualTitle: 'Ou saisissez vos dates',
-        fmtLine:     'Format JJ/MM/AAAA',
-        errInvalid:  'Date non valide',
         errPast:     'Cette date est déjà passée',
         errSeason:   'Nous sommes ouverts du {from} au {to}',
         errMin:      'Séjour minimum {n} {nights}',
@@ -309,9 +300,6 @@ var I18N = {
     },
     de: {
         tagline:     'Kostenlose Anfrage, jetzt keine Zahlung',
-        manualTitle: 'Oder Daten eingeben',
-        fmtLine:     'Format TT/MM/JJJJ',
-        errInvalid:  'Kein gültiges Datum',
         errPast:     'Dieses Datum ist bereits vergangen',
         errSeason:   'Wir haben vom {from} bis {to} geöffnet',
         errMin:      'Mindestaufenthalt {n} {nights}',
@@ -382,9 +370,6 @@ var I18N = {
     },
     es: {
         tagline:     'Solicitud gratuita, sin pago ahora',
-        manualTitle: 'O escribe las fechas',
-        fmtLine:     'Formato DD/MM/AAAA',
-        errInvalid:  'Fecha no válida',
         errPast:     'Esa fecha ya ha pasado',
         errSeason:   'Abrimos del {from} al {to}',
         errMin:      'Estancia mínima {n} {nights}',
@@ -603,7 +588,7 @@ var S = {
     dettagli: {},             /* quali dettagli per notte sono aperti */
     box: null, root: null, sticky: null,
     vedeAzioni: true,   /* cosa c'è sullo schermo, per la barra fissa */
-    inIn: null, inOut: null, manualTouched: false, applying: false,
+    applying: false,
     primaScelta: null,        /* il giorno cliccato per primo sul calendario */
     piano: null,              /* id della tariffa scelta; null = quella predefinita */
     confronto: null          /* in home: le camere da mettere a confronto */
@@ -1845,7 +1830,7 @@ function buildCalendar(host) {
            mesi affiancati la griglia di destra confonde — una data
            del mese dopo sembra appartenere a quello prima — e
            flatpickr vi applica regole diverse. Meglio un mese ben
-           leggibile, più il salto rapido dal nome del mese. */
+           leggibile, più la fila dei mesi sopra. */
         /* In home il calendario sta in una finestra larga, con due
            mesi: lì flatpickr nasconde da solo i giorni del mese
            vicino e la confusione non c'è. Sul telefono resta uno. */
@@ -1929,21 +1914,12 @@ function buildCalendar(host) {
     /* Si apre sul primo mese con date prenotabili */
     S.fp.jumpToDate(firstBookableDate(), true);
 
-    /* In home i mesi stanno già in fila sopra il calendario. */
-    if (!S.confronto) buildMonthJump(host);
+    segnaMese();
 
     host.addEventListener('click', function onFirst() {
         track('calendar_touch');
         host.removeEventListener('click', onFirst);
     }, { once: true });
-}
-
-/* ---- salto rapido da un mese all'altro ---- */
-
-function monthLabel(d) {
-    try {
-        return new Intl.DateTimeFormat(S.locale, { month: 'long', year: 'numeric' }).format(d);
-    } catch (e) { return (d.getMonth() + 1) + '/' + d.getFullYear(); }
 }
 
 /* I mesi che hanno almeno un giorno prenotabile ancora davanti.
@@ -1970,83 +1946,28 @@ function mesiPrenotabili() {
     return out;
 }
 
-/* Il nome del mese diventa un pulsante: aprendolo si vede tutta la
-   stagione in un colpo e ci si sposta con un tocco, invece di
-   premere la freccia sei volte. */
-function buildMonthJump(host) {
-    var testata = host.querySelector('.flatpickr-current-month');
-    if (!testata) return;
-
-    testata.setAttribute('role', 'button');
-    testata.setAttribute('tabindex', '0');
-    testata.setAttribute('aria-expanded', 'false');
-    testata.setAttribute('aria-controls', 'bw-months');
-    testata.setAttribute('aria-label', S.t.pickMonth);
-    testata.classList.add('bw-month-button');
-
-    var pannello = el('div', 'bw-months');
-    pannello.id = 'bw-months';
-    pannello.hidden = true;
-    host.appendChild(pannello);
-
-    function chiudi() {
-        pannello.hidden = true;
-        testata.setAttribute('aria-expanded', 'false');
-    }
-    function apri() {
-        pannello.innerHTML = '';
-        var mesi = mesiPrenotabili();
-        if (!mesi.length) return;
-        var corrente = new Date(S.fp.currentYear, S.fp.currentMonth, 1);
-        mesi.forEach(function (m) {
-            var b = el('button', 'bw-month-opt', monthLabel(m));
-            b.type = 'button';
-            if (m.getFullYear() === corrente.getFullYear() && m.getMonth() === corrente.getMonth()) {
-                b.classList.add('is-on');
-                b.setAttribute('aria-current', 'true');
-            }
-            b.addEventListener('click', function () {
-                S.fp.jumpToDate(m, true);
-                chiudi();
-                testata.focus();
-                track('month_jump');
-            });
-            pannello.appendChild(b);
+/* I mesi della stagione in fila sopra il calendario: si vedono
+   tutti insieme e ci si sposta con un tocco. */
+function buildMesi() {
+    var mesi = el('div', 'bw-mesi');
+    mesi.setAttribute('role', 'group');
+    mesi.setAttribute('aria-label', S.t.pickMonth);
+    mesiPrenotabili().forEach(function (m) {
+        var b = el('button', 'bw-mese');
+        b.type = 'button';
+        b.setAttribute('data-mese', m.getFullYear() + '-' + m.getMonth());
+        b.appendChild(el('span', null,
+            new Intl.DateTimeFormat(S.locale, { month: 'short' }).format(m).replace('.', '')));
+        b.appendChild(el('span', null, String(m.getFullYear())));
+        b.addEventListener('click', function () {
+            S.fp.jumpToDate(m, true);
+            segnaMese();
+            track('month_jump');
         });
-        /* Il pannello si apre sotto la barra del mese, non sopra:
-           così il nome resta visibile e un secondo tocco lì lo
-           richiude, che è il gesto che viene in mente per primo. */
-        var barra = host.querySelector('.flatpickr-months');
-        if (barra) {
-            pannello.style.top = Math.round(
-                barra.getBoundingClientRect().bottom - host.getBoundingClientRect().top) + 'px';
-        }
-        pannello.hidden = false;
-        testata.setAttribute('aria-expanded', 'true');
-        var primo = pannello.querySelector('.is-on') || pannello.firstChild;
-        if (primo) primo.focus();
-    }
-
-    testata.addEventListener('click', function (e) {
-        /* Dentro la testata flatpickr tiene anche le frecce
-           dell'anno: un clic lì è suo, non mio. */
-        if (e.target.closest && e.target.closest('.numInputWrapper')) return;
-        e.preventDefault();
-        e.stopPropagation();
-        if (pannello.hidden) apri(); else chiudi();
+        mesi.appendChild(b);
     });
-    testata.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (pannello.hidden) apri(); else chiudi(); }
-    });
-    host.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && !pannello.hidden) { chiudi(); testata.focus(); }
-    });
-    /* Un tocco fuori lo richiude: su telefono è il gesto che
-       viene naturale, più che cercare una X. */
-    document.addEventListener('click', function (e) {
-        if (pannello.hidden) return;
-        if (!pannello.contains(e.target) && !testata.contains(e.target)) chiudi();
-    });
+    S.mesi = mesi;
+    return mesi;
 }
 
 /* Ogni volta che gli si tocca maxDate, flatpickr si riporta da solo
@@ -2130,7 +2051,6 @@ function ricominciaDa(d) {
     capRangeAfter(d);
     S.quote = null;
     renderQuote();
-    syncManualFields(true);
     renderPasso();
 }
 
@@ -2140,7 +2060,6 @@ function onDatesChange(selected) {
         S.primaScelta = null;
         S.quote = null;
         renderQuote();
-        syncManualFields(true);
         renderPasso();
         return;
     }
@@ -2150,7 +2069,6 @@ function onDatesChange(selected) {
         capRangeAfter(primo);
         S.quote = null;
         renderQuote();
-        syncManualFields(true);
         renderPasso();
         track('checkin', { date: primo.toISOString().slice(0, 10) });
         return;
@@ -2196,7 +2114,6 @@ function onDatesChange(selected) {
     uncapRange();
     S.quote = quoteFor(a, b, S.guests);
     renderQuote();
-    syncManualFields(true);
     renderPasso();
 
     track('dates', {
@@ -2208,94 +2125,17 @@ function onDatesChange(selected) {
 }
 
 /* ============================================================
-   9bis. SCRITTURA DIRETTA DELLE DATE
+   9bis. CONTROLLO DELLE DATE
    ------------------------------------------------------------
-   Chi conosce già le sue date non deve sfogliare mesi: scrive e
-   il calendario lo segue. La scrittura propone, il calendario
-   resta l'unica fonte di verità: niente viene applicato se non
-   supera gli stessi controlli di una selezione col dito.
+   Le date che arrivano dal link passano gli stessi controlli di
+   una selezione col dito.
    ============================================================ */
 
 function pad2(n) { return (n < 10 ? '0' : '') + n; }
-function fmtField(d) { return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear(); }
 /* Per i link fra le due camere. Costruita a mano e non con
    toISOString, che passa per il fuso di Greenwich e in Italia
    d'estate sposta la data al giorno prima. */
 function fmtISO(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
-
-/* Inserisce le barre mentre si digita.
-   Chi scrive solo cifre: 1007 diventa 10/07.
-   Chi scrive i separatori: 20-7- diventa 20/07/, perché un
-   separatore chiude il numero che lo precede. */
-function maskDate(v) {
-    var raw = String(v);
-    var endsWithSep = /\D$/.test(raw);
-
-    /* Un separatore digitato chiude il numero che lo precede:
-       "2-" vale 02. Dopo questa normalizzazione resta una sola
-       sequenza di cifre, che si taglia sempre in 2 / 2 / 4. */
-    var segs = raw.split(/\D+/);
-    while (segs.length && segs[segs.length - 1] === '') segs.pop();
-
-    var digits = '';
-    for (var i = 0; i < segs.length; i++) {
-        var seg = segs[i];
-        var closed = (i < segs.length - 1) || endsWithSep;
-        if (i < 2 && closed && seg.length === 1) seg = '0' + seg;
-        digits += seg;
-    }
-    digits = digits.slice(0, 8);
-
-    var out;
-    if (digits.length > 4)      out = digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/' + digits.slice(4);
-    else if (digits.length > 2) out = digits.slice(0, 2) + '/' + digits.slice(2);
-    else                        out = digits;
-
-    /* Barra già pronta appena un segmento è completo */
-    if (endsWithSep && (digits.length === 2 || digits.length === 4)) out += '/';
-    return out;
-}
-
-function digitCount(v) { return String(v).replace(/\D/g, '').length; }
-
-/* Accetta 10/7/27, 10-07-2027, 10.7.2027, 2027-07-10, 10072027.
-   Senza anno (solo 10/07) sceglie la prossima volta che quella
-   data arriva, così scrivere quattro cifre basta. */
-function parseTypedDate(str) {
-    var s = String(str || '').trim();
-    if (!s) return null;
-
-    var day = null, mon = null, year = null;
-    var m = s.match(/^(\d{1,4})\s*[\/\-.\s]\s*(\d{1,2})(?:\s*[\/\-.\s]\s*(\d{1,4}))?$/);
-
-    if (m) {
-        if (m[1].length === 4 && m[3]) { year = +m[1]; mon = +m[2]; day = +m[3]; }
-        else { day = +m[1]; mon = +m[2]; year = m[3] ? +m[3] : null; }
-    } else {
-        var g = s.replace(/\D/g, '');
-        if (g.length === 8 || g.length === 6) {
-            day = +g.slice(0, 2); mon = +g.slice(2, 4); year = +g.slice(4);
-        } else if (g.length === 4) {
-            day = +g.slice(0, 2); mon = +g.slice(2, 4); year = null;
-        } else return null;
-    }
-
-    if (!day || !mon || mon < 1 || mon > 12 || day < 1 || day > 31) return null;
-    if (year !== null && year < 100) year += 2000;
-
-    if (year === null) {
-        var today = oggiARiomaggiore();
-        year = today.getFullYear();
-        if (key(new Date(year, mon - 1, day)) < key(today)) year++;
-    }
-    if (year < 1970 || year > 2100) return null;
-
-    var d = new Date(year, mon - 1, day);
-    d.setHours(0, 0, 0, 0);
-    /* Scarta il 31 febbraio e simili */
-    if (d.getDate() !== day || d.getMonth() !== mon - 1) return null;
-    return d;
-}
 
 /* Il periodo prenotabile non sono più dei mesi, ma la prima e
    l'ultima data che il foglio copre. */
@@ -2410,135 +2250,7 @@ function rangeProblem(a, b) {
     return null;
 }
 
-function manualHint() { return document.getElementById('bw-manual-hint'); }
-
-/* "Svuota" compare solo quando c'è qualcosa da svuotare */
-function aggiornaSvuota() {
-    var b = document.getElementById('bw-manual-clear');
-    if (!b) return;
-    b.hidden = !((S.inIn && S.inIn.value) || (S.inOut && S.inOut.value));
-}
-
-function clearManualMarks() {
-    var h = manualHint();
-    /* La riga torna al promemoria del formato: resta sempre qualcosa
-       da leggere sotto i campi, invece di un vuoto che si apre e chiude. */
-    if (h) { h.textContent = S.t.fmtLine; h.className = 'bw-manual-hint'; }
-    [S.inIn, S.inOut].forEach(function (i) {
-        if (!i) return;
-        i.classList.remove('is-bad');
-        i.removeAttribute('aria-invalid');
-    });
-}
-
-/* Sotto i campi resta una riga sola: il formato della data. Le
-   spiegazioni che comparivano lì — il minimo di notti, il giorno
-   che ne pretende tre — erano giuste ma non servivano a decidere,
-   e su un telefono ogni riga in più allontana il pulsante.
-
-   Quello che resta sono gli errori veri, e solo quando l'ospite ha
-   scritto una data a mano: lì il campo diventa rosso e senza una
-   frase non si capirebbe perché. Una data impossibile, un periodo
-   fuori stagione o un soggiorno sotto il minimo si dicono ancora,
-   perché l'alternativa è un campo che rifiuta in silenzio. */
-function manualFail(msg, field) {
-    var h = manualHint();
-    if (h) { h.textContent = msg; h.className = 'bw-manual-hint is-bad'; }
-    if (field) { field.classList.add('is-bad'); field.setAttribute('aria-invalid', 'true'); }
-    track('manual_error', { reason: msg });
-}
-
-/* Scrive in forma piena le date già leggibili. Vale anche quando il
-   periodo ha un problema: chi legge l'avviso vede comunque per intero
-   quello che ha scritto, anno compreso. */
-function normalizeTyped(a, b, ignoreFocus) {
-    var act = ignoreFocus ? null : document.activeElement;
-    if (a && S.inIn  !== act) S.inIn.value  = fmtField(a);
-    if (b && S.inOut !== act) S.inOut.value = fmtField(b);
-}
-
-/* force = l'utente ha finito di scrivere (uscita dal campo o Invio):
-   solo allora segnalo un testo incompleto come errore. */
-function applyTyped(force) {
-    if (!S.inIn || !S.inOut || !S.fp) return;
-
-    var rawA = S.inIn.value.trim(), rawB = S.inOut.value.trim();
-    var a = parseTypedDate(rawA), b = parseTypedDate(rawB);
-    clearManualMarks();
-
-    if (rawA && !a) { if (force) { normalizeTyped(a, b, true); manualFail(S.t.errInvalid, S.inIn);  } return; }
-    if (rawB && !b) { if (force) { normalizeTyped(a, b, true); manualFail(S.t.errInvalid, S.inOut); } return; }
-
-    if (!a) {
-        if (force) {
-            /* Campi svuotati del tutto: azzero anche il calendario.
-               Altrimenti rimetto quello che il calendario già sa,
-               così i due non restano mai in disaccordo. */
-            if (!rawA && !rawB) { S.applying = true; S.fp.clear(); uncapRange(); S.applying = false; }
-            else syncManualFields(true);
-        }
-        return;
-    }
-
-    var badDay   = dayProblem(a);
-    var badRange = (!badDay && b) ? rangeProblem(a, b) : null;
-    var problem  = badDay || badRange;
-
-    /* S.applying tiene fermi i campi mentre muovo il calendario:
-       senza, il testo appena scritto e il messaggio d'errore
-       verrebbero sovrascritti dalla sincronizzazione. */
-    S.applying = true;
-    if (problem) {
-        S.fp.clear();
-        uncapRange();
-    } else {
-        /* Il vincolo di massimo va tolto prima di proporre un
-           periodo nuovo, o flatpickr lo rifiuta in silenzio. Se la
-           partenza cade sul primo giorno di chiusura va aperta a
-           mano, altrimenti sparirebbe senza dire niente. */
-        if (b) allowRange(a, b);
-        else uncapRange();
-        S.primaScelta = a;
-        S.fp.setDate(b ? [a, b] : [a], true);
-    }
-    /* Una data fuori stagione o passata non porta in un mese tutto spento. */
-    S.fp.jumpToDate(key(a) < key(oggiARiomaggiore()) || fuoriStagione(a) ? firstBookableDate() : a, true);
-    S.applying = false;
-
-    if (problem) {
-        normalizeTyped(a, b, force);
-        manualFail(problem, badDay ? S.inIn : S.inOut);
-        return;
-    }
-
-    syncManualFields();
-
-    /* Scrittura conclusa: il testo passa alla forma piena, anno
-       compreso, anche se il campo è ancora a fuoco. */
-    if (force) normalizeTyped(a, b, true);
-
-    if (b) track('manual_applied', { nights: nightsBetween(a, b) });
-}
-
-/* Dal calendario ai campi. Non tocca il campo che si sta usando,
-   così la normalizzazione non dà fastidio mentre si scrive. */
-function syncManualFields(fromCalendar) {
-    if (S.applying) return;
-    if (!S.inIn || !S.inOut || !S.fp) return;
-    var sel = S.fp.selectedDates;
-
-    /* Quando a comandare è il calendario, i campi lo seguono sempre.
-       Il campo a fuoco si risparmia solo durante la scrittura, per non
-       spostare il cursore sotto le dita di chi sta ancora digitando. */
-    var act = fromCalendar ? null : document.activeElement;
-    if (S.inIn  !== act) S.inIn.value  = sel[0] ? fmtField(midnight(sel[0])) : '';
-    if (S.inOut !== act) S.inOut.value = sel[1] ? fmtField(midnight(sel[1])) : '';
-    if (sel.length) clearManualMarks();
-    aggiornaSvuota();
-}
-
-/* Compare solo con l'arrivo scelto e la partenza ancora no: è
-   l'unico momento in cui serve. Dice cosa manca, fin dove si può
+/* Con l'arrivo scelto e la partenza ancora no dice cosa manca, fin dove si può
    andare quando c'è un limite, e offre la via d'uscita. */
 function renderPasso() {
     renderFinestraConto();
@@ -2546,9 +2258,28 @@ function renderPasso() {
     if (!box) return;
     var sel = (S.fp && S.fp.selectedDates) || [];
     box.innerHTML = '';
+    var t = S.t;
+    /* Nella pagina della camera le date scelte si leggono qui, con il
+       modo di ricominciare. In home stanno in fondo alla finestra. */
+    if (sel.length === 2 && !S.confronto) {
+        var da = midnight(sel[0]), al = midnight(sel[1]), quanteNotti = nightsBetween(da, al);
+        box.appendChild(el('strong', 'bw-passo-testo',
+            dateShort(da) + ' – ' + dateShort(al) + ' · ' + quanteNotti + ' ' + nightWord(quanteNotti)));
+        var svuota = el('button', 'bw-passo-undo', t.clearAll);
+        svuota.type = 'button';
+        svuota.addEventListener('click', function () {
+            track('svuota_date');
+            S.fp.clear();
+            S.fp.jumpToDate(firstBookableDate(), true);
+            segnaMese();
+            focusCalendar();
+        });
+        box.appendChild(svuota);
+        box.hidden = false;
+        return;
+    }
     if (sel.length !== 1) { box.hidden = true; return; }
 
-    var t = S.t;
     var testo = el('span', 'bw-passo-testo', t.nowPickOut);
     /* I giorni smorzati subito dopo l'arrivo hanno un motivo: lo si
        dice qui, prima che qualcuno li tocchi e veda le notti
@@ -2572,147 +2303,6 @@ function renderPasso() {
     box.hidden = false;
 }
 
-function buildManualEntry(root) {
-    var t = S.t;
-
-    var wrap = el('div', 'bw-manual');
-    var title = el('span', 'bw-manual-title', t.manualTitle);
-    title.id = 'bw-manual-title';
-    wrap.appendChild(title);
-
-    var row = el('div', 'bw-manual-row');
-
-    function field(which, labelText, hintOrder) {
-        var box = el('div', 'bw-field');
-        var id  = 'bw-date-' + which;
-
-        var lab = el('label', 'bw-field-label', labelText);
-        lab.htmlFor = id;
-
-        var inp = document.createElement('input');
-        inp.type        = 'text';
-        inp.id          = id;
-        inp.className   = 'bw-field-input';
-        inp.maxLength   = 10;
-        inp.setAttribute('inputmode',    'numeric');
-        inp.setAttribute('autocomplete', 'off');
-        inp.setAttribute('autocorrect',  'off');
-        inp.setAttribute('autocapitalize', 'off');
-        inp.setAttribute('spellcheck',   'false');
-        inp.setAttribute('enterkeyhint', hintOrder);
-        inp.setAttribute('aria-describedby', 'bw-manual-hint');
-
-        box.appendChild(lab);
-        box.appendChild(inp);
-        row.appendChild(box);
-        return inp;
-    }
-
-    S.inIn = field('in', t.checkIn, 'next');
-
-    /* Una freccia fra i due campi: si legge come un viaggio, non
-       come due caselle da riempire a caso. */
-    var freccia = el('span', 'bw-manual-arrow', '→');
-    freccia.setAttribute('aria-hidden', 'true');
-    row.appendChild(freccia);
-
-    S.inOut = field('out', t.checkOut, 'done');
-    wrap.appendChild(row);
-
-    /* La riga sotto i campi fa due mestieri: ricorda il formato (o
-       spiega un errore) e, quando c'è qualcosa da cancellare, offre
-       il modo di ricominciare senza cancellare a mano cifra per
-       cifra sul telefono. */
-    var sotto = el('div', 'bw-manual-foot');
-
-    var hint = el('p', 'bw-manual-hint');
-    hint.id = 'bw-manual-hint';
-    hint.setAttribute('role', 'status');
-    hint.textContent = t.fmtLine;
-    sotto.appendChild(hint);
-
-    var svuota = el('button', 'bw-manual-clear', t.clearAll);
-    svuota.type = 'button';
-    svuota.id = 'bw-manual-clear';
-    svuota.hidden = true;
-    svuota.addEventListener('click', function () {
-        S.applying = true;
-        S.fp.clear();
-        uncapRange();
-        S.applying = false;
-        S.primaScelta = null;
-        S.inIn.value = '';
-        S.inOut.value = '';
-        S.quote = null;
-        renderQuote();
-        clearManualMarks();
-        aggiornaSvuota();
-        S.fp.jumpToDate(firstBookableDate(), true);
-        S.inIn.focus();
-        track('manual_clear');
-    });
-    sotto.appendChild(svuota);
-    wrap.appendChild(sotto);
-
-    [S.inIn, S.inOut].forEach(function (inp, idx) {
-        var isFirst = (idx === 0);
-
-        inp.addEventListener('input', function () {
-            var atEnd = (inp.selectionStart === inp.value.length);
-            var masked = maskDate(inp.value);
-            if (masked !== inp.value && atEnd) {
-                inp.value = masked;
-                try { inp.setSelectionRange(masked.length, masked.length); } catch (e) {}
-            }
-            inp.classList.remove('is-bad');
-            inp.removeAttribute('aria-invalid');
-            aggiornaSvuota();
-
-            /* Otto cifre = giorno, mese e anno per intero: applico
-               subito e passo al campo dopo, senza far premere nulla. */
-            if (digitCount(inp.value) === 8) {
-                applyTyped(false);
-                if (isFirst && atEnd && !S.inOut.value) S.inOut.focus();
-            }
-        });
-
-        inp.addEventListener('blur',  function () { applyTyped(true); });
-        inp.addEventListener('focus', function () {
-            if (!S.manualTouched) { S.manualTouched = true; track('manual_focus'); }
-            /* Campo già pieno: toccandolo si seleziona tutto, così
-               la prima cifra riscrive invece di non fare niente —
-               il campo è lungo dieci caratteri e dieci ci sono
-               già. Era il modo più facile per restare bloccati. */
-            if (digitCount(inp.value) === 8) {
-                setTimeout(function () { try { inp.select(); } catch (e) {} }, 0);
-            }
-        });
-
-        inp.addEventListener('keydown', function (e) {
-            if (e.key !== 'Enter') return;
-            e.preventDefault();
-            applyTyped(true);
-            if (isFirst && !S.inOut.value) S.inOut.focus(); else inp.blur();
-        });
-
-        /* Incollare "10/07/2027 - 14/07/2027" riempie entrambi */
-        inp.addEventListener('paste', function (e) {
-            var cb = e.clipboardData || window.clipboardData;
-            if (!cb) return;
-            var txt = cb.getData('text') || '';
-            var found = txt.match(/\d{1,4}\s*[\/\-.]\s*\d{1,2}\s*[\/\-.]\s*\d{2,4}/g);
-            if (!found || found.length < 2) return;
-            e.preventDefault();
-            var d1 = parseTypedDate(found[0]), d2 = parseTypedDate(found[1]);
-            if (d1) S.inIn.value  = fmtField(d1);
-            if (d2) S.inOut.value = fmtField(d2);
-            applyTyped(true);
-        });
-    });
-
-    root.appendChild(wrap);
-}
-
 /* ============================================================
    10. INTERFACCIA
    ============================================================ */
@@ -2727,7 +2317,8 @@ function buildShell() {
     /* La rassicurazione resta solo in fondo, attaccata al pulsante:
        lì serve, in cima era un cartello da saltare. */
 
-    /* Calendario */
+    /* Lo stesso calendario della home, qui sempre aperto. */
+    root.appendChild(buildMesi());
     var calWrap = el('div', 'bw-calendar');
     calWrap.setAttribute('role', 'group');
     calWrap.setAttribute('aria-label', t.pickDates);
@@ -2743,9 +2334,6 @@ function buildShell() {
     passo.id = 'bw-passo';
     passo.hidden = true;
     root.appendChild(passo);
-
-    /* Scrittura diretta delle date, per chi le sa già */
-    buildManualEntry(root);
 
     root.appendChild(buildGuests());
 
@@ -2919,24 +2507,7 @@ function buildFinestra() {
     f.appendChild(testa);
 
     var corpo = el('div', 'bw-finestra-corpo');
-    var mesi = el('div', 'bw-mesi');
-    mesi.setAttribute('role', 'group');
-    mesi.setAttribute('aria-label', t.pickMonth);
-    mesiPrenotabili().forEach(function (m) {
-        var b = el('button', 'bw-mese');
-        b.type = 'button';
-        b.setAttribute('data-mese', m.getFullYear() + '-' + m.getMonth());
-        b.appendChild(el('span', null,
-            new Intl.DateTimeFormat(S.locale, { month: 'short' }).format(m).replace('.', '')));
-        b.appendChild(el('span', null, String(m.getFullYear())));
-        b.addEventListener('click', function () {
-            S.fp.jumpToDate(m, true);
-            segnaMese();
-            track('month_jump');
-        });
-        mesi.appendChild(b);
-    });
-    corpo.appendChild(mesi);
+    corpo.appendChild(buildMesi());
 
     var cal = el('div', 'bw-calendar');
     cal.setAttribute('role', 'group');
@@ -3022,9 +2593,9 @@ function annullaFinestra() {
 
 /* La fila dei mesi segue il calendario, frecce comprese. */
 function segnaMese() {
-    if (!S.finestra || !S.fp) return;
+    if (!S.mesi || !S.fp) return;
     var k = S.fp.currentYear + '-' + S.fp.currentMonth;
-    var fila = S.finestra.querySelector('.bw-mesi');
+    var fila = S.mesi;
     Array.prototype.forEach.call(fila.children, function (b) {
         var on = b.getAttribute('data-mese') === k;
         b.classList.toggle('is-on', on);
@@ -3084,14 +2655,8 @@ function renderQuote() {
     }
     box.className = 'bw-quote';
 
-    /* Le date non si ripetono qui. Erano già scritte due volte —
-       nel calendario e nei due campi, a mezzo dito di distanza — e
-       la terza copia costava quattro righe di scorrimento fra la
-       scelta e il prezzo, che è l'unica cosa per cui si arriva fin
-       qui. Anche "Cambia date" se ne va con loro: faceva esattamente
-       quello che fa "Svuota" accanto ai campi, due centimetri
-       sopra. */
-
+    /* Le date non si ripetono qui: stanno nella riga sotto il
+       calendario, con "Svuota" accanto. */
     corpoPreventivo(box, q, 'camera');
     renderActions();
     renderSticky();
@@ -3803,7 +3368,6 @@ function dateDaLink() {
     S.fp.setDate([a, b], true);
     S.fp.jumpToDate(a, true);
     S.applying = false;
-    syncManualFields(true);
     track('date_dal_link', { nights: nightsBetween(a, b) });
     apriSulPreventivo();
 }

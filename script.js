@@ -371,13 +371,6 @@ window.addEventListener('load', function() {
    ============================================================ */
 (function () {
   var TESTO = {
-    it: 'Prenota – scegli le date',
-    en: 'Book – choose your dates',
-    fr: 'Réserver – choisir les dates',
-    de: 'Buchen – Daten wählen',
-    es: 'Reservar – elige las fechas'
-  };
-  var SOTTO = {
     it: 'Vedi subito prezzo e disponibilità',
     en: 'See price and availability right away',
     fr: 'Prix et disponibilité tout de suite',
@@ -431,9 +424,6 @@ window.addEventListener('load', function() {
     btn.className = 'bw-sticky-cta bw-sticky-cta--full';
     btn.href = meta ? '#' + meta.id : HOME[lang] + '#prezzi';
     btn.appendChild(document.createTextNode(TESTO[lang]));
-    var sotto = document.createElement('small');
-    sotto.textContent = SOTTO[lang];
-    btn.appendChild(sotto);
     btn.setAttribute('data-cta', 'barra');
     btn.addEventListener('click', vaiAlCalendario);
     bar.appendChild(btn);
