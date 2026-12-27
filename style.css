@@ -2308,6 +2308,8 @@ body.nav-open .bw-sticky { display: none !important; }
    ============================================================ */
 .guest-reviews { max-width: 1100px; margin: var(--sp-lg) auto 0; }
 .guest-reviews-head { text-align: center; font-family: var(--font-heading); font-size: 1.5rem; color: var(--ink); margin-bottom: var(--sp-md); }
+.guest-reviews-head .section-kicker { display: block; margin-bottom: 6px; font-family: var(--font-body); }
+.guest-reviews-head .section-kicker::before, .guest-reviews-head .section-kicker::after { content: none; }
 .guest-reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-md); }
 .guest-review { margin: 0; background: #fff; border-radius: var(--radius-sm); padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 2px 10px rgba(10, 25, 47, .06); }
 .guest-review blockquote { margin: 0; font-size: .98rem; line-height: 1.6; color: var(--ink); }
