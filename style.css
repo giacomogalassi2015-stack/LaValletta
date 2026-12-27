@@ -1270,7 +1270,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .bw-piano-riga  { display: flex; align-items: center; gap: 7px; }
 .bw-piano-riga i { font-size: .74rem; color: var(--gold); }
 .bw-piano-nome  { font-weight: 600; font-size: .85rem; }
-.bw-piano-cond  { font-size: .74rem; color: var(--ink-soft); line-height: 1.35; }
 .bw-piano-prezzo {
   flex: 0 0 auto; white-space: nowrap;
   font-weight: 600; font-size: .95rem;

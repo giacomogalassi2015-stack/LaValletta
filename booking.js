@@ -3216,7 +3216,7 @@ function linkCamera(c, q, libera) {
    della cifra grande: nessun conto a parte, nessuna percentuale
    applicata a mano. Il prezzo è quello della camera, tassa esclusa,
    come la prima riga del conto lì sotto. Le condizioni si leggono
-   solo nella non rimborsabile, quando e' scelta. */
+   sotto il conto, una volta sola. */
 function renderPiani(box, q, chiave) {
     if (q.total === null) return;
 
@@ -3251,9 +3251,6 @@ function renderPiani(box, q, chiave) {
         riga.appendChild(el('span', 'bw-piano-nome', nomePiano(p)));
         testo.appendChild(riga);
 
-        var cond = condizioniPiano(p);
-        /* La cancellazione gratuita si legge gia' accanto al pagamento, o nei patti. */
-        if (cond && on && !p.rimborsabile) testo.appendChild(el('span', 'bw-piano-cond', cond));
         b.appendChild(testo);
 
         b.appendChild(el('span', 'bw-piano-prezzo', money(suo.room)));
