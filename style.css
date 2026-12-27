@@ -2526,8 +2526,6 @@ body.nav-open .bw-sticky { display: none !important; }
   .nav-extras { margin-left: 12px; }
 }
 @media (max-width: 900px) {
-  /* Con i prezzi davanti la descrizione l'ha già letta. */
-  .bw-camere.con-date .bw-camera-diff { display: none; }
 }
 @media (min-width: 901px) and (max-width: 980px) { .nav-links { gap: 7px; } .nav-links a { font-size: .64rem; letter-spacing: 0; } }
 
@@ -2796,6 +2794,8 @@ body.senza-testata { overflow-x: clip; }
 
 /* Con le date scelte ogni scheda porta il suo preventivo: foto e nome
    in testa, piccoli, poi il conto come nella pagina della camera. */
+/* Con i prezzi davanti la descrizione della camera non serve più. */
+.apertura .bw-camere.con-date .bw-camera-diff { display: none; }
 .booking-widget-home .bw-camere.con-date { align-items: stretch; }
 .booking-widget-home .bw-camera.is-conto { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 12px; }
 .bw-camera.is-conto:hover { background: #fff; border-color: rgba(10, 25, 47, .12); }
