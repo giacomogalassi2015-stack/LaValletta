@@ -2352,18 +2352,9 @@ body.nav-open .bw-sticky { display: none !important; }
   margin: 0; font-family: var(--font-heading); color: var(--ink);
   font-size: clamp(1.75rem, 1.2rem + 2.3vw, 2.9rem); line-height: 1.12; letter-spacing: -.01em; text-wrap: balance;
 }
-/* La frase sotto il titolo sta sempre su una riga: --righello e' la sua
-   larghezza in em (piu' un margine), diversa in ogni lingua. Se si cambia
-   la frase va rimisurata. */
-.apertura-testa { container-type: inline-size; --righello: 21.8; }
-:lang(it) .apertura-testa { --righello: 19.8; }
-:lang(fr) .apertura-testa { --righello: 25.2; }
-:lang(de) .apertura-testa { --righello: 27.8; }
-.apertura-testa p {
-  margin: 8px -12px 0; color: var(--ink-soft); white-space: nowrap;
-  font-size: min(1.08rem, calc((100vw - 28px) / var(--righello)));
-  font-size: min(1.08rem, calc((100cqw + 24px) / var(--righello)));
-}
+/* La frase sotto il titolo sta sempre su una riga, con la stessa misura in
+   ogni lingua: finche' e' corta (sotto i 30 caratteri) entra anche a 320 px. */
+.apertura-testa p { margin: 8px 0 0; color: var(--ink-soft); white-space: nowrap; font-size: 1.08rem; }
 .apertura .booking-widget-home { max-width: none; margin-block: 0; }
 .bw-fascia .bw-fd-num { font-size: 3.4rem; min-height: 1.1em; }
 .bw-fascia .bw-fd-lato { font-size: 1rem; }
