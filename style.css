@@ -1448,6 +1448,21 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   font-size: .88rem; color: var(--ink);
 }
 .bw-conto-nota { font-size: .78rem; color: var(--ink-soft); }
+/* La spiegazione della tassa: fumetto sopra la riga. */
+.bw-spiega { position: relative; display: inline-block; }
+.bw-spiega-nome {
+  padding: 4px 0; margin: -4px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: help; text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px;
+}
+.bw-spiega-testo {
+  position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 30; width: max-content; max-width: 230px;
+  padding: 9px 12px; border-radius: var(--radius-sm); background: var(--ink); color: #fff;
+  font-size: .82rem; font-weight: 500; line-height: 1.4; box-shadow: var(--shadow-md);
+  opacity: 0; visibility: hidden; transition: opacity .15s;
+}
+.bw-spiega-testo::after { content: ''; position: absolute; left: 20px; top: 100%; border: 6px solid transparent; border-top-color: var(--ink); }
+.bw-spiega.is-aperta .bw-spiega-testo, .bw-spiega-nome:focus-visible + .bw-spiega-testo { opacity: 1; visibility: visible; }
+@media (hover: hover) { .bw-spiega:hover .bw-spiega-testo { opacity: 1; visibility: visible; } }
+.bw-spiega-nome:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .bw-conto-cifra { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
 .bw-conto-prezzo { font-weight: 600; }
 .bw-conto-riga + .bw-total { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
@@ -1462,7 +1477,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 .bw-promo-save { margin-left: auto; white-space: nowrap; }
 
 /* Il suggerimento di allungare: una riga, nessun pulsante */
-.bw-extend { margin: 0; font-size: .8rem; color: var(--ink-soft); }
 
 /* La scelta della tariffa. Due righe piene, una sotto l'altra: sul
    telefono due colonne costringerebbero a scrivere il nome su tre

@@ -147,10 +147,8 @@ var I18N = {
         pattoCaparra: 'Per confermare la prenotazione: caparra del {n}%, saldo all\'arrivo',
         pattoIntero:  'Per confermare la prenotazione: pagamento dell\'intero importo',
         pattoCancella: 'Cancellazione gratuita fino a {n} giorni prima dell\'arrivo',
-        extendGia:   'Con {n} {nights} in più: {total} in tutto, sconto di {amount} invece di {now}',
         youSave:     'Risparmi {amount}',
         fullPrice:   'Prezzo pieno',
-        extend:      'Con {n} {nights} in più hai {amount} di sconto',
         emptyHint:   'Scegli le date per vedere il prezzo',
         compareOpen: 'Vedi e richiedi',
         priceAsk:    'Te lo confermiamo nella risposta',
@@ -223,10 +221,8 @@ var I18N = {
         pattoCaparra: 'To confirm the booking: {n}% deposit, balance on arrival',
         pattoIntero:  'To confirm the booking: full payment',
         pattoCancella: 'Free cancellation up to {n} days before arrival',
-        extendGia:   'Add {n} {nights}: {total} in total, {amount} off instead of {now}',
         youSave:     'You save {amount}',
         fullPrice:   'Full price',
-        extend:      '{n} {nights} more gets you {amount} off',
         emptyHint:   'Choose your dates to see the price',
         compareOpen: 'View and request',
         priceAsk:    'We confirm it in our reply',
@@ -299,10 +295,8 @@ var I18N = {
         pattoCaparra: 'Pour confirmer la réservation : {n} % d\'arrhes, le solde à l\'arrivée',
         pattoIntero:  'Pour confirmer la réservation : paiement du montant total',
         pattoCancella: 'Annulation gratuite jusqu\'à {n} jours avant l\'arrivée',
-        extendGia:   'Avec {n} {nights} de plus : {total} au total, {amount} de remise au lieu de {now}',
         youSave:     'Vous économisez {amount}',
         fullPrice:   'Prix plein',
-        extend:      '{n} {nights} de plus et vous avez {amount} de remise',
         emptyHint:   'Choisissez vos dates pour voir le prix',
         compareOpen: 'Voir et demander',
         priceAsk:    'Nous le confirmons dans notre réponse',
@@ -375,10 +369,8 @@ var I18N = {
         pattoCaparra: 'Zur Bestätigung der Buchung: {n} % Anzahlung, Rest bei Anreise',
         pattoIntero:  'Zur Bestätigung der Buchung: Zahlung des Gesamtbetrags',
         pattoCancella: 'Kostenlose Stornierung bis {n} Tage vor Anreise',
-        extendGia:   'Mit {n} {nights} mehr: insgesamt {total}, {amount} Rabatt statt {now}',
         youSave:     'Sie sparen {amount}',
         fullPrice:   'Normalpreis',
-        extend:      '{n} {nights} mehr und Sie erhalten {amount} Rabatt',
         emptyHint:   'Wählen Sie Ihre Daten, um den Preis zu sehen',
         compareOpen: 'Ansehen und anfragen',
         priceAsk:    'Wir bestätigen ihn in unserer Antwort',
@@ -451,10 +443,8 @@ var I18N = {
         pattoCaparra: 'Para confirmar la reserva: señal del {n} % y el resto a la llegada',
         pattoIntero:  'Para confirmar la reserva: pago del importe total',
         pattoCancella: 'Cancelación gratuita hasta {n} días antes de la llegada',
-        extendGia:   'Con {n} {nights} más: {total} en total, {amount} de descuento en vez de {now}',
         youSave:     'Ahorras {amount}',
         fullPrice:   'Precio completo',
-        extend:      '{n} {nights} más y tienes {amount} de descuento',
         emptyHint:   'Elige tus fechas para ver el precio',
         compareOpen: 'Ver y solicitar',
         priceAsk:    'Te lo confirmamos en nuestra respuesta',
@@ -474,9 +464,12 @@ var I18N = {
 var PAGA = {
     it: {
         btn: 'Prenota e paga {n}',
-        caparra: 'Caparra del {p}%. Il saldo di {s} si paga all\'arrivo.',
+        caparra: 'Caparra del {p}%. {s} da saldare in struttura',
+        inclusa: 'tassa di soggiorno inclusa',
         intero: 'Paghi ora l\'intero prezzo della camera.',
-        tassa: 'Tassa di soggiorno sul posto: {t}.',
+        tassa: 'In struttura paghi solo la tassa di soggiorno: {t}.',
+        tassaCome: '{n} a persona a notte',
+        tassaMax: 'solo per le prime {k} notti',
         acc1: 'Accetto i ',
         acc2: 'termini e condizioni',
         acc3: ' e la cancellazione della tariffa scelta',
@@ -493,9 +486,12 @@ var PAGA = {
     },
     en: {
         btn: 'Book and pay {n}',
-        caparra: '{p}% deposit. The balance of {s} is paid on arrival.',
+        caparra: '{p}% deposit. {s} to pay at the property',
+        inclusa: 'city tax included',
         intero: 'You pay the full room price now.',
-        tassa: 'City tax, paid on site: {t}.',
+        tassa: 'On site you only pay the city tax: {t}.',
+        tassaCome: '{n} per person per night',
+        tassaMax: 'only for the first {k} nights',
         acc1: 'I accept the ',
         acc2: 'terms and conditions',
         acc3: ' and the cancellation policy of the chosen rate',
@@ -512,9 +508,12 @@ var PAGA = {
     },
     fr: {
         btn: 'Réserver et payer {n}',
-        caparra: 'Arrhes de {p} %. Le solde de {s} se règle à l\'arrivée.',
+        caparra: 'Arrhes de {p} %. {s} à régler sur place',
+        inclusa: 'taxe de séjour comprise',
         intero: 'Vous payez maintenant le prix total de la chambre.',
-        tassa: 'Taxe de séjour à régler sur place : {t}.',
+        tassa: 'Sur place, vous réglez seulement la taxe de séjour : {t}.',
+        tassaCome: '{n} par personne et par nuit',
+        tassaMax: 'seulement les {k} premières nuits',
         acc1: 'J\'accepte les ',
         acc2: 'conditions générales',
         acc3: ' et les conditions d\'annulation du tarif choisi',
@@ -531,9 +530,12 @@ var PAGA = {
     },
     de: {
         btn: 'Buchen und {n} zahlen',
-        caparra: '{p} % Anzahlung. Den Restbetrag von {s} zahlen Sie bei Anreise.',
+        caparra: '{p} % Anzahlung. {s} vor Ort zu zahlen',
+        inclusa: 'inklusive Kurtaxe',
         intero: 'Sie zahlen jetzt den gesamten Zimmerpreis.',
-        tassa: 'Kurtaxe, vor Ort zu zahlen: {t}.',
+        tassa: 'Vor Ort zahlen Sie nur die Kurtaxe: {t}.',
+        tassaCome: '{n} pro Person und Nacht',
+        tassaMax: 'nur für die ersten {k} Nächte',
         acc1: 'Ich akzeptiere die ',
         acc2: 'Geschäftsbedingungen',
         acc3: ' und die Stornobedingungen des gewählten Tarifs',
@@ -550,9 +552,12 @@ var PAGA = {
     },
     es: {
         btn: 'Reservar y pagar {n}',
-        caparra: 'Señal del {p} %. El resto, {s}, se paga a la llegada.',
+        caparra: 'Señal del {p} %. {s} a pagar en el alojamiento',
+        inclusa: 'tasa turística incluida',
         intero: 'Pagas ahora el precio completo de la habitación.',
-        tassa: 'Tasa turística, se paga en el alojamiento: {t}.',
+        tassa: 'En el alojamiento pagas solo la tasa turística: {t}.',
+        tassaCome: '{n} por persona y noche',
+        tassaMax: 'solo las {k} primeras noches',
         acc1: 'Acepto los ',
         acc2: 'términos y condiciones',
         acc3: ' y la política de cancelación de la tarifa elegida',
@@ -1501,9 +1506,6 @@ var ICONE = {
     stella:      'fa-star'
 };
 
-/* Quando una notte in più fa scattare — o allargare — uno sconto,
-   vale la pena dirlo. Si guarda solo una o due notti avanti: oltre
-   non è un suggerimento, è insistenza. */
 /* Rifà un preventivo con un'altra partenza o un'altra tariffa,
    sapendo se è di una camera sola o di quelle della home. */
 function rifai(q, checkOut, piano) {
@@ -1559,24 +1561,6 @@ function quoteCamere(camere, checkIn, checkOut, piano) {
     r.pienoSenzaPromo = r.promo ? r.room + r.risparmio : null;
     if (tutti.some(function (x) { return (x.piano && x.piano.id) !== (r.piano && r.piano.id); })) r.piano = null;
     return r;
-}
-
-function suggerimentoPiuNotti(q) {
-    if (!q || q.total === null) return null;
-    for (var k = 1; k <= 2; k++) {
-        /* La notte in più dev'essere libera, o si offre uno sconto
-           su una camera già presa. */
-        if (!q.camere && occupata(addDays(q.checkOut, k - 1))) break;
-        var q2 = rifai(q, addDays(q.checkOut, k));
-        if (!q2 || q2.total === null) break;            /* oltre non si prenota */
-        if (q2.risparmio > q.risparmio) {
-            /* Si dice lo sconto che si otterrebbe, non la
-               differenza: "risparmi tot" accanto a un totale più
-               alto si legge male, e sarebbe una mezza bugia. */
-            return { notti: k, sconto: q2.risparmio, totale: q2.total };
-        }
-    }
-    return null;
 }
 
 /* ---- il preventivo ---- */
@@ -3073,10 +3057,35 @@ function etichettaPrezzo(q) {
 /* Il conto: prezzo, tassa di soggiorno, totale. La tassa non è della
    struttura e si paga sul posto: ha la sua riga e lo dice, ma il
    totale la comprende, così nessuno la scopre all'arrivo. */
+var tassaN = 0;
+/* "Tassa di soggiorno" con la spiegazione: col mouse basta passarci
+   sopra, sul telefono si tocca. Cifre dal foglio. */
+function spiegaTassa() {
+    var t = PAGA[S.lang], imp = (S.listino && S.listino.impostazioni) || {};
+    if (!(imp.tassaPersona > 0)) return S.t.cityTax;
+    var cifra = new Intl.NumberFormat(S.locale, { style: 'currency', currency: 'EUR',
+        minimumFractionDigits: imp.tassaPersona % 1 ? 2 : 0 }).format(imp.tassaPersona);
+    var box = el('span', 'bw-spiega'), b = el('button', 'bw-spiega-nome', S.t.cityTax);
+    b.type = 'button';
+    var nota = el('span', 'bw-spiega-testo', t.tassaCome.replace('{n}', cifra) +
+        (imp.tassaMaxNotti ? ', ' + t.tassaMax.replace('{k}', imp.tassaMaxNotti) : '') + '.');
+    nota.id = 'bw-tassa-' + (++tassaN);
+    nota.setAttribute('role', 'tooltip');
+    b.setAttribute('aria-describedby', nota.id);
+    function apri(si) { box.classList.toggle('is-aperta', si); }
+    b.addEventListener('click', function () { apri(!box.classList.contains('is-aperta')); });
+    b.addEventListener('blur', function () { apri(false); });
+    b.addEventListener('keydown', function (e) { if (e.key === 'Escape') apri(false); });
+    box.appendChild(b);
+    box.appendChild(nota);
+    return box;
+}
+
 function renderConto(box, q) {
     var t = S.t, conto = el('div', 'bw-conto');
     function riga(classe, nome, cifra, nota) {
-        var x = el('div', classe), sx = el('span', classe === 'bw-total' ? 'bw-total-label' : null, nome);
+        var x = el('div', classe), sx = el('span', classe === 'bw-total' ? 'bw-total-label' : null, nome.nodeType ? null : nome);
+        if (nome.nodeType) sx.appendChild(nome);
         if (nota) sx.appendChild(el('span', 'bw-conto-nota', ' (' + nota + ')'));
         x.appendChild(sx);
         x.appendChild(cifra);
@@ -3100,7 +3109,7 @@ function renderConto(box, q) {
     }
     if (q.cityTax > 0) {
         riga('bw-conto-riga', etichettaPrezzo(q), conPieno('bw-conto-prezzo', q.room));
-        riga('bw-conto-riga', t.cityTax, el('span', 'bw-conto-cifra', money(q.cityTax)), t.taxLoco);
+        riga('bw-conto-riga', spiegaTassa(), el('span', 'bw-conto-cifra', money(q.cityTax)), t.taxLoco);
         riga('bw-total', t.total, el('span', 'bw-total-value', money(q.total)));
     } else {
         riga('bw-total', t.total, conPieno('bw-total-value', q.total));
@@ -3145,22 +3154,6 @@ function corpoPreventivo(box, q, chiave) {
         pr.appendChild(el('strong', 'bw-promo-save',
             t.youSave.replace('{amount}', money(q.risparmio))));
         box.appendChild(pr);
-    }
-
-    /* Una notte in più che fa scattare uno sconto si dice una
-       volta sola, senza spingere. */
-    var piu = suggerimentoPiuNotti(q);
-    if (piu) {
-        /* Chi ha già uno sconto deve leggere quanto cambia davvero:
-           "76 euro di sconto" a chi ne ha già 57 sembrerebbe un
-           regalo in più, e non lo è. */
-        box.appendChild(el('p', 'bw-extend',
-            (q.risparmio > 0 ? t.extendGia : t.extend)
-                    .replace('{total}', money(piu.totale))
-                    .replace('{now}', money(q.risparmio))
-                    .replace('{n}', String(piu.notti))
-                    .replace('{nights}', nightWord(piu.notti))
-                    .replace('{amount}', money(piu.sconto))));
     }
 
     /* Senza listino non c'è niente da dettagliare: restano le date
@@ -3377,8 +3370,10 @@ function buildPaga(room, q) {
     });
 
     var note = [(q.piano.rimborsabile
-        ? t.caparra.replace('{p}', CONFIG.caparraPerc).replace('{s}', money(q.room - ora)) : t.intero)];
-    if (q.cityTax) note.push(t.tassa.replace('{t}', money(q.cityTax)));
+        ? t.caparra.replace('{p}', CONFIG.caparraPerc).replace('{s}', money(q.total - ora)) +
+          (q.cityTax ? ', ' + t.inclusa : '') + '.'
+        : t.intero)];
+    if (q.cityTax && !q.piano.rimborsabile) note.push(t.tassa.replace('{t}', money(q.cityTax)));
     var nota = el('p', 'bw-paga-nota', note.join(' '));
 
     var cond = null, p = q.piano;
@@ -4114,7 +4109,6 @@ function boot() {
             dayProblem: dayProblem, rangeProblem: rangeProblem,
             componi: componi, avvisi: function () { return AVVISI; },
             buildShell: buildShell, renderQuote: renderQuote,
-            suggerimentoPiuNotti: suggerimentoPiuNotti,
             stato: S, config: CONFIG,
             track: track, umamiEventi: UMAMI_EVENTI, umamiCampi: UMAMI_CAMPI,
             setListino: function (l) { S.listino = l; }
