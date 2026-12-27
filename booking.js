@@ -460,6 +460,7 @@ var PAGA = {
     it: {
         btn: 'Prenota e paga {n}',
         gratis: 'Cancellazione gratuita',
+        forti: 'l\'intero prezzo|Non rimborsabile',
         caparra: 'Caparra del {p}%. {s} da saldare in struttura',
         inclusa: 'tassa di soggiorno inclusa',
         intero: 'Paghi ora l\'intero prezzo della camera.',
@@ -484,6 +485,7 @@ var PAGA = {
     en: {
         btn: 'Book and pay {n}',
         gratis: 'Free cancellation',
+        forti: 'full room price|full price|Non-refundable|no refund',
         caparra: '{p}% deposit. {s} to pay at the property',
         inclusa: 'city tax included',
         intero: 'You pay the full room price now.',
@@ -508,6 +510,7 @@ var PAGA = {
     fr: {
         btn: 'Réserver et payer {n}',
         gratis: 'Annulation gratuite',
+        forti: 'prix total|Non remboursable|aucun remboursement',
         caparra: 'Arrhes de {p} %. {s} à régler sur place',
         inclusa: 'taxe de séjour comprise',
         intero: 'Vous payez maintenant le prix total de la chambre.',
@@ -532,6 +535,7 @@ var PAGA = {
     de: {
         btn: 'Buchen und {n} zahlen',
         gratis: 'Kostenlose Stornierung',
+        forti: 'gesamten Zimmerpreis|gesamten Preis|Nicht erstattbar|keine Erstattung',
         caparra: '{p} % Anzahlung. {s} vor Ort zu zahlen',
         inclusa: 'inklusive Kurtaxe',
         intero: 'Sie zahlen jetzt den gesamten Zimmerpreis.',
@@ -556,6 +560,7 @@ var PAGA = {
     es: {
         btn: 'Reservar y pagar {n}',
         gratis: 'Cancelación gratuita',
+        forti: 'precio completo|No reembolsable|sin reembolso',
         caparra: 'Señal del {p} %. {s} a pagar en el alojamiento',
         inclusa: 'tasa turística incluida',
         intero: 'Pagas ahora el precio completo de la habitación.',
@@ -1833,7 +1838,9 @@ function buildCalendar(host) {
     S.fp = flatpickr(input, {
         inline: true,
         mode: 'range',
-        minDate: 'today',
+        /* Il primo giorno prenotabile, non oggi: svuotando le date flatpickr torna al
+           mese di minDate, e d'inverno si finiva a dicembre, tutto spento. */
+        minDate: firstBookableDate(),
         /* Un mese solo, sempre, anche su schermo largo. Con due
            mesi affiancati la griglia di destra confonde — una data
            del mese dopo sembra appartenere a quello prima — e
@@ -2494,7 +2501,8 @@ function applyTyped(force) {
         S.primaScelta = a;
         S.fp.setDate(b ? [a, b] : [a], true);
     }
-    S.fp.jumpToDate(a, true);
+    /* Una data fuori stagione o passata non porta in un mese tutto spento. */
+    S.fp.jumpToDate(key(a) < key(oggiARiomaggiore()) || fuoriStagione(a) ? firstBookableDate() : a, true);
     S.applying = false;
 
     if (problem) {
@@ -3381,12 +3389,22 @@ function buildPaga(room, q) {
     else if (valeAncora) note.push(S.t.pattoCancella.replace('{n}', String(p.giorniGratis)));
     note = note.map(function (x) { return /[.!?]$/.test(x) ? x : x + '.'; });
 
-    /* In grassetto le due cose che si cercano: quanto e' la caparra e che si cancella gratis. */
-    var nota = el('p', 'bw-paga-nota');
+    /* In grassetto quello che si cerca: caparra e cancellazione gratuita, oppure intero prezzo
+       e non rimborsabile. Le condizioni arrivano dal foglio: se cambiano parole, restano normali. */
+    var nota = el('p', 'bw-paga-nota'), forti = (p.rimborsabile ? t.gratis : t.forti).split('|');
     note.forEach(function (x, i) {
-        var forte = !p.rimborsabile ? '' : i === 0 ? x.slice(0, x.indexOf('.')) : x.indexOf(t.gratis) === 0 ? t.gratis : '';
-        if (forte) nota.appendChild(el('strong', null, forte));
-        nota.appendChild(document.createTextNode(x.slice(forte.length) + ' '));
+        var da = -1, forte = '';
+        if (p.rimborsabile && i === 0) { da = 0; forte = x.slice(0, x.indexOf('.')); }
+        else forti.forEach(function (f) {
+            var k = forte ? -1 : x.toLowerCase().indexOf(f.toLowerCase());
+            if (k >= 0) { da = k; forte = x.slice(k, k + f.length); }
+        });
+        if (forte) {
+            nota.appendChild(document.createTextNode(x.slice(0, da)));
+            nota.appendChild(el('strong', null, forte));
+            x = x.slice(da + forte.length);
+        }
+        nota.appendChild(document.createTextNode(x + ' '));
     });
 
     var riga = el('label', 'bw-paga-ok'), ok = el('input');
