@@ -254,9 +254,19 @@ window.addEventListener('load', function() {
       img.closest('.gallery-item').setAttribute('data-index', i);
     });
 
+    // Conta su Umami quale foto viene aperta (non le frecce)
+    function contaFoto(index) {
+      try {
+        if (window.umami && typeof window.umami.track === 'function') {
+          window.umami.track('foto_aperta', { numero: index + 1, foto: galleryImgs[index].alt || '', pagina: location.pathname });
+        }
+      } catch (e) {}
+    }
+
     function openLightbox(index) {
       currentIndex = index;
       updateImage();
+      contaFoto(index);
       lightbox.classList.add('is-open');
       document.body.style.overflow = 'hidden';
     }

@@ -29,7 +29,7 @@ Due regole, tutt'e due importanti:
 - **niente `<meta name="robots" content="noindex">`.** Messo insieme al
   canonical è un segnale contraddittorio, e Google può finire per applicare il
   noindex alla pagina di arrivo: quattro di queste paginette puntano alla home.
-- **niente voce nella `sitemap.xml`.** Nella sitemap vanno solo le 40 pagine
+- **niente voce nella `sitemap.xml`.** Nella sitemap vanno solo le 25 pagine
   vere. Una paginetta di rimbalzo lì dentro chiede a Google di indicizzare
   proprio quello che stiamo togliendo.
 
