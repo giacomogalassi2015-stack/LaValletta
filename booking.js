@@ -1127,7 +1127,7 @@ function componi(grezzo) {
     };
 }
 
-function loadPricing() {
+function chiediFoglio() {
     var nomi = SCHEDE.concat(SCHEDE_IN_PIU);
 
     return Promise.all(nomi.map(function (n) {
@@ -1150,33 +1150,70 @@ function loadPricing() {
     })).then(function (testi) {
         var grezzo = {};
         nomi.forEach(function (n, i) { grezzo[n] = testi[i]; });
+        return grezzo;
+    });
+}
 
+var inUso = '';
+function firmaListino(grezzo) {
+    return JSON.stringify(SCHEDE.concat(SCHEDE_IN_PIU).map(function (n) { return grezzo[n] || ''; }));
+}
+function usaListino(grezzo, vecchio, firma) {
+    if (firma !== inUso) {
         AVVISI = [];
         var listino = componi(grezzo);
         if (!listino.tariffe.length) throw new Error('nessuna tariffa valida');
-
         S.listino = listino;
-        S.listinoVecchio = false;
-        salvaCopia(grezzo);
+        inUso = firma;
         stampaAvvisi();
-    }).catch(function (e) {
-        /* Il foglio non risponde, o è scritto in modo da non dare
-           nemmeno una tariffa buona: si riprende l'ultima copia che
-           questo browser aveva già visto. */
-        var c = leggiCopia();
-        if (c) {
-            try {
-                AVVISI = [];
-                S.listino = componi(c.schede);
-                S.listinoVecchio = true;
-                console.warn('Listino: foglio non raggiungibile (' + e.message +
-                             '), uso la copia del ' + new Date(c.ts).toLocaleString());
-                stampaAvvisi();
-                return;
-            } catch (e2) {}
+    }
+    S.listinoVecchio = vecchio;
+}
+
+/* I prezzi sono sempre quelli del foglio Google. Solo in emergenza, se dopo 3 secondi non
+   sono arrivati, vale la copia recente che manda il motore; dopo 5 secondi l'ultimo listino
+   visto da questo browser (prezzi si', pagamento no); dopo 8 la pagina si apre con i soli
+   contatti. Un prezzo gia' mostrato non cambia davanti al cliente: se il foglio arriva
+   tardi ed e' diverso, a fermarlo e' il controllo del motore quando preme il pulsante. */
+function loadPricing() {
+    return new Promise(function (pronto) {
+        var emergenza = false, copiaMotore = null, attese = 2;
+        function usa(grezzo, vecchio) {
+            var firma = firmaListino(grezzo);
+            if (S.quote && S.quote.total !== null && firma !== inUso) return false;
+            if (haListino() && firma === inUso && !S.listinoVecchio) return true;
+            try { usaListino(grezzo, vecchio, firma); } catch (e) { console.warn('Listino: ' + e.message); return false; }
+            applicaStato();
+            pronto();
+            return true;
         }
-        S.listino = null;
-        console.warn('Listino non disponibile: ' + e.message);
+        function dalMotore() { if (emergenza && copiaMotore && (!haListino() || S.listinoVecchio)) usa(copiaMotore, false); }
+        function daCopia() {
+            var c = !haListino() && leggiCopia();
+            if (c) usa(c.schede, true);
+        }
+        setTimeout(function () { emergenza = true; dalMotore(); }, 3000);
+        setTimeout(daCopia, 5000);
+        setTimeout(pronto, 8000);
+        function finita() {
+            if (--attese) return;
+            daCopia();
+            pronto();
+        }
+        chiediFoglio().then(function (grezzo) {
+            if (!componi(grezzo).tariffe.length) throw new Error('nessuna tariffa valida');
+            salvaCopia(grezzo);
+            usa(grezzo, false);
+        }).catch(function (e) {
+            /* Foglio che non risponde o scritto male: inutile aspettare ancora. */
+            console.warn('Listino: ' + e.message);
+            emergenza = true;
+            dalMotore();
+        }).then(finita);
+        (statoAnticipato || Promise.reject(new Error('motore non chiesto'))).then(function (r) {
+            copiaMotore = r.ok && r.dati.foglio;
+            dalMotore();
+        }).catch(function () {}).then(finita);
     });
 }
 
@@ -2979,19 +3016,52 @@ function segnaOccupate(st) {
 var statoAnticipato = null;
 function anticipaMotore() {
     if (!MOTORE || prenInSospeso()) return;
-    statoAnticipato = chiediMotore('/api/stato', null, 4000);
+    statoAnticipato = chiediMotore('/api/stato', null, 12000);
     statoAnticipato.catch(function () {});
+}
+/* L'ultima risposta del motore, applicata al listino in uso adesso. Se la pagina e' gia'
+   aperta si ridisegna solo quello che cambia: mese, date e tariffa scelte restano. */
+var statoMotore = null;
+function applicaStato() {
+    if (statoMotore && haListino()) {
+        segnaOccupate(statoMotore);
+        S.paga = statoMotore.attivo && !S.listinoVecchio;
+    }
+    if (!S.fp || S.pagando) return;
+    /* Aperta senza prezzi perche' non rispondeva nessuno: adesso ci sono, si monta da capo. */
+    if (S.senzaPrezzi && haListino()) { apriPagina(); return; }
+    tenendoIlMese(function () { S.fp.redraw(); });
+    var q = S.quote;
+    if (q && !S.confronto && (!arrivoBuono(q.checkIn) || !periodoBuono(q.checkIn, q.checkOut))) {
+        /* Quelle date intanto sono state prese. */
+        tenendoIlMese(function () { S.fp.clear(); });
+        onDatesChange([]);
+        return;
+    }
+    if (q) S.quote = quoteFor(q.checkIn, q.checkOut, S.guests);
+    renderQuote();
+}
+function apriPagina() {
+    var finestra = S.box.querySelector('dialog');
+    if (finestra) finestra.remove();
+    if (S.fp) { S.fp.destroy(); S.fp = null; }
+    S.senzaPrezzi = !haListino();
+    buildShell();
+    /* Niente barra fissa in home: manderebbe una richiesta senza
+       sapere per quale camera. */
+    if (!S.confronto && !S.sticky) buildSticky();
+    dateDaLink();
 }
 function loadMotore() {
     S.paga = false;
-    if (!MOTORE || !haListino() || S.listinoVecchio) return Promise.resolve();
+    if (!MOTORE) return Promise.resolve();
     /* Chi torna indietro dalla pagina di pagamento la chiude: non deve poter pagare due volte. */
     var vecchia = prenInSospeso();
     var prima = vecchia ? chiediMotore('/api/libera', vecchia, 4000).then(function () { segnaPren(null); }, function () {}) : Promise.resolve();
-    return prima.then(function () { return statoAnticipato || chiediMotore('/api/stato', null, 4000); }).then(function (r) {
+    return prima.then(function () { return statoAnticipato || chiediMotore('/api/stato', null, 12000); }).then(function (r) {
         if (!r.ok) return;
-        segnaOccupate(r.dati);
-        S.paga = r.dati.attivo;
+        statoMotore = r.dati;
+        applicaStato();
     }).catch(function () {});
 }
 
@@ -3855,12 +3925,12 @@ function boot() {
     /* Il listino viene prima perché dice quali mesi sono in
        stagione, e quindi su quale mese aprire il calendario. */
     anticipaMotore();
-    loadPricing().then(loadMotore).then(function () {
-        buildShell();
-        /* Niente barra fissa in home: manderebbe una richiesta senza
-           sapere per quale camera. */
-        if (!S.confronto) buildSticky();
-        dateDaLink();
+    loadPricing().then(function () {
+        /* Il motore si aspetta poco: se tarda, la pagina si apre con prezzi e contatti
+           e il pagamento compare appena risponde. */
+        return Promise.race([loadMotore(), new Promise(function (via) { setTimeout(via, 1200); })]);
+    }).then(function () {
+        apriPagina();
     }).catch(function (e) {
         if (CONFIG.debug) console.error(e);
     });
