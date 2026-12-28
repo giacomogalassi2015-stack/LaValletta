@@ -2656,6 +2656,143 @@ function renderConto(box, q) {
     box.appendChild(conto);
 }
 
+/* ---- la cifra anche nella valuta dell'ospite ----
+
+   Solo indicativa: si paga in euro e il cambio lo fa la sua banca.
+   La valuta si capisce dal fuso orario del dispositivo (New York ->
+   dollari), non dalla lingua: tanti europei hanno il browser in
+   inglese americano. Nel popup l'ospite puo' cambiarla. Chi sta in un
+   paese dell'euro, o in uno che non e' in elenco, non vede niente.
+
+   I cambi stanno nel foglio, scheda "cambi" (valuta, cambio): quanti
+   se ne danno per un euro. Senza scheda, o con un numero strano, la
+   riga non compare. */
+var VALUTE = {                     /* cambio di massima: solo per scartare i numeri sbagliati */
+    USD: 1.15, GBP: 0.87, CHF: 0.94, CAD: 1.6, AUD: 1.75, NZD: 2, SEK: 11, NOK: 11.7,
+    DKK: 7.46, PLN: 4.25, CZK: 24.5, JPY: 175, KRW: 1650, BRL: 6.3
+};
+var FUSI = [
+    [/^Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man)$/, 'GBP'],
+    [/^Europe\/Zurich$/, 'CHF'], [/^Europe\/Stockholm$/, 'SEK'], [/^Europe\/Oslo$/, 'NOK'],
+    [/^Europe\/Copenhagen$/, 'DKK'], [/^Europe\/Warsaw$/, 'PLN'], [/^Europe\/Prague$/, 'CZK'],
+    [/^Australia\//, 'AUD'], [/^Pacific\/Auckland$/, 'NZD'], [/^Asia\/Tokyo$/, 'JPY'], [/^Asia\/Seoul$/, 'KRW'],
+    [/^America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Belem|Maceio|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Araguaina)$/, 'BRL'],
+    [/^America\/(Toronto|Montreal|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|Moncton|Whitehorse|Yellowknife)$/, 'CAD'],
+    [/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Detroit|Boise|Anchorage|Juneau|Indiana.*|Kentucky.*|Louisville|North_Dakota.*)|Pacific\/Honolulu|US\/.*)$/, 'USD']
+];
+var CHIAVE_VALUTA = 'cdv_valuta';
+/* Il numero della scheda "cambi" nel foglio. Vuoto = funzione spenta. */
+var SCHEDA_CAMBI = '';
+var TESTI_VALUTA = {
+    it: { circa: 'circa {n}', titolo: 'Il prezzo nella tua valuta', scegli: 'Valuta', chiudi: 'Chiudi',
+          testo: 'Paghi in euro: {e}. La cifra in valuta è indicativa.',
+          banca: 'Il cambio lo fa la tua banca, con il suo tasso e i suoi eventuali costi. Per saperne di più, chiedi a loro.' },
+    en: { circa: 'about {n}', titolo: 'The price in your currency', scegli: 'Currency', chiudi: 'Close',
+          testo: 'You pay in euros: {e}. The amount in your currency is only an estimate.',
+          banca: 'Your bank handles the conversion, at its own exchange rate and with any fees it may charge. For details, please ask your bank.' },
+    fr: { circa: 'environ {n}', titolo: 'Le prix dans votre devise', scegli: 'Devise', chiudi: 'Fermer',
+          testo: 'Vous payez en euros : {e}. Le montant dans votre devise est indicatif.',
+          banca: 'Le change est effectué par votre banque, à son propre taux et avec ses éventuels frais. Pour en savoir plus, adressez-vous à elle.' },
+    de: { circa: 'ca. {n}', titolo: 'Der Preis in Ihrer Währung', scegli: 'Währung', chiudi: 'Schließen',
+          testo: 'Sie zahlen in Euro: {e}. Der Betrag in Ihrer Währung ist nur ein Richtwert.',
+          banca: 'Die Umrechnung übernimmt Ihre Bank, zu ihrem eigenen Kurs und mit eventuellen Gebühren. Genaueres erfahren Sie bei Ihrer Bank.' },
+    es: { circa: 'aprox. {n}', titolo: 'El precio en tu moneda', scegli: 'Moneda', chiudi: 'Cerrar',
+          testo: 'Pagas en euros: {e}. El importe en tu moneda es orientativo.',
+          banca: 'El cambio lo hace tu banco, con su propio tipo y sus posibles comisiones. Para más información, consulta con tu banco.' }
+};
+
+function valutaOspite() {
+    try { var v = sessionStorage.getItem(CHIAVE_VALUTA); if (VALUTE[v]) return v; } catch (e) {}
+    var fuso = '';
+    try { fuso = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    for (var i = 0; i < FUSI.length; i++) if (FUSI[i][0].test(fuso)) return FUSI[i][1];
+    return null;
+}
+
+/* I cambi si chiedono una volta sola, e solo se servono. */
+function chiediCambi() {
+    if (!S.cambiInArrivo) S.cambiInArrivo = fetch('https://docs.google.com/spreadsheets/d/' + CONFIG.sheetId +
+        '/export?format=csv&gid=' + SCHEDA_CAMBI + '&t=' + Date.now())
+        .then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (testo) {
+            var out = {};
+            parseCSV(testo).forEach(function (r) {
+                var v = String(r.valuta || '').trim().toUpperCase(), n = num(r.cambio);
+                if (VALUTE[v] && n > VALUTE[v] / 2 && n < VALUTE[v] * 2) out[v] = n;
+            });
+            return out;
+        }).catch(function () { return {}; });
+    return S.cambiInArrivo;
+}
+
+function inValuta(euro, v, cambio) {
+    var n = euro * cambio, passo = VALUTE[v] > 100 ? 100 : 1;
+    return new Intl.NumberFormat(S.locale, { style: 'currency', currency: v,
+        minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(Math.round(n / passo) * passo);
+}
+
+function renderValuta(box, q) {
+    if (!SCHEDA_CAMBI || q.total === null || !valutaOspite()) return;
+    var riga = el('div', 'bw-valuta'), t = TESTI_VALUTA[S.lang];
+    riga.hidden = true;
+    box.appendChild(riga);
+    chiediCambi().then(function (cambi) {
+        var v = valutaOspite();
+        if (!cambi[v]) return;
+        var b = el('button', 'bw-valuta-apri', t.circa.replace('{n}', inValuta(q.total, v, cambi[v])));
+        b.type = 'button';
+        b.setAttribute('aria-haspopup', 'dialog');
+        b.addEventListener('click', function () { apriValuta(q, v, cambi); });
+        riga.appendChild(b);
+        riga.hidden = false;
+    });
+}
+
+function apriValuta(q, v, cambi) {
+    var t = TESTI_VALUTA[S.lang], f = el('dialog', 'bw-valuta-finestra');
+    f.setAttribute('aria-labelledby', 'bw-valuta-titolo');
+    var h = el('strong', 'bw-valuta-titolo', t.titolo);
+    h.id = 'bw-valuta-titolo';
+    f.appendChild(h);
+
+    var riga = el('label', 'bw-valuta-scelta', t.scegli), lista = el('select'), cifra = el('span', 'bw-valuta-cifra');
+    var nomi = null;
+    try { nomi = new Intl.DisplayNames(S.locale, { type: 'currency' }); } catch (e) {}
+    Object.keys(VALUTE).forEach(function (k) {
+        if (!cambi[k]) return;
+        var o = el('option', null, k + (nomi ? ' – ' + nomi.of(k) : ''));
+        o.value = k;
+        lista.appendChild(o);
+    });
+    lista.value = v;
+    function scrivi() { cifra.textContent = t.circa.replace('{n}', inValuta(q.total, lista.value, cambi[lista.value])); }
+    lista.addEventListener('change', function () {
+        try { sessionStorage.setItem(CHIAVE_VALUTA, lista.value); } catch (e) {}
+        scrivi();
+    });
+    scrivi();
+    riga.appendChild(lista);
+    f.appendChild(riga);
+    f.appendChild(cifra);
+    f.appendChild(el('p', null, t.testo.replace('{e}', money(q.total))));
+    f.appendChild(el('p', null, t.banca));
+
+    var via = el('button', 'bw-valuta-chiudi', t.chiudi);
+    via.type = 'button';
+    f.appendChild(via);
+    function chiudi() {
+        f.remove();
+        if (valutaOspite() !== v) renderQuote();
+        var b = S.root.querySelector('.bw-valuta-apri');
+        if (b) b.focus({ preventScroll: true });
+    }
+    via.addEventListener('click', chiudi);
+    f.addEventListener('cancel', function (e) { e.preventDefault(); chiudi(); });
+    f.addEventListener('mousedown', function (e) { if (e.target === f) chiudi(); });
+    S.box.appendChild(f);
+    if (f.showModal) f.showModal(); else f.setAttribute('open', '');
+}
+
 /* Le stesse righe, per i messaggi: Giacomo deve leggere le cifre che
    ha visto l'ospite. */
 function righeConto(q) {
@@ -2693,6 +2830,7 @@ function corpoPreventivo(box, q, chiave) {
     }
 
     renderConto(box, q);
+    renderValuta(box, q);
 
     /* Sotto il totale, sulla stessa riga: per quanto e per quanti, e il dettaglio. */
     var sotto = el('div', 'bw-sotto');
