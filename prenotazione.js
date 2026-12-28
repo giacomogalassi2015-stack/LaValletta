@@ -26,13 +26,27 @@
         de: 'Während Ihrer Zahlung hat ein anderer Gast eines der beiden Zimmer gebucht. Ihre Karte wurde nicht belastet. Schreiben Sie mir, dann suchen wir andere Daten.',
         es: 'Mientras pagabas, otro huésped reservó una de las dos habitaciones. No se te ha cobrado nada. Escríbeme y buscamos otras fechas.'
     };
+    /* Il motore non risponde: non si sa ancora com'e' andata, quindi non si promette niente. */
+    var LENTO = {
+        it: ['La conferma sta tardando', 'Se hai completato il pagamento non rifarlo: continuo a controllare e la pagina si aggiorna da sola. Se preferisci, scrivimi su WhatsApp e verifico subito.'],
+        en: ['The confirmation is taking longer', 'If you completed the payment, please do not pay again: I keep checking and this page updates by itself. If you prefer, message me on WhatsApp and I will check right away.'],
+        fr: ['La confirmation prend plus de temps', 'Si vous avez effectué le paiement, ne le refaites pas : je continue à vérifier et la page se met à jour toute seule. Si vous préférez, écrivez-moi sur WhatsApp et je vérifie tout de suite.'],
+        de: ['Die Bestätigung dauert etwas länger', 'Wenn Sie bereits bezahlt haben, zahlen Sie bitte nicht noch einmal: Ich prüfe weiter, und die Seite aktualisiert sich von selbst. Schreiben Sie mir gern auf WhatsApp, dann prüfe ich es sofort.'],
+        es: ['La confirmación está tardando', 'Si has completado el pago, no lo repitas: sigo comprobando y la página se actualiza sola. Si lo prefieres, escríbeme por WhatsApp y lo compruebo enseguida.']
+    };
     var WA = 'https://wa.me/393489617894', righe = [];
     var g = function (i) { return document.getElementById(i); };
-    var s = new URLSearchParams(location.search).get('s') || '', giri = 0;
+    var s = new URLSearchParams(location.search).get('s') || '', giri = 0, inizio = Date.now();
     var nav = (navigator.language || 'en').slice(0, 2), t = T[nav] || T.en;
     try { sessionStorage.removeItem('cdv_prenotazione'); } catch (e) {}
     function di(i) { g('t').textContent = t[i]; g('d').textContent = t[i + 1]; g('h').href = t[17]; g('wa').textContent = n()[7]; }
     function n() { return N[Object.keys(T).filter(function (l) { return T[l] === t; })[0]] || N.en; }
+    function lento() {
+        if (Date.now() - inizio < 8000) return false;
+        var x = LENTO[Object.keys(T).filter(function (l) { return T[l] === t; })[0]] || LENTO.en;
+        di(0); g('t').textContent = x[0]; g('d').textContent = x[1];
+        return false;
+    }
     /* Solo a prenotazione confermata: negli altri casi resta WhatsApp. */
     function confermata(p) {
         var te = TE[p.lingua] || TE.en, f = n();
@@ -71,14 +85,14 @@
             return true;
         }
         if (p.stato === 'conflitto') { di(4); if (p.camera === 'due') g('d').textContent = DUE[p.lingua] || DUE.en; return true; }
-        if (p.stato === 'attesa' || p.stato === 'verifica') { di(giri > 7 ? 6 : 0); return giri > 60; }
+        if (p.stato === 'attesa' || p.stato === 'verifica') { di(giri > 7 ? 6 : 0); return false; }
         di(8); return true;
     }
     function chiedi() {
         giri++;
-        fetch(MOTORE + '/api/esito?s=' + encodeURIComponent(s)).then(function (r) { if (r.status === 404) { di(8); return true; } return r.json().then(function (j) { return r.ok ? mostra(j) : false; }); })
-            .catch(function () { if (giri > 7) { di(8); return true; } return false; })
-            .then(function (fine) { if (!fine) setTimeout(chiedi, giri < 10 ? 2000 : 10000); });
+        fetch(MOTORE + '/api/esito?s=' + encodeURIComponent(s), window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(20000) } : {}).then(function (r) { if (r.status === 404) { di(8); return true; } return r.json().then(function (j) { return r.ok ? mostra(j) : lento(); }); })
+            .catch(lento)
+            .then(function (fine) { if (!fine && giri < 200) setTimeout(chiedi, giri < 10 ? 2000 : giri < 60 ? 10000 : 60000); });
     }
     di(0);
     if (!s || !MOTORE) di(8); else chiedi();

@@ -125,7 +125,6 @@ var I18N = {
         prezzo:      'Prezzo camera',
         prezzoDue:   'Prezzo delle due camere',
         showDetail:  'Dettaglio per notte',
-        hideDetail:  'Nascondi dettaglio',
         ctaWhatsapp: 'Invia richiesta su WhatsApp',
         ctaEmail:    'Invia per email',
         ctaCall:     'Chiama',
@@ -187,7 +186,6 @@ var I18N = {
         prezzo:      'Room price',
         prezzoDue:   'Price for both rooms',
         showDetail:  'Price per night',
-        hideDetail:  'Hide details',
         ctaWhatsapp: 'Send request on WhatsApp',
         ctaEmail:    'Send by email',
         ctaCall:     'Call us',
@@ -249,7 +247,6 @@ var I18N = {
         prezzo:      'Prix de la chambre',
         prezzoDue:   'Prix des deux chambres',
         showDetail:  'Détail par nuit',
-        hideDetail:  'Masquer le détail',
         ctaWhatsapp: 'Envoyer la demande sur WhatsApp',
         ctaEmail:    'Envoyer par email',
         ctaCall:     'Appeler',
@@ -311,7 +308,6 @@ var I18N = {
         prezzo:      'Zimmerpreis',
         prezzoDue:   'Preis für beide Zimmer',
         showDetail:  'Preis pro Nacht',
-        hideDetail:  'Details ausblenden',
         ctaWhatsapp: 'Anfrage über WhatsApp senden',
         ctaEmail:    'Per E-Mail senden',
         ctaCall:     'Anrufen',
@@ -373,7 +369,6 @@ var I18N = {
         prezzo:      'Precio de la habitación',
         prezzoDue:   'Precio de las dos habitaciones',
         showDetail:  'Detalle por noche',
-        hideDetail:  'Ocultar detalle',
         ctaWhatsapp: 'Enviar solicitud por WhatsApp',
         ctaEmail:    'Enviar por email',
         ctaCall:     'Llamar',
@@ -406,11 +401,11 @@ var PAGA = {
         btn: 'Prenota e paga {n}',
         gratis: 'Cancellazione gratuita',
         forti: 'l\'intero prezzo|Non rimborsabile',
-        caparra: 'Caparra del {p}%. {s} da saldare in struttura',
-        inclusa: 'tassa di soggiorno inclusa',
-        intero: 'Paghi ora l\'intero prezzo della camera.',
-        intero2: 'Paghi ora l\'intero prezzo delle due camere.',
-        tassa: 'In struttura paghi solo la tassa di soggiorno: {t}.',
+        oraCaparra: 'Paghi ora, caparra {p}%',
+        ora: 'Paghi ora',
+        poiInclusa: 'In struttura, tassa inclusa',
+        poiTassa: 'In struttura, la tassa',
+        poi: 'In struttura',
         tassaCome: '{n} a persona a notte',
         tassaMax: 'solo per le prime {k} notti',
         acc1: 'Accetto i ',
@@ -431,11 +426,11 @@ var PAGA = {
         btn: 'Book and pay {n}',
         gratis: 'Free cancellation',
         forti: 'full room price|full price|Non-refundable|no refund',
-        caparra: '{p}% deposit. {s} to pay at the property',
-        inclusa: 'city tax included',
-        intero: 'You pay the full room price now.',
-        intero2: 'You pay the full price of both rooms now.',
-        tassa: 'On site you only pay the city tax: {t}.',
+        oraCaparra: 'Pay now, {p}% deposit',
+        ora: 'Pay now',
+        poiInclusa: 'On site, tax included',
+        poiTassa: 'On site, city tax',
+        poi: 'On site',
         tassaCome: '{n} per person per night',
         tassaMax: 'only for the first {k} nights',
         acc1: 'I accept the ',
@@ -456,11 +451,11 @@ var PAGA = {
         btn: 'Réserver et payer {n}',
         gratis: 'Annulation gratuite',
         forti: 'prix total|Non remboursable|aucun remboursement',
-        caparra: 'Arrhes de {p} %. {s} à régler sur place',
-        inclusa: 'taxe de séjour comprise',
-        intero: 'Vous payez maintenant le prix total de la chambre.',
-        intero2: 'Vous payez maintenant le prix total des deux chambres.',
-        tassa: 'Sur place, vous réglez seulement la taxe de séjour : {t}.',
+        oraCaparra: 'Maintenant, arrhes {p} %',
+        ora: 'À payer maintenant',
+        poiInclusa: 'Sur place, taxe comprise',
+        poiTassa: 'Sur place, taxe de séjour',
+        poi: 'Sur place',
         tassaCome: '{n} par personne et par nuit',
         tassaMax: 'seulement les {k} premières nuits',
         acc1: 'J\'accepte les ',
@@ -481,11 +476,11 @@ var PAGA = {
         btn: 'Buchen und {n} zahlen',
         gratis: 'Kostenlose Stornierung',
         forti: 'gesamten Zimmerpreis|gesamten Preis|Nicht erstattbar|keine Erstattung',
-        caparra: '{p} % Anzahlung. {s} vor Ort zu zahlen',
-        inclusa: 'inklusive Kurtaxe',
-        intero: 'Sie zahlen jetzt den gesamten Zimmerpreis.',
-        intero2: 'Sie zahlen jetzt den gesamten Preis beider Zimmer.',
-        tassa: 'Vor Ort zahlen Sie nur die Kurtaxe: {t}.',
+        oraCaparra: 'Jetzt, {p} % Anzahlung',
+        ora: 'Jetzt zahlen',
+        poiInclusa: 'Vor Ort, inkl. Kurtaxe',
+        poiTassa: 'Vor Ort, Kurtaxe',
+        poi: 'Vor Ort',
         tassaCome: '{n} pro Person und Nacht',
         tassaMax: 'nur für die ersten {k} Nächte',
         acc1: 'Ich akzeptiere die ',
@@ -506,11 +501,11 @@ var PAGA = {
         btn: 'Reservar y pagar {n}',
         gratis: 'Cancelación gratuita',
         forti: 'precio completo|No reembolsable|sin reembolso',
-        caparra: 'Señal del {p} %. {s} a pagar en el alojamiento',
-        inclusa: 'tasa turística incluida',
-        intero: 'Pagas ahora el precio completo de la habitación.',
-        intero2: 'Pagas ahora el precio completo de las dos habitaciones.',
-        tassa: 'En el alojamiento pagas solo la tasa turística: {t}.',
+        oraCaparra: 'Pagas ahora, señal {p} %',
+        ora: 'Pagas ahora',
+        poiInclusa: 'Al llegar, tasa incluida',
+        poiTassa: 'Al llegar, tasa turística',
+        poi: 'Al llegar',
         tassaCome: '{n} por persona y noche',
         tassaMax: 'solo las {k} primeras noches',
         acc1: 'Acepto los ',
@@ -2685,20 +2680,20 @@ var CHIAVE_VALUTA = 'cdv_valuta';
 var SCHEDA_CAMBI = '1099562444';
 var TESTI_VALUTA = {
     it: { circa: 'circa {n}', titolo: 'Il prezzo nella tua valuta', scegli: 'Valuta', chiudi: 'Chiudi',
-          testo: 'Paghi in euro: {e}. La cifra in valuta è indicativa.',
-          banca: 'Il cambio lo fa la tua banca, con il suo tasso e i suoi eventuali costi. Per saperne di più, chiedi a loro.' },
+          testo: 'Cifre indicative: il pagamento è sempre in euro.',
+          banca: 'Il cambio esatto e gli eventuali costi li decide la tua banca: per saperne di più, chiedi a loro.' },
     en: { circa: 'about {n}', titolo: 'The price in your currency', scegli: 'Currency', chiudi: 'Close',
-          testo: 'You pay in euros: {e}. The amount in your currency is only an estimate.',
-          banca: 'Your bank handles the conversion, at its own exchange rate and with any fees it may charge. For details, please ask your bank.' },
+          testo: 'These amounts are approximate: you always pay in euros.',
+          banca: 'Your bank sets the exact exchange rate and any fees: for details, please ask them.' },
     fr: { circa: 'environ {n}', titolo: 'Le prix dans votre devise', scegli: 'Devise', chiudi: 'Fermer',
-          testo: 'Vous payez en euros : {e}. Le montant dans votre devise est indicatif.',
-          banca: 'Le change est effectué par votre banque, à son propre taux et avec ses éventuels frais. Pour en savoir plus, adressez-vous à elle.' },
+          testo: 'Montants indicatifs : le paiement se fait toujours en euros.',
+          banca: 'Le taux exact et les éventuels frais dépendent de votre banque : pour en savoir plus, adressez-vous à elle.' },
     de: { circa: 'ca. {n}', titolo: 'Der Preis in Ihrer Währung', scegli: 'Währung', chiudi: 'Schließen',
-          testo: 'Sie zahlen in Euro: {e}. Der Betrag in Ihrer Währung ist nur ein Richtwert.',
-          banca: 'Die Umrechnung übernimmt Ihre Bank, zu ihrem eigenen Kurs und mit eventuellen Gebühren. Genaueres erfahren Sie bei Ihrer Bank.' },
+          testo: 'Ungefähre Beträge: Gezahlt wird immer in Euro.',
+          banca: 'Den genauen Kurs und eventuelle Gebühren legt Ihre Bank fest: Genaueres erfahren Sie dort.' },
     es: { circa: 'aprox. {n}', titolo: 'El precio en tu moneda', scegli: 'Moneda', chiudi: 'Cerrar',
-          testo: 'Pagas en euros: {e}. El importe en tu moneda es orientativo.',
-          banca: 'El cambio lo hace tu banco, con su propio tipo y sus posibles comisiones. Para más información, consulta con tu banco.' }
+          testo: 'Importes orientativos: el pago siempre es en euros.',
+          banca: 'El tipo de cambio exacto y las posibles comisiones los decide tu banco: para más información, consulta con ellos.' }
 };
 
 function valutaOspite() {
@@ -2725,10 +2720,13 @@ function chiediCambi() {
     return S.cambiInArrivo;
 }
 
-function inValuta(euro, v, cambio) {
-    var n = euro * cambio, passo = VALUTE[v] > 100 ? 100 : 1;
+function tondo(euro, v, cambio) {
+    var passo = VALUTE[v] > 100 ? 100 : 1;
+    return Math.round(euro * cambio / passo) * passo;
+}
+function scriviValuta(n, v) {
     return new Intl.NumberFormat(S.locale, { style: 'currency', currency: v,
-        minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(Math.round(n / passo) * passo);
+        minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(n);
 }
 
 function renderValuta(box, q) {
@@ -2739,7 +2737,8 @@ function renderValuta(box, q) {
     chiediCambi().then(function (cambi) {
         var v = valutaOspite();
         if (!cambi[v]) return;
-        var b = el('button', 'bw-valuta-apri', t.circa.replace('{n}', inValuta(q.total, v, cambi[v])));
+        var cifra = scriviValuta(tondo(q.total, v, cambi[v]), v), b = el('button', 'bw-valuta-apri', '≈ ' + cifra);
+        b.setAttribute('aria-label', t.circa.replace('{n}', cifra));
         b.type = 'button';
         b.setAttribute('aria-haspopup', 'dialog');
         b.addEventListener('click', function () { apriValuta(q, v, cambi); });
@@ -2753,9 +2752,12 @@ function apriValuta(q, v, cambi) {
     f.setAttribute('aria-labelledby', 'bw-valuta-titolo');
     var h = el('strong', 'bw-valuta-titolo', t.titolo);
     h.id = 'bw-valuta-titolo';
+    /* Il popup si apre sul titolo: col primo posto alla tendina, il telefono la apriva da solo. */
+    h.tabIndex = -1;
+    h.setAttribute('autofocus', '');
     f.appendChild(h);
 
-    var riga = el('label', 'bw-valuta-scelta', t.scegli), lista = el('select'), cifra = el('span', 'bw-valuta-cifra');
+    var riga = el('label', 'bw-valuta-scelta', t.scegli), lista = el('select'), conto = el('div', 'bw-valuta-conto');
     var nomi = null;
     try { nomi = new Intl.DisplayNames(S.locale, { type: 'currency' }); } catch (e) {}
     Object.keys(VALUTE).forEach(function (k) {
@@ -2765,7 +2767,21 @@ function apriValuta(q, v, cambi) {
         lista.appendChild(o);
     });
     lista.value = v;
-    function scrivi() { cifra.textContent = t.circa.replace('{n}', inValuta(q.total, lista.value, cambi[lista.value])); }
+    /* Lo stesso conto della pagina: totale, quanto adesso, quanto in struttura.
+       L'ultima cifra e' la differenza, cosi' anche arrotondate le righe fanno il totale. */
+    function scrivi() {
+        var k = lista.value, tot = tondo(q.total, k, cambi[k]), parti = siPaga(q) ? dividiTotale(q) : [], resta = tot;
+        conto.textContent = '';
+        [[S.t.total, q.total]].concat(parti).forEach(function (x, i) {
+            var n = !i ? tot : i === parti.length ? resta : tondo(x[1], k, cambi[k]);
+            if (i) resta -= n;
+            var r = el('div', 'bw-valuta-riga'), dx = el('span', 'bw-valuta-cifra', '≈ ' + scriviValuta(n, k));
+            dx.appendChild(el('small', null, money(x[1])));
+            r.appendChild(el('span', null, x[0]));
+            r.appendChild(dx);
+            conto.appendChild(r);
+        });
+    }
     lista.addEventListener('change', function () {
         try { sessionStorage.setItem(CHIAVE_VALUTA, lista.value); } catch (e) {}
         scrivi();
@@ -2773,8 +2789,8 @@ function apriValuta(q, v, cambi) {
     scrivi();
     riga.appendChild(lista);
     f.appendChild(riga);
-    f.appendChild(cifra);
-    f.appendChild(el('p', null, t.testo.replace('{e}', money(q.total))));
+    f.appendChild(conto);
+    f.appendChild(el('p', null, t.testo));
     f.appendChild(el('p', null, t.banca));
 
     var via = el('button', 'bw-valuta-chiudi', t.chiudi);
@@ -2791,6 +2807,7 @@ function apriValuta(q, v, cambi) {
     f.addEventListener('mousedown', function (e) { if (e.target === f) chiudi(); });
     S.box.appendChild(f);
     if (f.showModal) f.showModal(); else f.setAttribute('open', '');
+    h.focus({ preventScroll: true });
 }
 
 /* Le stesse righe, per i messaggi: Giacomo deve leggere le cifre che
@@ -2830,13 +2847,14 @@ function corpoPreventivo(box, q, chiave) {
     }
 
     renderConto(box, q);
-    renderValuta(box, q);
 
-    /* Sotto il totale, sulla stessa riga: per quanto e per quanti, e il dettaglio. */
-    var sotto = el('div', 'bw-sotto');
-    sotto.appendChild(el('span', 'bw-total-meta',
-        q.nights + ' ' + nightWord(q.nights) + ' · ' + contaOspiti(q.guests)));
+    /* Sotto il totale, sulla stessa riga: per quanto e per quanti (toccandolo si apre
+       il prezzo notte per notte), e la cifra nella valuta dell'ospite. */
+    var sotto = el('div', 'bw-sotto'), quanto = q.nights + ' ' + nightWord(q.nights) + ' · ' + contaOspiti(q.guests);
+    var meta = el('span', 'bw-total-meta', quanto);
+    sotto.appendChild(meta);
     box.appendChild(sotto);
+    renderValuta(sotto, q);
 
     /* Senza listino non c'è niente da dettagliare: restano le date
        e i pulsanti, che bastano a far partire la richiesta. */
@@ -2848,11 +2866,12 @@ function corpoPreventivo(box, q, chiave) {
     if (q.nights === 1 && !(q.singoli && q.singoli.length > 1) && !(q.pianoExtra > 0)) return;
 
     /* Dettaglio apribile */
-    var toggle = el('button', 'bw-detail-toggle', S.dettagli[chiave] ? t.hideDetail : t.showDetail);
+    var toggle = el('button', 'bw-detail-toggle', quanto);
     toggle.type = 'button';
+    toggle.setAttribute('aria-label', quanto + ', ' + t.showDetail);
     toggle.setAttribute('aria-expanded', String(S.dettagli[chiave]));
     toggle.setAttribute('aria-controls', 'bw-detail-' + chiave);
-    sotto.appendChild(toggle);
+    sotto.replaceChild(toggle, meta);
 
     var detail = el('div', 'bw-detail');
     detail.id = 'bw-detail-' + chiave;
@@ -2881,7 +2900,6 @@ function corpoPreventivo(box, q, chiave) {
     toggle.addEventListener('click', function () {
         S.dettagli[chiave] = !S.dettagli[chiave];
         detail.hidden = !S.dettagli[chiave];
-        toggle.textContent = S.dettagli[chiave] ? t.hideDetail : t.showDetail;
         toggle.setAttribute('aria-expanded', String(S.dettagli[chiave]));
         if (S.dettagli[chiave]) track('detail_open');
     });
@@ -3000,28 +3018,41 @@ function contattiChiusi(contatti) {
     return d;
 }
 
+/* Il totale diviso in due: quanto adesso e quanto in struttura. La somma fa il totale,
+   e la prima cifra e' quella del pulsante. Lo usa anche il popup della valuta. */
+function dividiTotale(q) {
+    var t = PAGA[S.lang], ora = daPagare(q), rimborsa = q.piano.rimborsabile;
+    return [
+        [rimborsa ? t.oraCaparra.replace('{p}', CONFIG.caparraPerc) : t.ora, ora],
+        [!q.cityTax ? t.poi : rimborsa ? t.poiInclusa : t.poiTassa, q.total - ora]
+    ].filter(function (x) { return x[1] > 0; });
+}
+
 function buildPaga(room, q) {
     if (!siPaga(q)) return null;
     var t = PAGA[S.lang], ora = daPagare(q), box = el('div', 'bw-paga');
 
-    var note = [(q.piano.rimborsabile
-        ? t.caparra.replace('{p}', CONFIG.caparraPerc).replace('{s}', money(q.total - ora)) +
-          (q.cityTax ? ', ' + t.inclusa : '') + '.'
-        : room === 'due' ? t.intero2 : t.intero)];
-    if (q.cityTax && !q.piano.rimborsabile) note.push(t.tassa.replace('{t}', money(q.cityTax)));
-    /* Quanto si paga e come si cancella: un testo solo, sopra la casella dei termini. */
+    var conto = el('div', 'bw-conto bw-paga-conto');
+    dividiTotale(q).forEach(function (x) {
+        var r = el('div', 'bw-conto-riga');
+        r.appendChild(el('span', null, x[0]));
+        r.appendChild(el('span', 'bw-conto-cifra', money(x[1])));
+        conto.appendChild(r);
+    });
+    box.appendChild(conto);
+
+    var note = [];
+    /* Come si cancella, sopra la casella dei termini. */
     var p = q.piano, valeAncora = p.rimborsabile && p.giorniGratis && giorniAllArrivo(q.checkIn) >= p.giorniGratis;
     if (condizioniPiano(p) && (!p.rimborsabile || !p.giorniGratis || valeAncora)) note.push(condizioniPiano(p));
     else if (valeAncora) note.push(S.t.pattoCancella.replace('{n}', String(p.giorniGratis)));
     note = note.map(function (x) { return /[.!?]$/.test(x) ? x : x + '.'; });
 
-    /* In grassetto quello che si cerca: caparra e cancellazione gratuita, oppure intero prezzo
-       e non rimborsabile. Le condizioni arrivano dal foglio: se cambiano parole, restano normali. */
+    /* In grassetto quello che si cerca: cancellazione gratuita, oppure non rimborsabile. Le condizioni arrivano dal foglio: se cambiano parole, restano normali. */
     var nota = el('p', 'bw-paga-nota'), forti = (p.rimborsabile ? t.gratis : t.forti).split('|');
-    note.forEach(function (x, i) {
+    note.forEach(function (x) {
         var da = -1, forte = '';
-        if (p.rimborsabile && i === 0) { da = 0; forte = x.slice(0, x.indexOf('.')); }
-        else forti.forEach(function (f) {
+        forti.forEach(function (f) {
             var k = forte ? -1 : x.toLowerCase().indexOf(f.toLowerCase());
             if (k >= 0) { da = k; forte = x.slice(k, k + f.length); }
         });
@@ -3086,7 +3117,7 @@ function buildPaga(room, q) {
         }).catch(function () { fermo(t.giu); });
     });
 
-    [nota, riga, btn, errore, el('p', 'bw-paga-oppure', t.oppure)].forEach(function (x) { if (x) box.appendChild(x); });
+    [note.length ? nota : null, riga, btn, errore, el('p', 'bw-paga-oppure', t.oppure)].forEach(function (x) { if (x) box.appendChild(x); });
     return box;
 }
 /* Tornando con la freccia del browser la pagina riappare com'era, con il
