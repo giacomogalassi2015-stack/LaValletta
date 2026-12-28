@@ -398,7 +398,7 @@ var I18N = {
 /* Le frasi del pagamento online. */
 var PAGA = {
     it: {
-        btn: 'Prenota e paga {n}',
+        btn: 'Prenota e paga',
         gratis: 'Cancellazione gratuita',
         forti: 'l\'intero prezzo|Non rimborsabile',
         oraCaparra: 'Paghi ora, caparra {p}%',
@@ -423,7 +423,7 @@ var PAGA = {
         url: '/ITA/termini-ita'
     },
     en: {
-        btn: 'Book and pay {n}',
+        btn: 'Book and pay',
         gratis: 'Free cancellation',
         forti: 'full room price|full price|Non-refundable|no refund',
         oraCaparra: 'Pay now, {p}% deposit',
@@ -448,7 +448,7 @@ var PAGA = {
         url: '/termini-en'
     },
     fr: {
-        btn: 'Réserver et payer {n}',
+        btn: 'Réserver et payer',
         gratis: 'Annulation gratuite',
         forti: 'prix total|Non remboursable|aucun remboursement',
         oraCaparra: 'Maintenant, arrhes {p} %',
@@ -473,7 +473,7 @@ var PAGA = {
         url: '/FR/termini-fr'
     },
     de: {
-        btn: 'Buchen und {n} zahlen',
+        btn: 'Buchen und zahlen',
         gratis: 'Kostenlose Stornierung',
         forti: 'gesamten Zimmerpreis|gesamten Preis|Nicht erstattbar|keine Erstattung',
         oraCaparra: 'Jetzt, {p} % Anzahlung',
@@ -498,7 +498,7 @@ var PAGA = {
         url: '/DE/termini-de'
     },
     es: {
-        btn: 'Reservar y pagar {n}',
+        btn: 'Reservar y pagar',
         gratis: 'Cancelación gratuita',
         forti: 'precio completo|No reembolsable|sin reembolso',
         oraCaparra: 'Pagas ahora, señal {p} %',
@@ -2681,19 +2681,19 @@ var SCHEDA_CAMBI = '1099562444';
 var TESTI_VALUTA = {
     it: { circa: 'circa {n}', titolo: 'Il prezzo nella tua valuta', scegli: 'Valuta', chiudi: 'Chiudi',
           testo: 'Cifre indicative: il pagamento è sempre in euro.',
-          banca: 'Il cambio esatto e gli eventuali costi li decide la tua banca: per saperne di più, chiedi a loro.' },
+          banca: 'Il cambio esatto e gli eventuali costi sono stabiliti dalla tua banca, che potrà darti tutti i dettagli.' },
     en: { circa: 'about {n}', titolo: 'The price in your currency', scegli: 'Currency', chiudi: 'Close',
           testo: 'These amounts are approximate: you always pay in euros.',
-          banca: 'Your bank sets the exact exchange rate and any fees: for details, please ask them.' },
+          banca: 'The exact exchange rate and any fees are set by your bank, which can provide full details.' },
     fr: { circa: 'environ {n}', titolo: 'Le prix dans votre devise', scegli: 'Devise', chiudi: 'Fermer',
           testo: 'Montants indicatifs : le paiement se fait toujours en euros.',
-          banca: 'Le taux exact et les éventuels frais dépendent de votre banque : pour en savoir plus, adressez-vous à elle.' },
+          banca: 'Le taux exact et les éventuels frais sont fixés par votre banque, qui pourra vous donner tous les détails.' },
     de: { circa: 'ca. {n}', titolo: 'Der Preis in Ihrer Währung', scegli: 'Währung', chiudi: 'Schließen',
           testo: 'Ungefähre Beträge: Gezahlt wird immer in Euro.',
-          banca: 'Den genauen Kurs und eventuelle Gebühren legt Ihre Bank fest: Genaueres erfahren Sie dort.' },
+          banca: 'Den genauen Kurs und eventuelle Gebühren legt Ihre Bank fest, die Ihnen gern nähere Auskunft gibt.' },
     es: { circa: 'aprox. {n}', titolo: 'El precio en tu moneda', scegli: 'Moneda', chiudi: 'Cerrar',
           testo: 'Importes orientativos: el pago siempre es en euros.',
-          banca: 'El tipo de cambio exacto y las posibles comisiones los decide tu banco: para más información, consulta con ellos.' }
+          banca: 'El tipo de cambio exacto y las posibles comisiones los fija tu banco, que podrá darte todos los detalles.' }
 };
 
 function valutaOspite() {
@@ -3019,7 +3019,7 @@ function contattiChiusi(contatti) {
 }
 
 /* Il totale diviso in due: quanto adesso e quanto in struttura. La somma fa il totale,
-   e la prima cifra e' quella del pulsante. Lo usa anche il popup della valuta. */
+   e la prima cifra e' quella che si paga su Stripe. Lo usa anche il popup della valuta. */
 function dividiTotale(q) {
     var t = PAGA[S.lang], ora = daPagare(q), rimborsa = q.piano.rimborsabile;
     return [
@@ -3030,7 +3030,7 @@ function dividiTotale(q) {
 
 function buildPaga(room, q) {
     if (!siPaga(q)) return null;
-    var t = PAGA[S.lang], ora = daPagare(q), box = el('div', 'bw-paga');
+    var t = PAGA[S.lang], box = el('div', 'bw-paga');
 
     var conto = el('div', 'bw-conto bw-paga-conto');
     dividiTotale(q).forEach(function (x) {
@@ -3081,7 +3081,7 @@ function buildPaga(room, q) {
 
     var btn = el('button', 'bw-cta bw-cta-primary');
     btn.type = 'button';
-    var scritta = el('span', 'bw-cta-text', t.btn.replace('{n}', money(ora)));
+    var scritta = el('span', 'bw-cta-text', t.btn);
     btn.appendChild(scritta);
 
     btn.addEventListener('click', function () {
@@ -3095,7 +3095,7 @@ function buildPaga(room, q) {
             var d = (msg === t.giu || msg === t.troppi) && box.parentNode && box.parentNode.querySelector('.bw-contatti');
             if (d) d.open = true;
             S.pagando = false; btn.disabled = false;
-            scritta.textContent = t.btn.replace('{n}', money(ora));
+            scritta.textContent = t.btn;
             errore.textContent = msg;
         }
         var link = S.confronto

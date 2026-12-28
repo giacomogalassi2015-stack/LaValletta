@@ -1237,7 +1237,7 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
 }
 .bw-valuta-finestra::backdrop { background: rgba(8, 18, 33, .6); }
 .bw-valuta-titolo:focus { outline: none; }
-.bw-valuta-titolo { display: block; font-family: var(--font-heading); font-size: 1.15rem; margin-bottom: 14px; }
+.bw-valuta-titolo { display: block; font-family: var(--font-heading); font-size: 1.35rem; line-height: 1.25; margin-bottom: 14px; }
 .bw-valuta-scelta { display: flex; align-items: center; gap: 12px; font-size: .82rem; color: var(--ink-soft); }
 .bw-valuta-scelta select {
   flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid var(--line);
