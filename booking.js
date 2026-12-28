@@ -2682,7 +2682,7 @@ var FUSI = [
 ];
 var CHIAVE_VALUTA = 'cdv_valuta';
 /* Il numero della scheda "cambi" nel foglio. Vuoto = funzione spenta. */
-var SCHEDA_CAMBI = '';
+var SCHEDA_CAMBI = '1099562444';
 var TESTI_VALUTA = {
     it: { circa: 'circa {n}', titolo: 'Il prezzo nella tua valuta', scegli: 'Valuta', chiudi: 'Chiudi',
           testo: 'Paghi in euro: {e}. La cifra in valuta è indicativa.',
