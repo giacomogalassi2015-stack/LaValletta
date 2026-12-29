@@ -121,7 +121,6 @@ var I18N = {
         nights:      'notti',
         total:       'Totale',
         cityTax:     'Tassa di soggiorno',
-        taxLoco:     'si paga sul posto',
         prezzo:      'Prezzo camera',
         prezzoDue:   'Prezzo delle due camere',
         showDetail:  'Dettaglio per notte',
@@ -182,7 +181,6 @@ var I18N = {
         nights:      'nights',
         total:       'Total',
         cityTax:     'City tax',
-        taxLoco:     'paid on site',
         prezzo:      'Room price',
         prezzoDue:   'Price for both rooms',
         showDetail:  'Price per night',
@@ -243,7 +241,6 @@ var I18N = {
         nights:      'nuits',
         total:       'Total',
         cityTax:     'Taxe de séjour',
-        taxLoco:     'à régler sur place',
         prezzo:      'Prix de la chambre',
         prezzoDue:   'Prix des deux chambres',
         showDetail:  'Détail par nuit',
@@ -304,7 +301,6 @@ var I18N = {
         nights:      'Nächte',
         total:       'Gesamt',
         cityTax:     'Kurtaxe',
-        taxLoco:     'vor Ort zu zahlen',
         prezzo:      'Zimmerpreis',
         prezzoDue:   'Preis für beide Zimmer',
         showDetail:  'Preis pro Nacht',
@@ -365,7 +361,6 @@ var I18N = {
         nights:      'noches',
         total:       'Total',
         cityTax:     'Tasa turística',
-        taxLoco:     'se paga en el alojamiento',
         prezzo:      'Precio de la habitación',
         prezzoDue:   'Precio de las dos habitaciones',
         showDetail:  'Detalle por noche',
@@ -2854,7 +2849,7 @@ function righeConto(q) {
     if (q.total === null) return [];
     var r = [t.total + ': ' + money(q.total)];
     if (q.cityTax) r.unshift(etichettaPrezzo(q) + ': ' + money(q.room),
-                             t.cityTax + ' (' + t.taxLoco + '): ' + money(q.cityTax));
+                             t.cityTax + ': ' + money(q.cityTax));
     return r;
 }
 
