@@ -1764,14 +1764,7 @@ footer::after {
   margin-bottom: var(--sp-lg);
 }
 
-.footer-brand .logo-mark {
-  width: 40px; height: 40px;
-  border: 1px solid var(--gold);
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  margin-bottom: var(--sp-sm);
-  color: var(--gold);
-}
+.footer-brand .logo-mark { display: block; width: 110px; height: auto; margin-bottom: var(--sp-sm); }
 .footer-brand h2 { color: white; font-size: 1.7rem; margin-bottom: 10px; }
 .footer-brand p  { font-size: .9rem; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); }
 
@@ -2605,3 +2598,7 @@ body.senza-testata { overflow-x: clip; }
 #navbar.scrolled { background: var(--ink); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: transparent; }
 #navbar.scrolled .logo, #navbar.scrolled .hamburger, #navbar.scrolled .nav-links a, #navbar.scrolled #language-selector { color: var(--paper); }
 #navbar.scrolled .nav-links a:hover { color: var(--gold); }
+
+/* Il segno del logo accanto al nome, in testata. */
+.logo-segno { height: 58px; width: auto; margin-right: 14px; flex: 0 0 auto; }
+@media (max-width: 1180px) { .logo-segno { height: 48px; margin-right: 10px; } }
