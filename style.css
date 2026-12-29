@@ -2555,9 +2555,6 @@ body.senza-testata { overflow-x: clip; }
 .bw-paga-conto .bw-conto-riga:first-child { font-weight: 600; }
 .bw-paga-oppure { margin: 8px 0 0; padding-top: 14px; border-top: 1px solid var(--line); text-align: center; font-size: .82rem; color: var(--ink-soft); }
 .bw-contatti { width: 100%; }
-/* Sul telefono, quando si puo' pagare, niente contatti sotto il pulsante. Se il
-   pagamento non riesce booking.js li apre, e allora si vedono. */
-@media (max-width: 600px) { .bw-paga-oppure, .bw-contatti:not([open]) { display: none; } }
 .bw-contatti summary {
   display: flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 46px; padding: 0 16px; cursor: pointer; list-style: none;
@@ -2572,6 +2569,12 @@ body.senza-testata { overflow-x: clip; }
 .bw-contatti[open] summary::after { margin-top: 4px; transform: rotate(225deg); }
 .bw-contatti summary:hover { border-color: var(--ink); }
 .bw-contatti summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* Sul telefono, sotto "Prenota e paga", i contatti sono una riga sola senza bordo:
+   chi ha un dubbio puo' scrivere, ma il pulsante che spicca resta quello del pagamento. */
+@media (max-width: 600px) {
+  .bw-paga-oppure { display: none; }
+  .bw-contatti summary { min-height: 44px; border: 0; font-size: .82rem; font-weight: 500; color: var(--ink-soft); }
+}
 .bw-contatti-corpo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 8px; }
 .bw-contatti-corpo > .bw-cta-row { display: contents; }
 .bw-contatti-corpo .bw-cta {
