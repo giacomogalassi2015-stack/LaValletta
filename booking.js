@@ -1629,38 +1629,43 @@ function quoteFor(checkIn, checkOut, guests, pianoForzato) {
     var imp = impo();
     var orfana = imp.nottiOrfane && nights < minNottiPer(checkIn);
 
-    var room = 0, pieno = 0, perNight = [];
+    var room = 0, pieno = 0, taglio = 0, perNight = [];
     notti.forEach(function (n, i) {
-        var pienoNotte = n.prezzo;
-        var p = n.prezzo - (eff && eff.tagli[i] ? eff.tagli[i] : 0);
+        var p = n.prezzo;
 
         /* 4 — uso singolo */
         if (guests === 1 && imp.scontoUsoSingolo) {
             var f = 1 - imp.scontoUsoSingolo / 100;
-            p *= f; pienoNotte *= f;
+            p *= f;
         }
         /* 5 — notte singola */
         if (nights === 1 && !orfana && imp.maggNotteSingola) {
             var g = 1 + imp.maggNotteSingola / 100;
-            p *= g; pienoNotte *= g;
+            p *= g;
         }
 
         /* 6 — la tariffa scelta, in percentuale sulla notte. Va
            prima dell'arrotondamento, o le righe del dettaglio non
-           sommerebbero più il totale. Tocca anche il prezzo pieno
-           barrato: le due cifre devono parlare della stessa
-           tariffa, altrimenti il risparmio mostrato sarebbe un
-           misto fra lo sconto dell'offerta e quello del piano. */
+           sommerebbero più il totale. */
         if (piano && piano.variazione) {
             var k = 1 + piano.variazione / 100;
-            p *= k; pienoNotte *= k;
+            p *= k;
         }
 
         /* 7 — all'euro notte per notte, così le righe del dettaglio
            sommate danno esattamente il totale mostrato. */
         p = Math.round(p);
+        pieno += p;
+
+        /* 8 — l'offerta, sul prezzo della tariffa già arrotondato: il 5%
+           di 366 € fa 18 €. Si arrotonda la somma e non ogni notte,
+           altrimenti in tre notti gli spiccioli diventano 21 €. */
+        if (eff && eff.tagli[i]) {
+            var prima = Math.round(taglio);
+            taglio += p * eff.tagli[i] / n.prezzo;
+            p -= Math.round(taglio) - prima;
+        }
         room += p;
-        pieno += Math.round(pienoNotte);
         perNight.push({ date: n.date, price: p, scontata: !!(eff && eff.tagli[i]) });
     });
 
