@@ -135,8 +135,6 @@ var I18N = {
         pattoCaparra: 'Per confermare la prenotazione: caparra del {n}%, saldo all\'arrivo',
         pattoIntero:  'Per confermare la prenotazione: pagamento dell\'intero importo',
         pattoCancella: 'Cancellazione gratuita fino a {n} giorni prima dell\'arrivo',
-        youSave:     'Risparmi {amount}',
-        fullPrice:   'Prezzo pieno',
         emptyHint:   'Scegli le date per vedere il prezzo',
         priceAsk:    'Te lo confermiamo nella risposta',
         stickySend:  'Invia richiesta',
@@ -195,8 +193,6 @@ var I18N = {
         pattoCaparra: 'To confirm the booking: {n}% deposit, balance on arrival',
         pattoIntero:  'To confirm the booking: full payment',
         pattoCancella: 'Free cancellation up to {n} days before arrival',
-        youSave:     'You save {amount}',
-        fullPrice:   'Full price',
         emptyHint:   'Choose your dates to see the price',
         priceAsk:    'We confirm it in our reply',
         stickySend:  'Send request',
@@ -255,8 +251,6 @@ var I18N = {
         pattoCaparra: 'Pour confirmer la réservation : {n} % d\'arrhes, le solde à l\'arrivée',
         pattoIntero:  'Pour confirmer la réservation : paiement du montant total',
         pattoCancella: 'Annulation gratuite jusqu\'à {n} jours avant l\'arrivée',
-        youSave:     'Vous économisez {amount}',
-        fullPrice:   'Prix plein',
         emptyHint:   'Choisissez vos dates pour voir le prix',
         priceAsk:    'Nous le confirmons dans notre réponse',
         stickySend:  'Envoyer la demande',
@@ -315,8 +309,6 @@ var I18N = {
         pattoCaparra: 'Zur Bestätigung der Buchung: {n} % Anzahlung, Rest bei Anreise',
         pattoIntero:  'Zur Bestätigung der Buchung: Zahlung des Gesamtbetrags',
         pattoCancella: 'Kostenlose Stornierung bis {n} Tage vor Anreise',
-        youSave:     'Sie sparen {amount}',
-        fullPrice:   'Normalpreis',
         emptyHint:   'Wählen Sie Ihre Daten, um den Preis zu sehen',
         priceAsk:    'Wir bestätigen ihn in unserer Antwort',
         stickySend:  'Anfrage senden',
@@ -375,8 +367,6 @@ var I18N = {
         pattoCaparra: 'Para confirmar la reserva: señal del {n} % y el resto a la llegada',
         pattoIntero:  'Para confirmar la reserva: pago del importe total',
         pattoCancella: 'Cancelación gratuita hasta {n} días antes de la llegada',
-        youSave:     'Ahorras {amount}',
-        fullPrice:   'Precio completo',
         emptyHint:   'Elige tus fechas para ver el precio',
         priceAsk:    'Te lo confirmamos en nuestra respuesta',
         stickySend:  'Enviar solicitud',
@@ -1488,6 +1478,7 @@ var ICONE = {
     luna:        'fa-moon',
     foglia:      'fa-leaf',
     regalo:      'fa-gift',
+    fuochi:      'fa-fuochi',
     cuore:       'fa-heart',
     stella:      'fa-star'
 };
@@ -2662,24 +2653,25 @@ function renderConto(box, q) {
         box.appendChild(conto);
         return;
     }
-    /* Il prezzo pieno barrato sta accanto al prezzo che ha scontato. */
-    function conPieno(classe, n) {
-        var dx = el('span', 'bw-conto-cifra');
-        if (q.promo && q.pienoSenzaPromo > q.room) {
-            var pieno = el('s', 'bw-total-full', money(q.pienoSenzaPromo));
-            pieno.setAttribute('aria-label', t.fullPrice + ' ' + money(q.pienoSenzaPromo));
-            dx.appendChild(pieno);
+    /* Il conto si legge dall'alto in basso: prezzo della tariffa, meno
+       l'offerta, più la tassa. Niente barrati e niente fasce a parte. */
+    var sconto = !!q.promo && q.pienoSenzaPromo > q.room;
+    if (sconto || q.cityTax > 0) {
+        riga('bw-conto-riga' + (sconto ? '' : ' bw-conto-camera'), etichettaPrezzo(q),
+            el('span', 'bw-conto-cifra bw-conto-prezzo', money(sconto ? q.pienoSenzaPromo : q.room)));
+    }
+    if (sconto) {
+        var nome = el('span', 'bw-conto-offerta'), ic = ICONE[q.promo.icona];
+        if (ic) {
+            var i = el('i', 'fas ' + ic);
+            i.setAttribute('aria-hidden', 'true');
+            nome.appendChild(i);
         }
-        dx.appendChild(el('span', classe, money(n)));
-        return dx;
+        nome.appendChild(el('span', null, q.promo.etichetta || q.promo.nome));
+        riga('bw-conto-riga', nome, el('span', 'bw-conto-cifra bw-conto-sconto', '−' + money(q.pienoSenzaPromo - q.room)));
     }
-    if (q.cityTax > 0) {
-        riga('bw-conto-riga bw-conto-camera', etichettaPrezzo(q), conPieno('bw-conto-prezzo', q.room));
-        riga('bw-conto-riga', spiegaTassa(), el('span', 'bw-conto-cifra', money(q.cityTax)));
-        riga('bw-total', t.total, el('span', 'bw-total-value', money(q.total)));
-    } else {
-        riga('bw-total', t.total, conPieno('bw-total-value', q.total));
-    }
+    if (q.cityTax > 0) riga('bw-conto-riga', spiegaTassa(), el('span', 'bw-conto-cifra', money(q.cityTax)));
+    riga('bw-total', t.total, el('span', 'bw-total-value', money(q.total)));
     box.appendChild(conto);
 }
 
@@ -2860,23 +2852,6 @@ function corpoPreventivo(box, q, chiave) {
        è la prima riga del conto, e il totale lo chiude. Con il totale
        sopra, due cifre diverse una sull'altra sembravano un errore. */
     renderPiani(box, q, chiave);
-
-    /* L'offerta che si è applicata, con il risparmio in euro: la
-       percentuale non dice niente, i soldi sì. Sta sopra il prezzo
-       della camera, che è già scontato. */
-    if (q.promo && q.risparmio > 0) {
-        var pr = el('div', 'bw-promo-hit');
-        var ic = ICONE[q.promo.icona];
-        if (ic) {
-            var pi = el('i', 'fas ' + ic);
-            pi.setAttribute('aria-hidden', 'true');
-            pr.appendChild(pi);
-        }
-        pr.appendChild(el('span', 'bw-promo-name', q.promo.etichetta || q.promo.nome));
-        pr.appendChild(el('strong', 'bw-promo-save',
-            t.youSave.replace('{amount}', money(q.risparmio))));
-        box.appendChild(pr);
-    }
 
     renderConto(box, q);
 
@@ -3372,7 +3347,7 @@ function linkCamera(c, q, libera) {
    Ogni riga porta il suo prezzo, calcolato dallo stesso motore
    della cifra grande: nessun conto a parte, nessuna percentuale
    applicata a mano. Il prezzo è quello della camera, tassa esclusa,
-   come la prima riga del conto lì sotto. Le condizioni si leggono
+   e prima dell'offerta, come la prima riga del conto lì sotto. Le condizioni si leggono
    sotto il conto, una volta sola. */
 function renderPiani(box, q, chiave) {
     if (q.total === null) return;
@@ -3410,7 +3385,7 @@ function renderPiani(box, q, chiave) {
 
         b.appendChild(testo);
 
-        b.appendChild(el('span', 'bw-piano-prezzo', money(suo.room)));
+        b.appendChild(el('span', 'bw-piano-prezzo', money(suo.pienoSenzaPromo || suo.room)));
 
         b.addEventListener('click', function () {
             if (on) return;

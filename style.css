@@ -1177,8 +1177,6 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
    in chiaro sotto il totale, qui basta un segno. */
 .bw-night.is-promo { color: var(--gold-ink); font-weight: 600; }
 
-.bw-total-full { font-size: .82rem; color: var(--ink-soft); }
-
 /* Il conto: prezzo, tassa di soggiorno, totale */
 .bw-conto { display: flex; flex-direction: column; gap: 6px; }
 /* Un filo d'aria fra la cifra e il simbolo dell'euro. */
@@ -1257,15 +1255,10 @@ h1.section-title { font-size: clamp(2.3rem, 1.3rem + 4vw, 3.6rem); line-height: 
   background: var(--ink); color: #fff; font-family: var(--font-body); font-size: .92rem; font-weight: 600;
 }
 
-/* L'offerta applicata, con il risparmio in euro */
-.bw-promo-hit {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  padding: 8px 13px; border-radius: var(--radius-sm);
-  background: var(--paper-2); color: var(--ink); font-size: .82rem;
-}
-.bw-promo-name { font-weight: 600; flex: 1 1 0; min-width: min(170px, 70%); }
-.bw-promo-hit i { color: var(--gold-ink); }
-.bw-promo-save { margin-left: auto; white-space: nowrap; }
+/* L'offerta applicata: una riga del conto, con il meno davanti */
+.bw-conto-offerta { display: inline-flex; align-items: baseline; gap: 7px; }
+.bw-conto-offerta i { align-self: center; color: var(--gold-ink); }
+.bw-conto-sconto { color: var(--gold-ink); font-weight: 600; }
 
 /* Il suggerimento di allungare: una riga, nessun pulsante */
 
@@ -2076,6 +2069,8 @@ body.nav-open .bw-sticky { display: none !important; }
 .fa-clock::before { content: '\f017'; }
 .fa-compass::before { content: '\f14e'; }
 .fa-envelope::before { content: '\f0e0'; }
+/* Fuochi d'artificio: nel carattere non ci sono, e' un disegno nostro. */
+.fa-fuochi::before { content: ''; display: block; width: 1.25em; height: 1.25em; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M12.5 10.0L15.5 10.0M11.6 12.1L13.7 14.2M9.5 13.0L9.5 16.0M7.4 12.1L5.3 14.2M6.5 10.0L3.5 10.0M7.4 7.9L5.3 5.8M9.5 7.0L9.5 4.0M11.6 7.9L13.7 5.8M18.2 10.0h.01M15.7 16.2h.01M9.5 18.7h.01M3.3 16.2h.01M0.8 10.0h.01M3.3 3.8h.01M9.5 1.3h.01M15.7 3.8h.01M20.5 19.9L22.3 20.9M19.0 20.7L19.0 22.8M17.5 19.9L15.7 20.9M17.5 18.2L15.7 17.1M19.0 17.3L19.0 15.2M20.5 18.2L22.3 17.1'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M12.5 10.0L15.5 10.0M11.6 12.1L13.7 14.2M9.5 13.0L9.5 16.0M7.4 12.1L5.3 14.2M6.5 10.0L3.5 10.0M7.4 7.9L5.3 5.8M9.5 7.0L9.5 4.0M11.6 7.9L13.7 5.8M18.2 10.0h.01M15.7 16.2h.01M9.5 18.7h.01M3.3 16.2h.01M0.8 10.0h.01M3.3 3.8h.01M9.5 1.3h.01M15.7 3.8h.01M20.5 19.9L22.3 20.9M19.0 20.7L19.0 22.8M17.5 19.9L15.7 20.9M17.5 18.2L15.7 17.1M19.0 17.3L19.0 15.2M20.5 18.2L22.3 17.1'/%3E%3C/svg%3E") center / contain no-repeat; }
 .fa-gift::before { content: '\f06b'; }
 .fa-heart::before { content: '\f004'; }
 .fa-hourglass-half::before { content: '\f252'; }
