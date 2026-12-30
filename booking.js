@@ -139,6 +139,9 @@ var I18N = {
         priceAsk:    'Te lo confermiamo nella risposta',
         stickySend:  'Invia richiesta',
         msgGreet:    'Ciao, vorrei prenotare la',
+        infoGreet:   'Ciao, vorrei avere informazioni sulla',
+        infoDue:     'Ciao, vorrei avere informazioni su tutte e due le camere.',
+        infoSubject: 'Richiesta informazioni',
         msgAsk:      'Potete confermarmi se è disponibile? Grazie!',
         msgOffer:    'Offerta',
         planGroup:   'Scegli la tariffa',
@@ -197,6 +200,9 @@ var I18N = {
         priceAsk:    'We confirm it in our reply',
         stickySend:  'Send request',
         msgGreet:    'Hello, I would like to book the',
+        infoGreet:   'Hello, I would like to have information on the',
+        infoDue:     'Hello, I would like to have information on both rooms.',
+        infoSubject: 'Information request',
         msgAsk:      'Could you confirm whether it is available? Thank you!',
         msgOffer:    'Offer',
         planGroup:   'Choose your rate',
@@ -255,6 +261,9 @@ var I18N = {
         priceAsk:    'Nous le confirmons dans notre réponse',
         stickySend:  'Envoyer la demande',
         msgGreet:    'Bonjour, je voudrais réserver la',
+        infoGreet:   'Bonjour, je voudrais avoir des informations sur la',
+        infoDue:     'Bonjour, je voudrais avoir des informations sur les deux chambres.',
+        infoSubject: 'Demande d\'informations',
         msgAsk:      'Pouvez-vous me confirmer si elle est disponible ? Merci !',
         msgOffer:    'Offre',
         planGroup:   'Choisissez votre tarif',
@@ -313,6 +322,9 @@ var I18N = {
         priceAsk:    'Wir bestätigen ihn in unserer Antwort',
         stickySend:  'Anfrage senden',
         msgGreet:    'Hallo, ich möchte gerne buchen:',
+        infoGreet:   'Hallo, ich hätte gern Informationen zu diesem Zimmer:',
+        infoDue:     'Hallo, ich hätte gern Informationen zu beiden Zimmern.',
+        infoSubject: 'Anfrage',
         msgAsk:      'Können Sie mir bestätigen, ob es frei ist? Vielen Dank!',
         msgOffer:    'Angebot',
         planGroup:   'Tarif wählen',
@@ -371,6 +383,9 @@ var I18N = {
         priceAsk:    'Te lo confirmamos en nuestra respuesta',
         stickySend:  'Enviar solicitud',
         msgGreet:    'Hola, me gustaría reservar la',
+        infoGreet:   'Hola, me gustaría recibir información sobre la',
+        infoDue:     'Hola, me gustaría recibir información sobre las dos habitaciones.',
+        infoSubject: 'Solicitud de información',
         msgAsk:      '¿Podéis confirmarme si está disponible? ¡Gracias!',
         msgOffer:    'Oferta',
         planGroup:   'Elige la tarifa',
@@ -1700,14 +1715,21 @@ function quoteFor(checkIn, checkOut, guests, pianoForzato) {
 /* ============================================================
    8. MESSAGGI — brevi, umani, nella lingua del cliente
    ============================================================ */
+/* Con il pagamento acceso chi vuole prenotare lo fa dal pulsante: chi
+   scrive chiede informazioni, e bastano camera e date. Con il
+   pagamento spento il messaggio è la richiesta di prenotazione, con i
+   prezzi: torna da sé, non c'è niente da cambiare. */
 function buildMessage(q) {
-    var t = S.t;
-    return [
-        t.msgGreet + ' ' + S.roomName + '.',
+    var t = S.t, info = siPaga(q);
+    var capo = [
+        (info ? t.infoGreet : t.msgGreet) + ' ' + S.roomName + '.',
         '',
         t.checkIn  + ': ' + dateLong(q.checkIn),
         t.checkOut + ': ' + dateLong(q.checkOut),
-        q.nights + ' ' + nightWord(q.nights) + ' · ' + contaOspiti(q.guests),
+        q.nights + ' ' + nightWord(q.nights) + ' · ' + contaOspiti(q.guests)
+    ];
+    if (info) return capo.join('\n');
+    return capo.concat([
         '',
         /* Senza listino la riga del totale sparisce: meglio una riga
            in meno che una cifra campata in aria. */
@@ -1723,11 +1745,11 @@ function buildMessage(q) {
         (q.piano && !q.piano.predefinito) ? (t.msgPlan + ': ' + nomePiano(q.piano)) : null,
         q.total === null ? null : '',
         t.msgAsk
-    ].filter(function (r) { return r !== null; }).join('\n');
+    ]).filter(function (r) { return r !== null; }).join('\n');
 }
 
 function buildSubject(q) {
-    return S.t.msgSubject + ' · ' + S.roomName + ' · ' +
+    return (siPaga(q) ? S.t.infoSubject : S.t.msgSubject) + ' · ' + S.roomName + ' · ' +
            dateShort(q.checkIn) + ' – ' + dateShort(q.checkOut) + ' · ' +
            contaOspiti(q.guests);
 }
@@ -3219,23 +3241,26 @@ function buildGruppo(q, libere) {
         corpoPreventivo(conto, due, 'due');
         box.appendChild(conto);
 
-        msg = [t.msgDue, ''].concat(date, '', libere.map(function (c, i) {
-            var x = due.singoli[i];
-            return c.name + ': ' + contaOspiti(x.guests) + (x.total === null ? '' : ', ' + money(x.room));
-        }));
-        if (due.total !== null) {
-            msg = msg.concat(righeConto(due));
-            if (due.promo) msg.push(t.msgOffer + ': ' + due.promo.etichetta);
-            if (due.piano && !due.piano.predefinito) msg.push(t.msgPlan + ': ' + nomePiano(due.piano));
+        if (siPaga(due)) msg = [t.infoDue, ''].concat(date);
+        else {
+            msg = [t.msgDue, ''].concat(date, '', libere.map(function (c, i) {
+                var x = due.singoli[i];
+                return c.name + ': ' + contaOspiti(x.guests) + (x.total === null ? '' : ', ' + money(x.room));
+            }));
+            if (due.total !== null) {
+                msg = msg.concat(righeConto(due));
+                if (due.promo) msg.push(t.msgOffer + ': ' + due.promo.etichetta);
+                if (due.piano && !due.piano.predefinito) msg.push(t.msgPlan + ': ' + nomePiano(due.piano));
+            }
+            msg.push('', t.msgDueAsk);
         }
-        msg.push('', t.msgDueAsk);
     } else {
         box.className += ' is-una';
         box.appendChild(el('p', 'bw-gruppo-testo', riempi(t.grUna, libere[0].name)));
         msg = [riempi(t.msgUna, libere[0].name), ''].concat(date);
     }
     msg = msg.join('\n');
-    var oggetto = t.msgSubject + ' · ' + dateShort(q.checkIn) + ' – ' + dateShort(q.checkOut) + ' · ' + contaOspiti(n);
+    var oggetto = (tutte && siPaga(due) ? t.infoSubject : t.msgSubject) + ' · ' + dateShort(q.checkIn) + ' – ' + dateShort(q.checkOut) + ' · ' + contaOspiti(n);
 
     var azioni = pulsantiInvio(msg, oggetto,
         dallaHome(q.nights, n, tutte ? 'entrambe' : 'solo_' + libere[0].room));
