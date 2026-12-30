@@ -1478,7 +1478,6 @@ var ICONE = {
     luna:        'fa-moon',
     foglia:      'fa-leaf',
     regalo:      'fa-gift',
-    fuochi:      'fa-fuochi',
     cuore:       'fa-heart',
     stella:      'fa-star'
 };
