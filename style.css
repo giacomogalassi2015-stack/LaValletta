@@ -2346,7 +2346,8 @@ body.nav-open .bw-sticky { display: none !important; }
 .bw-fascia .bw-fd-num { font-size: 3.4rem; min-height: 1.1em; }
 .bw-fascia .bw-fd-lato { font-size: 1rem; }
 .bw-fascia-vai { min-height: 56px; font-size: 1.02rem; display: flex; align-items: center; justify-content: center; }
-.bw-fascia.is-attesa { pointer-events: none; }
+.bw-fascia.is-attesa.is-toccata .bw-fascia-vai { animation: bw-attesa 1s ease-in-out infinite alternate; }
+@keyframes bw-attesa { to { opacity: .55; } }
 .bw-fascia.is-attesa .bw-fd-num { width: 1.9em; border-radius: var(--radius-sm); background: var(--paper-2); }
 .apertura .bw-camera-nome { font-family: var(--font-heading); font-size: 1.2rem; }
 @media (min-width: 901px) {

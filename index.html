@@ -45,7 +45,7 @@
     <link rel="preload" href="/font/subset-Playfair9pt-Bold.woff2" as="font" type="font/woff2" crossorigin>
 
     <link rel="stylesheet" href="/vendor/flatpickr.min.css">
-    <link rel="stylesheet" href="/min/style.css?v=0d0b6418">
+    <link rel="stylesheet" href="/min/style.css?v=dd792989">
 
     <script>
     /* Umami vede il percorso e i soli parametri delle campagne. in, out, g,
@@ -188,6 +188,7 @@
                         <span class="bw-guests"><span class="bw-guests-label">Guests</span><span class="bw-tendina">2 guests</span></span>
                         <span class="bw-fascia-vai">See prices</span>
                     </div>
+                    <script>document.querySelector('.bw-fascia.is-attesa').addEventListener('click',function(e){if(e.target.closest('.bw-guests'))return;window.cdvTocco=e.target.closest('.bw-fascia-date')?'date':'prezzi';this.classList.add('is-toccata')})</script>
                 </div>
                 <noscript><p class="bw-noscript">To see the rooms and book: <a href="/camera-king-en">King Room</a> · <a href="/camera-deluxe-en">Deluxe Room</a> · <a href="#contatti">Contact us</a></p></noscript>
             </div>
@@ -329,7 +330,7 @@
 
     <script src="/min/script.js?v=dec218f3" defer></script>
     <script src="/vendor/flatpickr.min.js" defer></script>
-    <script src="/min/booking.js?v=db89b77f" defer></script>
+    <script src="/min/booking.js?v=16fd43b0" defer></script>
 
 </body>
 </html>

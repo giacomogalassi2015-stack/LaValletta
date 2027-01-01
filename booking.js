@@ -2360,13 +2360,36 @@ function buildGuests() {
 /* ---- la home: una fascia, e il calendario in una finestra ----
 
    Nella fascia ci sono le date in grande, gli ospiti e un pulsante.
-   Appena si arriva la fascia propone il primo soggiorno possibile:
-   è solo una proposta, il prezzo compare quando l'ospite preme
-   "Vedi i prezzi" o sceglie date sue. Il calendario è lo stesso
+   Appena si arriva la fascia propone le prime due notti possibili
+   nella stessa camera: una notte sola costa di più e resta fuori
+   dalle offerte, ed era il primo prezzo che si vedeva. È solo una
+   proposta, il prezzo compare quando l'ospite preme "Vedi i prezzi"
+   o sceglie date sue. Il calendario è lo stesso
    delle pagine camera, con le stesse regole. */
+var NOTTI_PROPOSTE = 2;
 function propostaDate() {
-    var a = firstBookableDate();
-    return [a, addDays(a, minNottiPer(a))];
+    var primo = firstBookableDate();
+    for (var i = 0; i < 90; i++) {
+        var a = addDays(primo, i);
+        if (!arrivoBuono(a)) continue;
+        var b = addDays(a, Math.max(NOTTI_PROPOSTE, minNottiPer(a)));
+        if (periodoBuono(a, b) && S.confronto.some(function (c) { return liberaTutta(c.room, a, b); })) return [a, b];
+    }
+    return [primo, addDays(primo, minNottiPer(primo))];
+}
+function liberaTutta(room, a, b) {
+    for (var d = a; key(d) < key(b); d = addDays(d, 1)) if (statoDi(room, d) !== 'libera') return false;
+    return true;
+}
+
+/* Chi tocca la fascia prima che sia pronta: la pagina segna cosa ha
+   toccato (lo script accanto alla fascia, nelle home) e qui si fa. */
+function tocchiInAttesa() {
+    var tocco = window.cdvTocco;
+    window.cdvTocco = null;
+    if (!tocco || !S.confronto) return;
+    if (tocco === 'date') apriFinestra();
+    else S.root.querySelector('.bw-fascia-vai').click();
 }
 
 function buildShellHome(titolo) {
@@ -3047,6 +3070,7 @@ function apriPagina() {
        sapere per quale camera. */
     if (!S.confronto && !S.sticky) buildSticky();
     dateDaLink();
+    tocchiInAttesa();
 }
 function loadMotore() {
     S.paga = false;
